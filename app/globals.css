@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #F4F5F6;
+  --color-card: #FFFFFF;
+  --color-ink: #15181C;
+  --color-graphite: #565F6A;
+  --color-mist: #8A929B;
+  --color-rule: #DCE0E4;
+  --color-rule-soft: #E9ECEF;
+  --color-temper: #2343C4;
+  --color-temper-deep: #18308F;
+  --color-temper-soft: #E7ECFB;
+  --color-straw: #9A6B12;
+  --color-straw-soft: #F6EBD3;
+  --color-ok: #1D7247;
+  --color-ok-soft: #DDF1E5;
+  --color-warn-soft: #FFF1CC;
+  --color-warn: #7A5300;
+
+  --font-display: "Geologica Variable", system-ui, sans-serif;
+  --font-sans: "Onest Variable", system-ui, sans-serif;
+}
+
+html { background: var(--color-paper); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-feature-settings: "tnum" 0; }
+.tnum { font-variant-numeric: tabular-nums; }
+::selection { background: var(--color-temper); color: white; }
+:focus-visible { outline: 2px solid var(--color-temper); outline-offset: 2px; border-radius: 4px; }
+
+/* technical-drawing hatch used inside profile sections */
+.hatch { fill: url(#hatch); }
+
+.price-locked { filter: blur(6px); user-select: none; }
+
+@keyframes draw { from { stroke-dashoffset: 1200; } to { stroke-dashoffset: 0; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.draw-in path, .draw-in line, .draw-in rect, .draw-in circle, .draw-in polyline {
+  stroke-dasharray: 1200; animation: draw 2.2s cubic-bezier(.6,.1,.2,1) forwards;
+}
+.draw-in .dim { animation: fadein .6s 1.6s both; }
+@media (prefers-reduced-motion: reduce) {
+  .draw-in path, .draw-in line, .draw-in rect, .draw-in circle, .draw-in polyline { animation: none; stroke-dasharray: none; }
+  .draw-in .dim { animation: none; }
+}

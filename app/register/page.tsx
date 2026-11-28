@@ -1,0 +1,133 @@
+"use client";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { Logo } from "@/components/Header";
+import { Profile } from "@/components/Profile";
+import { useAuth } from "@/components/auth";
+
+function Register() {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const { signIn } = useAuth();
+  const [via, setVia] = useState<"phone" | "tg">("phone");
+  const [step, setStep] = useState<"form" | "code">("form");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [company, setCompany] = useState("");
+  const [interest, setInterest] = useState<string[]>(["Металопрокат"]);
+  const [code, setCode] = useState("");
+  const [err, setErr] = useState("");
+  const login = sp.get("login") === "1";
+
+  const finish = () => {
+    signIn({ name: name.trim() || "Олександр", phone: phone || "+380 67 000 00 00", company });
+    router.push("/cabinet?welcome=1");
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (phone.replace(/\D/g, "").length < 9) { setErr("Введіть номер телефону повністю, наприклад +380 67 123 45 67"); return; }
+    setErr("");
+    setStep("code");
+  };
+
+  return (
+    <div className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-ink p-12 text-white lg:flex">
+        <Logo light />
+        <div>
+          <Profile kind="channel" className="mb-10 w-[320px] text-white/80" />
+          <h1 className="max-w-[14ch] font-display text-[52px] font-semibold leading-[0.98] tracking-[-0.035em]">Точні ціни відкриваються за 30 секунд</h1>
+          <ul className="mt-10 max-w-[44ch] space-y-4 text-[16px] text-white/75">
+            <li>Точна ціна і залишки на кожному складі</li>
+            <li>Історія замовлень, рахунки і документи в кабінеті</li>
+            <li>Персональний менеджер у Telegram або Viber</li>
+            <li>Знижка на перше замовлення: [узгодити з партнерами]</li>
+          </ul>
+        </div>
+        <p className="text-[13px] text-white/50">Реєстрація безкоштовна і ні до чого не зобов'язує.</p>
+      </aside>
+
+      <main className="flex items-center justify-center bg-paper px-5 py-12">
+        <div className="w-full max-w-[460px]">
+          <div className="mb-10 lg:hidden"><Logo /></div>
+          {step === "form" ? (
+            <>
+              <h2 className="font-display text-[34px] font-semibold tracking-[-0.03em]">{login ? "Вхід у кабінет" : "Реєстрація"}</h2>
+              <p className="mt-2 text-[16px] text-graphite">{login ? "Надішлемо код на ваш номер." : "Залиште контакти, щоб бачити точні ціни і наявність."}</p>
+
+              <div className="mt-8 grid grid-cols-2 gap-1 rounded-full bg-rule-soft p-1" role="tablist">
+                {([["phone", "За телефоном"], ["tg", "Через Telegram"]] as const).map(([k, l]) => (
+                  <button key={k} role="tab" aria-selected={via === k} onClick={() => setVia(k)} className={`h-10 rounded-full text-[15px] font-medium ${via === k ? "bg-card shadow-[0_1px_2px_rgba(21,24,28,.12)]" : "text-graphite"}`}>{l}</button>
+                ))}
+              </div>
+
+              {via === "tg" ? (
+                <div className="mt-8 rounded-[24px] border border-rule bg-card p-8 text-center">
+                  <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#229ED9]">
+                    <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="white" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m21 4-18 7 6 2 2 6 3-4 5 4z" /></svg>
+                  </div>
+                  <p className="mt-5 font-display text-[20px] font-medium">Вхід в один клік</p>
+                  <p className="mt-2 text-[15px] text-graphite">Бот підтвердить номер телефону автоматично. Вводити нічого не потрібно.</p>
+                  <button onClick={finish} className="mt-6 h-12 w-full rounded-full bg-[#229ED9] text-[16px] font-medium text-white">Продовжити в Telegram</button>
+                </div>
+              ) : (
+                <form onSubmit={submit} className="mt-8 space-y-5" noValidate>
+                  {!login && (
+                    <div>
+                      <label htmlFor="name" className="text-[14px] font-medium">Ім'я</label>
+                      <input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Олександр" className="mt-2 h-12 w-full rounded-xl border border-rule bg-card px-4 text-[16px] outline-none focus:border-ink" />
+                    </div>
+                  )}
+                  <div>
+                    <label htmlFor="phone" className="text-[14px] font-medium">Телефон</label>
+                    <input id="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+380 67 123 45 67" aria-invalid={!!err} aria-describedby="phone-err" className={`tnum mt-2 h-12 w-full rounded-xl border bg-card px-4 text-[16px] outline-none focus:border-ink ${err ? "border-[#B3261E]" : "border-rule"}`} />
+                    {err && <p id="phone-err" className="mt-2 text-[14px] text-[#B3261E]">{err}</p>}
+                  </div>
+                  {!login && (
+                    <>
+                      <div>
+                        <label htmlFor="co" className="text-[14px] font-medium">Компанія <span className="font-normal text-graphite">(необов'язково)</span></label>
+                        <input id="co" value={company} onChange={(e) => setCompany(e.target.value)} placeholder="ТОВ «Будівельник»" className="mt-2 h-12 w-full rounded-xl border border-rule bg-card px-4 text-[16px] outline-none focus:border-ink" />
+                      </div>
+                      <fieldset>
+                        <legend className="text-[14px] font-medium">Що вас цікавить</legend>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {["Металопрокат", "Фасад і утеплення", "Покрівля"].map((t) => {
+                            const on = interest.includes(t);
+                            return (
+                              <button type="button" key={t} aria-pressed={on} onClick={() => setInterest(on ? interest.filter((x) => x !== t) : [...interest, t])} className={`h-10 rounded-full px-4 text-[15px] ${on ? "bg-ink text-white" : "border border-rule bg-card"}`}>{t}</button>
+                            );
+                          })}
+                        </div>
+                      </fieldset>
+                    </>
+                  )}
+                  <button className="h-12 w-full rounded-full bg-ink text-[16px] font-medium text-white hover:bg-temper">Отримати код</button>
+                  <p className="text-center text-[13px] text-graphite">Натискаючи кнопку, ви погоджуєтесь з обробкою персональних даних.</p>
+                </form>
+              )}
+              <p className="mt-8 text-center text-[15px] text-graphite">
+                {login ? <>Ще немає акаунта? <Link href="/register" className="font-medium text-temper">Зареєструватися</Link></> : <>Вже реєструвались? <Link href="/register?login=1" className="font-medium text-temper">Увійти</Link></>}
+              </p>
+            </>
+          ) : (
+            <>
+              <h2 className="font-display text-[34px] font-semibold tracking-[-0.03em]">Введіть код з SMS</h2>
+              <p className="mt-2 text-[16px] text-graphite">Надіслали на <span className="tnum">{phone}</span>. Для демо підійде будь-які 4 цифри.</p>
+              <label htmlFor="code" className="sr-only">Код з SMS</label>
+              <input id="code" autoFocus inputMode="numeric" maxLength={4} value={code} onChange={(e) => { const v = e.target.value.replace(/\D/g, ""); setCode(v); if (v.length === 4) finish(); }} className="tnum mt-8 h-16 w-full rounded-2xl border border-ink bg-card text-center font-display text-[32px] tracking-[0.6em] outline-none" placeholder="••••" />
+              <button onClick={finish} className="mt-5 h-12 w-full rounded-full bg-ink text-[16px] font-medium text-white hover:bg-temper">Підтвердити</button>
+              <button onClick={() => setStep("form")} className="mt-3 h-11 w-full text-[15px] text-graphite hover:text-ink">Змінити номер</button>
+            </>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default function Page() {
+  return <Suspense><Register /></Suspense>;
+}
