@@ -6,7 +6,8 @@ import { ProductCard } from "@/components/ProductCard";
 import { PriceListForm, EstimateForm } from "@/components/LeadForm";
 import { MetalCalc } from "@/components/MetalCalc";
 import { CallButton } from "@/components/CallButton";
-import { directions, products, minPrice, fmt } from "@/lib/data";
+import { Price } from "@/components/Price";
+import { directions, products, minPrice } from "@/lib/data";
 import { ph, P } from "@/lib/photos";
 
 const by = (s: string) => products.find((p) => p.slug === s)!;
@@ -92,7 +93,7 @@ export default function Home() {
                     {d.categories.slice(0, 5).map((c) => <span key={c} className="rounded-full bg-white/15 px-3 py-1 text-[13px] backdrop-blur">{c}</span>)}
                   </div>
                   <div className="mt-6 flex items-center justify-between border-t border-white/20 pt-5">
-                    <span className="text-[15px]">від <b className="tnum font-display text-[20px]">{fmt(minPrice(cheapest))}</b> грн/{cheapest.unit}</span>
+                    <span className="text-white [&_*]:!text-white"><Price value={minPrice(cheapest)} unit={cheapest.unit} size="sm" from /></span>
                     <span className="rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-ink">Дивитись</span>
                   </div>
                 </Link>
