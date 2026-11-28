@@ -19,12 +19,12 @@ export function AdminShell({ title, sub, actions, children }: { title: string; s
           <Logo />
           <div className="text-[13px] text-graphite lg:mt-1.5">Кабінет партнера</div>
         </div>
-        <label htmlFor="co-switch" className="mt-6 hidden text-[13px] text-graphite lg:block">Компанія</label>
+        <label htmlFor="co-switch" className="mt-6 hidden text-[13px] text-graphite lg:block">Напрямок</label>
         <select id="co-switch" className="mt-1.5 hidden h-11 w-full rounded-xl border border-rule bg-paper px-3 text-[14.5px] font-medium lg:block">
-          <option>Усі три компанії</option>
-          <option>Компанія 1: металопрокат</option>
-          <option>Компанія 2: фасади</option>
-          <option>Компанія 3: будматеріали</option>
+          <option>Усі напрямки</option>
+          <option>Металопрокат</option>
+          <option>Фасади та утеплення</option>
+          <option>Будматеріали</option>
         </select>
         <nav className="mt-4 flex gap-1 overflow-x-auto lg:mt-6 lg:flex-col" aria-label="Адмінка">
           {items.map((i) => (
@@ -32,7 +32,7 @@ export function AdminShell({ title, sub, actions, children }: { title: string; s
           ))}
         </nav>
         <div className="mt-10 hidden rounded-2xl bg-paper p-4 text-[13.5px] leading-relaxed text-graphite lg:block">
-          Ви увійшли як <b className="text-ink">власник об'єднання</b> і бачите всі три компанії. Партнер бачить тільки свою.
+          Ви увійшли як <b className="text-ink">власник</b> і бачите всі напрямки. Менеджер бачить тільки свій.
           <Link href="/" className="mt-3 block font-medium text-temper">Відкрити сайт</Link>
         </div>
       </aside>

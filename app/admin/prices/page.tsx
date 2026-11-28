@@ -3,11 +3,11 @@ import { useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 
 const suppliers = [
-  { name: "«Дніпро-Прокат»", dir: "Компанія 1", fmt: "Excel, щодня", items: 412, upd: "сьогодні 09:00", auto: true },
-  { name: "«Схід-Метал»", dir: "Компанія 1", fmt: "Google Sheets", items: 365, upd: "сьогодні 08:40", auto: true },
-  { name: "«Захід-Сталь»", dir: "Компанія 1", fmt: "Excel поштою", items: 298, upd: "вчора 18:15", auto: false },
-  { name: "«Фасад-Опт»", dir: "Компанія 2", fmt: "CSV за посиланням", items: 186, upd: "сьогодні 07:30", auto: true },
-  { name: "«Покрівля-Центр»", dir: "Компанія 3", fmt: "XML API", items: 240, upd: "сьогодні 06:00", auto: true },
+  { name: "«Дніпро-Прокат»", dir: "Металопрокат", fmt: "Excel, щодня", items: 412, upd: "сьогодні 09:00", auto: true },
+  { name: "«Схід-Метал»", dir: "Металопрокат", fmt: "Google Sheets", items: 365, upd: "сьогодні 08:40", auto: true },
+  { name: "«Захід-Сталь»", dir: "Металопрокат", fmt: "Excel поштою", items: 298, upd: "вчора 18:15", auto: false },
+  { name: "«Фасад-Опт»", dir: "Фасади", fmt: "CSV за посиланням", items: 186, upd: "сьогодні 07:30", auto: true },
+  { name: "«Покрівля-Центр»", dir: "Будматеріали", fmt: "XML API", items: 240, upd: "сьогодні 06:00", auto: true },
 ];
 
 const fileCols = ["Найменування", "Марка", "Розмір", "Ціна, грн/т з ПДВ", "Залишок, т", "Склад"];
@@ -31,11 +31,11 @@ export default function Prices() {
   const [published, setPublished] = useState(false);
 
   return (
-    <AdminShell title="Прайси постачальників" sub="Кожна компанія завантажує прайси своїх постачальників. Система зводить їх в один каталог, і сайт бере ціни й наявність звідси.">
+    <AdminShell title="Прайси постачальників" sub="Прайси всіх постачальників зводяться в один каталог. Сайт бере ціни й наявність звідси.">
       <section className="overflow-hidden rounded-[20px] border border-rule bg-card">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-[15px]">
-            <thead><tr className="text-[13px] text-graphite"><th className="px-6 py-3 font-normal">Постачальник</th><th className="px-3 py-3 font-normal">Чий прайс</th><th className="px-3 py-3 font-normal">Формат</th><th className="px-3 py-3 text-right font-normal">Позицій</th><th className="px-3 py-3 font-normal">Оновлено</th><th className="px-6 py-3 font-normal">Автооновлення</th></tr></thead>
+            <thead><tr className="text-[13px] text-graphite"><th className="px-6 py-3 font-normal">Постачальник</th><th className="px-3 py-3 font-normal">Напрямок</th><th className="px-3 py-3 font-normal">Формат</th><th className="px-3 py-3 text-right font-normal">Позицій</th><th className="px-3 py-3 font-normal">Оновлено</th><th className="px-6 py-3 font-normal">Автооновлення</th></tr></thead>
             <tbody>
               {suppliers.map((s) => (
                 <tr key={s.name} className="border-t border-rule-soft">

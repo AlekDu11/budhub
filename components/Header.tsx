@@ -20,9 +20,9 @@ const nav = [
   { href: "/metal", label: "Металопрокат" },
   { href: "/facade", label: "Фасади й утеплення" },
   { href: "/build", label: "Будматеріали" },
-  { href: "/catalog", label: "Каталог" },
-  { href: "/#calc", label: "Калькулятор" },
-  { href: "/#delivery", label: "Як це працює" },
+  { href: "/#about", label: "Про компанію" },
+  { href: "/#services", label: "Послуги" },
+  { href: "/#contact", label: "Контакти" },
 ];
 
 export function Header() {

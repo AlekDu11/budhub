@@ -13,7 +13,7 @@ export function ProductCard({ p, badge }: { p: Product; badge?: string }) {
       <div className="relative aspect-[4/3] overflow-hidden bg-paper">
         <Image src={ph(p.photo, 700)} alt={p.name} fill sizes="(min-width:1280px) 300px, (min-width:640px) 45vw, 90vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         {badge && <span className="absolute left-3 top-3 rounded-full bg-straw px-3 py-1 text-[12.5px] font-semibold text-white">{badge}</span>}
-        <span className="absolute bottom-3 left-3 rounded-full px-3 py-1 text-[12.5px] font-semibold text-white" style={{ background: c.accent }}>{c.label}</span>
+        <span className="absolute bottom-3 left-3 rounded-full px-3 py-1 text-[12.5px] font-semibold text-white" style={{ background: "rgba(21,24,28,.78)" }}>{c.label}</span>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-display text-[17px] font-medium leading-snug tracking-[-0.01em]">{p.name}</h3>

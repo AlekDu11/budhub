@@ -43,7 +43,7 @@ function Catalog() {
       </div>
 
       <div className="mt-8 flex flex-wrap gap-2">
-        {[{ id: null, short: "Усі компанії" }, ...directions.map((d, i) => ({ ...d, short: `Компанія ${i + 1}: ${d.short}` }))].map((x) => (
+        {[{ id: null, short: "Усі товари" }, ...directions].map((x) => (
           <button
             key={x.id ?? "all"}
             onClick={() => { setCat(null); router.replace(x.id ? `/catalog?d=${x.id}` : "/catalog"); }}

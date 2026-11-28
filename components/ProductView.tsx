@@ -4,7 +4,6 @@ import Image from "next/image";
 import { ph } from "@/lib/photos";
 import { openCallback } from "@/lib/leadStore";
 import { companyOf } from "@/lib/companies";
-import { LogoSlot } from "./CompanyPage";
 import { useState } from "react";
 import { directions, fmt, products, type Product } from "@/lib/data";
 import { Profile } from "./Profile";
@@ -25,7 +24,7 @@ export function ProductView({ p }: { p: Product }) {
   return (
     <main className="mx-auto max-w-[1280px] px-5 pt-10 md:px-8">
       <nav className="text-[14px] text-graphite">
-        <Link href="/" className="hover:text-ink">Головна</Link> / <Link href={co.href} className="hover:text-ink">{co.label}: {dir.short}</Link> / {p.category}
+        <Link href="/" className="hover:text-ink">Головна</Link> / <Link href={co.href} className="hover:text-ink">{dir.short}</Link> / {p.category}
       </nav>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1.05fr]">
@@ -86,13 +85,13 @@ export function ProductView({ p }: { p: Product }) {
           </div>
 
           <Link href={co.href} className="mt-6 flex items-center gap-4 rounded-[24px] border border-rule bg-card p-5 hover:border-ink">
-            <LogoSlot label={co.label} accent={co.accent} size={56} />
+            <span className="grid h-14 w-14 flex-none place-items-center rounded-2xl bg-temper-soft font-display text-[13px] font-semibold text-temper">[Лого]</span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] text-graphite">Продавець</span>
-              <span className="block font-display text-[17px] font-semibold leading-snug">{co.label}: {co.name}</span>
-              <span className="block text-[14px]" style={{ color: co.accent }}>{co.direction}</span>
+              <span className="block text-[13px] text-graphite">Напрямок</span>
+              <span className="block font-display text-[17px] font-semibold leading-snug">{co.direction}</span>
+              <span className="block text-[14px] text-graphite">Менеджер: {co.manager.name}</span>
             </span>
-            <span className="hidden text-[14px] font-medium sm:block">Про компанію</span>
+            <span className="hidden text-[14px] font-medium sm:block">Усі товари напрямку</span>
           </Link>
 
           <div className="mt-6 grid gap-3 text-[14.5px] sm:grid-cols-3">
