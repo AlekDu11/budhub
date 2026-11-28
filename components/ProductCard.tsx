@@ -20,7 +20,7 @@ export function ProductCard({ p, badge }: { p: Product; badge?: string }) {
           <span className="h-1.5 w-1.5 rounded-full bg-ok" /> В наявності {inStock} з {p.sizes.length} розмірів
         </p>
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-          <Price value={minPrice(p)} unit={p.unit} from />
+          <Price value={minPrice(p)} unit={p.unit} from plain />
           <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-paper text-ink transition-colors group-hover:bg-temper group-hover:text-white" aria-hidden="true">
             <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
           </span>

@@ -30,7 +30,7 @@ export function HeroSearch() {
                   <span className="block truncate text-[15px] font-medium">{p.name}</span>
                   <span className="block truncate text-[13px] text-graphite">{p.grades}</span>
                 </span>
-                <Price value={minPrice(p)} unit={p.unit} size="sm" from />
+                <Price value={minPrice(p)} unit={p.unit} size="sm" from plain />
               </Link>
             </li>
           ))}
