@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { ph } from "@/lib/photos";
 import { openCallback } from "@/lib/leadStore";
+import { companyOf } from "@/lib/companies";
+import { LogoSlot } from "./CompanyPage";
 import { useState } from "react";
 import { directions, fmt, products, type Product } from "@/lib/data";
 import { Profile } from "./Profile";
@@ -18,12 +20,12 @@ export function ProductView({ p }: { p: Product }) {
   const size = p.sizes[sel];
   const dir = directions.find((d) => d.id === p.direction)!;
   const related = products.filter((x) => x.direction === p.direction && x.slug !== p.slug).slice(0, 3);
-  const best = Math.min(...p.suppliers.map((s) => s.price));
+  const co = companyOf(p.direction);
 
   return (
     <main className="mx-auto max-w-[1280px] px-5 pt-10 md:px-8">
       <nav className="text-[14px] text-graphite">
-        <Link href="/" className="hover:text-ink">Головна</Link> / <Link href={`/catalog?d=${p.direction}`} className="hover:text-ink">{dir.short}</Link> / {p.category}
+        <Link href="/" className="hover:text-ink">Головна</Link> / <Link href={co.href} className="hover:text-ink">{co.label}: {dir.short}</Link> / {p.category}
       </nav>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1.05fr]">
@@ -83,23 +85,15 @@ export function ProductView({ p }: { p: Product }) {
             )}
           </div>
 
-          <div className="mt-6 rounded-[24px] border border-rule bg-card p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-[18px] font-medium">Ціни на складах постачальників</h2>
-              {!user && <Lock className="h-4 w-4 text-temper" />}
-            </div>
-            <ul className="mt-4 divide-y divide-rule-soft">
-              {p.suppliers.map((s) => (
-                <li key={s.name} className="flex items-center justify-between py-3 text-[15px]">
-                  <span>
-                    <span className={user ? "" : "price-locked"}>{s.name}</span>
-                    <span className="block text-[13px] text-graphite">оновлено {s.updated}</span>
-                  </span>
-                  <span className={`tnum font-medium ${s.price === best ? "text-temper" : ""} ${user ? "" : "price-locked"}`}>{fmt(s.price)} грн</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <Link href={co.href} className="mt-6 flex items-center gap-4 rounded-[24px] border border-rule bg-card p-5 hover:border-ink">
+            <LogoSlot label={co.label} accent={co.accent} size={56} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] text-graphite">Продавець</span>
+              <span className="block font-display text-[17px] font-semibold leading-snug">{co.label}: {co.name}</span>
+              <span className="block text-[14px]" style={{ color: co.accent }}>{co.direction}</span>
+            </span>
+            <span className="hidden text-[14px] font-medium sm:block">Про компанію</span>
+          </Link>
 
           <div className="mt-6 grid gap-3 text-[14.5px] sm:grid-cols-3">
             {["Різка в розмір від 1 хлиста", "Доставка по Україні", "Сертифікат якості"].map((t) => (

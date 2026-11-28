@@ -94,7 +94,7 @@ function Register() {
                       <fieldset>
                         <legend className="text-[14px] font-medium">Що вас цікавить</legend>
                         <div className="mt-2 flex flex-wrap gap-2">
-                          {["Металопрокат", "Фасад і утеплення", "Покрівля"].map((t) => {
+                          {["Металопрокат", "Фасад і утеплення", "Будматеріали"].map((t) => {
                             const on = interest.includes(t);
                             return (
                               <button type="button" key={t} aria-pressed={on} onClick={() => setInterest(on ? interest.filter((x) => x !== t) : [...interest, t])} className={`h-10 rounded-full px-4 text-[15px] ${on ? "bg-ink text-white" : "border border-rule bg-card"}`}>{t}</button>

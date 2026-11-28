@@ -9,7 +9,7 @@ export default function Leads() {
   const [open, setOpen] = useState<Lead | null>(null);
   const [dir, setDir] = useState("Усі");
   useEffect(() => {
-    const site = readLeads().map((l, i): Lead => ({ id: l.id, name: l.name, company: l.kind, phone: l.phone, dir: /Фасад/.test(l.note) ? "Фасад" : /Покрівля/.test(l.note) ? "Покрівля" : "Металопрокат", source: "Сайт, форма", stage: "Нова", manager: "—", sum: "—", time: "щойно", note: l.note }));
+    const site = readLeads().map((l, i): Lead => ({ id: l.id, name: l.name, company: l.kind, phone: l.phone, dir: /Фасад/.test(l.note) ? "Фасад" : /Будмат/.test(l.note) ? "Будматеріали" : "Металопрокат", source: "Сайт, форма", stage: "Нова", manager: "—", sum: "—", time: "щойно", note: l.note }));
     if (site.length) setLeads([...site, ...seed]);
   }, []);
   const shown = leads.filter((l) => dir === "Усі" || l.dir === dir);
@@ -25,7 +25,7 @@ export default function Leads() {
       sub="Кожна реєстрація і повідомлення з месенджерів потрапляє сюди автоматично"
       actions={
         <div className="flex flex-wrap gap-1 rounded-full bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)]">
-          {["Усі", "Металопрокат", "Фасад", "Покрівля"].map((d) => (
+          {["Усі", "Металопрокат", "Фасад", "Будматеріали"].map((d) => (
             <button key={d} onClick={() => setDir(d)} className={`h-9 rounded-full px-4 text-[14px] font-medium ${dir === d ? "bg-ink text-white" : "text-graphite"}`}>{d}</button>
           ))}
         </div>

@@ -19,13 +19,20 @@ export function AdminShell({ title, sub, actions, children }: { title: string; s
           <Logo />
           <div className="text-[13px] text-graphite lg:mt-1.5">Кабінет партнера</div>
         </div>
-        <nav className="mt-4 flex gap-1 overflow-x-auto lg:mt-10 lg:flex-col" aria-label="Адмінка">
+        <label htmlFor="co-switch" className="mt-6 hidden text-[13px] text-graphite lg:block">Компанія</label>
+        <select id="co-switch" className="mt-1.5 hidden h-11 w-full rounded-xl border border-rule bg-paper px-3 text-[14.5px] font-medium lg:block">
+          <option>Усі три компанії</option>
+          <option>Компанія 1: металопрокат</option>
+          <option>Компанія 2: фасади</option>
+          <option>Компанія 3: будматеріали</option>
+        </select>
+        <nav className="mt-4 flex gap-1 overflow-x-auto lg:mt-6 lg:flex-col" aria-label="Адмінка">
           {items.map((i) => (
             <Link key={i.href} href={i.href} className={`whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[15px] ${path === i.href ? "bg-ink font-medium text-white" : "text-graphite hover:bg-paper hover:text-ink"}`}>{i.label}</Link>
           ))}
         </nav>
         <div className="mt-10 hidden rounded-2xl bg-paper p-4 text-[13.5px] leading-relaxed text-graphite lg:block">
-          Ви увійшли як <b className="text-ink">Власник</b>. Бачите всі три напрямки.
+          Ви увійшли як <b className="text-ink">власник об'єднання</b> і бачите всі три компанії. Партнер бачить тільки свою.
           <Link href="/" className="mt-3 block font-medium text-temper">Відкрити сайт</Link>
         </div>
       </aside>

@@ -51,7 +51,7 @@ export function PriceListForm() {
       <fieldset>
         <legend className="text-[14px] font-medium">Що потрібно</legend>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
-          {["Металопрокат", "Фасад", "Покрівля"].map((d) => (
+          {["Металопрокат", "Фасад", "Будматеріали"].map((d) => (
             <button type="button" key={d} aria-pressed={dir === d} onClick={() => setDir(d)} className={`h-11 rounded-xl text-[14px] font-medium ${dir === d ? "bg-ink text-white" : "bg-paper hover:bg-rule-soft"}`}>{d}</button>
           ))}
         </div>

@@ -7,13 +7,13 @@ export function Footer() {
       <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr_1.2fr] md:px-8">
         <div>
           <Logo light />
-          <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed">Платформа постачання металопрокату, фасадних і будівельних матеріалів від трьох перевірених постачальників.</p>
+          <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed">Тут може бути назва вашого об'єднання. Три компанії: металопрокат, фасадні та будівельні матеріали на одному сайті.</p>
         </div>
         <div className="text-[15px] leading-8">
-          <div className="mb-1 font-medium text-white">Каталог</div>
-          <Link href="/catalog?d=metal" className="block hover:text-white">Металопрокат</Link>
-          <Link href="/catalog?d=facade" className="block hover:text-white">Фасад і утеплення</Link>
-          <Link href="/catalog?d=build" className="block hover:text-white">Покрівля і будматеріали</Link>
+          <div className="mb-1 font-medium text-white">Компанії</div>
+          <Link href="/metal" className="block hover:text-white">Компанія 1: металопрокат</Link>
+          <Link href="/facade" className="block hover:text-white">Компанія 2: фасади</Link>
+          <Link href="/build" className="block hover:text-white">Компанія 3: будматеріали</Link>
         </div>
         <div className="text-[15px] leading-8">
           <div className="mb-1 font-medium text-white">Контакти</div>

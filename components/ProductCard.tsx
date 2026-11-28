@@ -2,20 +2,22 @@ import Link from "next/link";
 import Image from "next/image";
 import { minPrice, type Product } from "@/lib/data";
 import { ph } from "@/lib/photos";
+import { companyOf } from "@/lib/companies";
 import { Price } from "./Price";
 
 export function ProductCard({ p, badge }: { p: Product; badge?: string }) {
   const inStock = p.sizes.filter((s) => s.stock > 0).length;
+  const c = companyOf(p.direction);
   return (
     <Link href={`/product/${p.slug}`} className="group flex flex-col overflow-hidden rounded-2xl border border-rule bg-card transition-[border-color,box-shadow] hover:border-ink hover:shadow-[0_16px_40px_-20px_rgba(21,24,28,.35)]">
       <div className="relative aspect-[4/3] overflow-hidden bg-paper">
         <Image src={ph(p.photo, 700)} alt={p.name} fill sizes="(min-width:1280px) 300px, (min-width:640px) 45vw, 90vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         {badge && <span className="absolute left-3 top-3 rounded-full bg-straw px-3 py-1 text-[12.5px] font-semibold text-white">{badge}</span>}
-        <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[12.5px] font-medium text-ink backdrop-blur">{p.category}</span>
+        <span className="absolute bottom-3 left-3 rounded-full px-3 py-1 text-[12.5px] font-semibold text-white" style={{ background: c.accent }}>{c.label}</span>
       </div>
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-display text-[17px] font-medium leading-snug tracking-[-0.01em]">{p.name}</h3>
-        <p className="mt-1 line-clamp-1 text-[13.5px] text-graphite">{p.grades}</p>
+        <p className="mt-1 line-clamp-1 text-[13.5px] text-graphite">{p.category}: {p.grades}</p>
         <p className="mt-3 flex items-center gap-1.5 text-[13px] text-ok">
           <span className="h-1.5 w-1.5 rounded-full bg-ok" /> В наявності {inStock} з {p.sizes.length} розмірів
         </p>

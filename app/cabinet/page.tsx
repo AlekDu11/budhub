@@ -9,11 +9,11 @@ import { useAuth } from "@/components/auth";
 const ST = ["Нова", "Рахунок", "Оплачено", "В дорозі", "Доставлено"];
 const badge = ["bg-rule-soft text-ink", "bg-straw-soft text-straw", "bg-temper-soft text-temper-deep", "bg-warn-soft text-warn", "bg-ok-soft text-ok"];
 const orders = [
-  { id: "BH-1042", title: "Арматура А500С Ø12, 11,7 м", qty: "4,2 т", sum: "138 180", st: 3, date: "26.11.2026", dir: "Металопрокат" },
-  { id: "BH-1040", title: "Профнастил ПС-20 покрівельний", qty: "320 м²", sum: "80 000", st: 1, date: "25.11.2026", dir: "Покрівля" },
-  { id: "BH-1039", title: "Балка двотаврова 20Б1, Ст3", qty: "2,0 т", sum: "87 900", st: 4, date: "18.11.2026", dir: "Металопрокат" },
-  { id: "BH-1031", title: "Лист оцинкований 0,7 мм, DX51D", qty: "1,5 т", sum: "79 350", st: 4, date: "04.11.2026", dir: "Металопрокат" },
-  { id: "BH-1024", title: "Мінвата фасадна 100 мм", qty: "18 м³", sum: "65 700", st: 4, date: "21.10.2026", dir: "Фасад" },
+  { id: "BH-1042", title: "Арматура А500С Ø12, 11,7 м", qty: "4,2 т", sum: "138 180", st: 3, date: "26.11.2026", dir: "Компанія 1" },
+  { id: "BH-1040", title: "Профнастил ПС-20 покрівельний", qty: "320 м²", sum: "80 000", st: 1, date: "25.11.2026", dir: "Компанія 3" },
+  { id: "BH-1039", title: "Балка двотаврова 20Б1, Ст3", qty: "2,0 т", sum: "87 900", st: 4, date: "18.11.2026", dir: "Компанія 1" },
+  { id: "BH-1031", title: "Лист оцинкований 0,7 мм, DX51D", qty: "1,5 т", sum: "79 350", st: 4, date: "04.11.2026", dir: "Компанія 1" },
+  { id: "BH-1024", title: "Мінвата фасадна 100 мм", qty: "18 м³", sum: "65 700", st: 4, date: "21.10.2026", dir: "Компанія 2" },
 ];
 const when = ["26.11, 10:14", "26.11, 10:40", "26.11, 15:02", "27.11, 08:30", "очікується 29.11"];
 
@@ -72,7 +72,7 @@ function Cabinet() {
               <div className="text-[13px] text-white/60">Ваш менеджер</div>
               <div className="mt-3 flex items-center gap-3">
                 <span className="grid h-12 w-12 place-items-center rounded-full bg-temper font-display text-[16px] font-medium">Д</span>
-                <div><div className="font-display text-[18px] font-medium">Дмитро</div><div className="text-[14px] text-white/60">Металопрокат, на зв'язку</div></div>
+                <div><div className="font-display text-[18px] font-medium">Дмитро</div><div className="text-[14px] text-white/60">Компанія 1, на зв'язку</div></div>
               </div>
               <div className="mt-6 grid grid-cols-2 gap-2">
                 <a href="#" className="rounded-full bg-[#229ED9] py-2.5 text-center text-[14px] font-medium">Telegram</a>

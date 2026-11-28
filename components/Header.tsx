@@ -17,12 +17,12 @@ export function Logo({ light = false }: { light?: boolean }) {
 }
 
 const nav = [
-  { href: "/catalog?d=metal", label: "Металопрокат" },
-  { href: "/catalog?d=facade", label: "Фасад і утеплення" },
-  { href: "/catalog?d=build", label: "Покрівля" },
+  { href: "/metal", label: "Металопрокат" },
+  { href: "/facade", label: "Фасади й утеплення" },
+  { href: "/build", label: "Будматеріали" },
+  { href: "/catalog", label: "Каталог" },
   { href: "/#calc", label: "Калькулятор" },
-  { href: "/#about", label: "Про нас" },
-  { href: "/#delivery", label: "Доставка й оплата" },
+  { href: "/#delivery", label: "Як це працює" },
 ];
 
 export function Header() {
@@ -43,7 +43,7 @@ export function Header() {
           <Logo />
           <nav className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto text-[15px] font-medium text-graphite lg:order-none lg:mx-0 lg:w-auto">
             {nav.map((n) => (
-              <Link key={n.href} href={n.href} className={`whitespace-nowrap rounded-full px-3 py-2 hover:bg-card hover:text-ink ${path + "?" === n.href.split("?")[0] ? "text-ink" : ""}`}>
+              <Link key={n.href} href={n.href} className={`whitespace-nowrap rounded-full px-3 py-2 hover:bg-card hover:text-ink ${path === n.href ? "text-ink" : ""}`}>
                 {n.label}
               </Link>
             ))}
