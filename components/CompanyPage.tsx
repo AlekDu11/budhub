@@ -59,8 +59,8 @@ export function CompanyPage({ id }: { id: Direction }) {
       <main>
         {/* HERO */}
         <section className="relative isolate overflow-hidden bg-ink text-white">
-          <Image src={ph(c.hero, 2000)} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-50" />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(21,24,28,.92),rgba(21,24,28,.45))]" />
+          <Image src={ph(c.hero, 2000)} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-70" />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(21,24,28,.9),rgba(21,24,28,.25))]" />
           <div className="mx-auto max-w-[1280px] px-5 py-14 md:px-8 lg:py-24">
             <nav className="text-[14px] text-white/70"><Link href="/" className="hover:text-white">Головна</Link> / {c.direction}</nav>
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -100,8 +100,8 @@ export function CompanyPage({ id }: { id: Direction }) {
             </ul>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            {c.gallery.map((g, i) => (
-              <div key={g} className={`relative overflow-hidden rounded-[20px] ${i === 0 ? "row-span-2 aspect-[3/4]" : "aspect-[4/3]"}`}>
+            {c.gallery.map((g) => (
+              <div key={g} className="relative aspect-[4/3] overflow-hidden rounded-[20px]">
                 <Image src={ph(g, 700)} alt="" fill sizes="(min-width:1024px) 300px, 50vw" className="object-cover" />
               </div>
             ))}
