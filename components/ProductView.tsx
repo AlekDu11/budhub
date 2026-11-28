@@ -1,5 +1,8 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
+import { ph } from "@/lib/photos";
+import { openCallback } from "@/lib/leadStore";
 import { useState } from "react";
 import { directions, fmt, products, type Product } from "@/lib/data";
 import { Profile } from "./Profile";
@@ -24,14 +27,19 @@ export function ProductView({ p }: { p: Product }) {
       </nav>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1.05fr]">
-        <figure className="self-start rounded-[28px] border border-rule bg-card p-8 lg:sticky lg:top-24">
-          <div className="flex justify-between text-[13px] text-graphite"><span>Переріз, схематично</span><span>{size.label}</span></div>
-          <Profile kind={p.profile} animate className="mx-auto my-6 w-full max-w-[460px] text-ink" />
-          <dl className="grid grid-cols-2 gap-4 border-t border-rule pt-5 text-[14px]">
-            <div><dt className="text-graphite">Марки сталі / тип</dt><dd className="mt-1 font-medium">{p.grades}</dd></div>
-            <div><dt className="text-graphite">Одиниця</dt><dd className="mt-1 font-medium">{p.unit}</dd></div>
-          </dl>
-        </figure>
+        <div className="self-start lg:sticky lg:top-28">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-paper">
+            <Image src={ph(p.photo, 1100)} alt={p.name} fill priority sizes="(min-width:1024px) 600px, 100vw" className="object-cover" />
+            <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[13px] font-medium backdrop-blur">{p.category}</span>
+          </div>
+          <div className="mt-4 grid grid-cols-[140px_1fr] items-center gap-5 rounded-[22px] border border-rule bg-card p-4">
+            <Profile kind={p.profile} className="w-full text-ink" />
+            <dl className="grid gap-3 text-[14px]">
+              <div><dt className="text-graphite">Марки / тип</dt><dd className="mt-0.5 font-medium">{p.grades}</dd></div>
+              <div><dt className="text-graphite">Обраний розмір</dt><dd className="mt-0.5 font-medium">{size.label}, ціна за {p.unit}</dd></div>
+            </dl>
+          </div>
+        </div>
 
         <div>
           <h1 className="font-display text-[clamp(32px,3.6vw,48px)] font-semibold leading-[1.02] tracking-[-0.03em]">{p.name}</h1>
@@ -97,6 +105,7 @@ export function ProductView({ p }: { p: Product }) {
             {["Різка в розмір від 1 хлиста", "Доставка по Україні", "Сертифікат якості"].map((t) => (
               <div key={t} className="rounded-2xl bg-card px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--color-rule)]">{t}</div>
             ))}
+            <button onClick={() => openCallback(`${p.name}, ${size.label}`)} className="rounded-2xl bg-ink px-4 py-3.5 text-left font-medium text-white sm:col-span-3">Потрібна консультація або інший розмір? Замовте дзвінок</button>
           </div>
         </div>
       </div>

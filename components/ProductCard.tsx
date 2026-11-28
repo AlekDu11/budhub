@@ -1,23 +1,30 @@
 import Link from "next/link";
+import Image from "next/image";
 import { minPrice, type Product } from "@/lib/data";
-import { Profile } from "./Profile";
+import { ph } from "@/lib/photos";
 import { Price } from "./Price";
 
-export function ProductCard({ p }: { p: Product }) {
+export function ProductCard({ p, badge }: { p: Product; badge?: string }) {
   const inStock = p.sizes.filter((s) => s.stock > 0).length;
   return (
-    <Link href={`/product/${p.slug}`} className="group flex flex-col rounded-2xl border border-rule bg-card p-5 transition-colors hover:border-ink">
-      <div className="relative -mx-1 mb-4 grid aspect-[5/4] place-items-center rounded-xl bg-paper text-ink">
-        <Profile kind={p.profile} className="h-[78%] w-[78%]" />
-        <span className="absolute left-3 top-3 text-[12px] text-graphite">{p.category}</span>
+    <Link href={`/product/${p.slug}`} className="group flex flex-col overflow-hidden rounded-2xl border border-rule bg-card transition-[border-color,box-shadow] hover:border-ink hover:shadow-[0_16px_40px_-20px_rgba(21,24,28,.35)]">
+      <div className="relative aspect-[4/3] overflow-hidden bg-paper">
+        <Image src={ph(p.photo, 700)} alt={p.name} fill sizes="(min-width:1280px) 300px, (min-width:640px) 45vw, 90vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+        {badge && <span className="absolute left-3 top-3 rounded-full bg-straw px-3 py-1 text-[12.5px] font-semibold text-white">{badge}</span>}
+        <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[12.5px] font-medium text-ink backdrop-blur">{p.category}</span>
       </div>
-      <h3 className="font-display text-[17px] font-medium leading-snug tracking-[-0.01em]">{p.name}</h3>
-      <p className="mt-1 line-clamp-2 text-[13.5px] leading-snug text-graphite">{p.grades}</p>
-      <p className="mt-3 flex items-center gap-1.5 text-[13px] text-ok">
-        <span className="h-1.5 w-1.5 rounded-full bg-ok" /> {inStock} з {p.sizes.length} розмірів на складі
-      </p>
-      <div className="mt-auto pt-4">
-        <Price value={minPrice(p)} unit={p.unit} from />
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="font-display text-[17px] font-medium leading-snug tracking-[-0.01em]">{p.name}</h3>
+        <p className="mt-1 line-clamp-1 text-[13.5px] text-graphite">{p.grades}</p>
+        <p className="mt-3 flex items-center gap-1.5 text-[13px] text-ok">
+          <span className="h-1.5 w-1.5 rounded-full bg-ok" /> В наявності {inStock} з {p.sizes.length} розмірів
+        </p>
+        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+          <Price value={minPrice(p)} unit={p.unit} from />
+          <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-paper text-ink transition-colors group-hover:bg-temper group-hover:text-white" aria-hidden="true">
+            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 10h12M11 5l5 5-5 5" /></svg>
+          </span>
+        </div>
       </div>
     </Link>
   );

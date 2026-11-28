@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readLeads } from "@/lib/leadStore";
 import { AdminShell } from "@/components/AdminShell";
 import { leads as seed, stages, type Lead } from "@/lib/leads";
 
@@ -7,6 +8,10 @@ export default function Leads() {
   const [leads, setLeads] = useState<Lead[]>(seed);
   const [open, setOpen] = useState<Lead | null>(null);
   const [dir, setDir] = useState("Усі");
+  useEffect(() => {
+    const site = readLeads().map((l, i): Lead => ({ id: l.id, name: l.name, company: l.kind, phone: l.phone, dir: /Фасад/.test(l.note) ? "Фасад" : /Покрівля/.test(l.note) ? "Покрівля" : "Металопрокат", source: "Сайт, форма", stage: "Нова", manager: "—", sum: "—", time: "щойно", note: l.note }));
+    if (site.length) setLeads([...site, ...seed]);
+  }, []);
   const shown = leads.filter((l) => dir === "Усі" || l.dir === dir);
   const move = (l: Lead, s: Lead["stage"]) => {
     const nl = { ...l, stage: s, manager: l.manager === "—" ? "Дмитро" : l.manager };

@@ -31,7 +31,7 @@ export function Footer() {
         </div>
       </div>
       <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 border-t border-white/10 px-5 py-5 text-[13px] md:px-8">
-        <span>© 2026 budhub. Прототип, ціни демонстраційні.</span>
+        <span>© 2026 budhub. Прототип: ціни демонстраційні, фото з Unsplash.</span>
         <Link href="/admin" className="hover:text-white">Вхід для партнерів</Link>
       </div>
     </footer>

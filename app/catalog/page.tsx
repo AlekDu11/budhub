@@ -1,6 +1,8 @@
 "use client";
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { ph, P } from "@/lib/photos";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -33,7 +35,12 @@ function Catalog() {
   return (
     <main className="mx-auto max-w-[1280px] px-5 pt-10 md:px-8">
       <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / Каталог{dir ? ` / ${dir.short}` : ""}</nav>
-      <h1 className="mt-4 font-display text-[clamp(34px,4vw,54px)] font-semibold leading-none tracking-[-0.035em]">{dir ? dir.title : "Каталог"}</h1>
+      <div className="relative isolate mt-4 overflow-hidden rounded-[28px] bg-ink px-7 py-10 text-white md:px-10 md:py-14">
+        <Image src={ph(dir ? dir.photo : P.warehouse, 1600)} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-50" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(21,24,28,.85),rgba(21,24,28,.2))]" />
+        <h1 className="font-display text-[clamp(34px,4vw,54px)] font-semibold leading-none tracking-[-0.035em]">{dir ? dir.title : "Каталог"}</h1>
+        <p className="mt-4 max-w-[56ch] text-[17px] text-white/80">{dir ? dir.text : "Металопрокат, фасадні й покрівельні матеріали з наявності на трьох складах."}</p>
+      </div>
 
       <div className="mt-8 flex flex-wrap gap-2">
         {[{ id: null, short: "Усі напрямки" }, ...directions].map((x) => (
