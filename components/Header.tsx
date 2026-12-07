@@ -15,7 +15,6 @@ import { techCats, techImg, techHref, subCount, techCount } from "@/lib/tech";
 type MenuCat = { id: string; name: string; short: string; href: string; tech: boolean; subs: { n: string; img?: string; href: string; count?: number }[]; hero?: string; tagline?: string };
 export const menuCats: MenuCat[] = [
   ...techCats.map((c) => ({ id: c.id as string, name: c.name, short: c.short, href: techHref(c.id), tech: true, subs: c.subs.filter((x) => subCount(c.id, x.n)).map((x) => ({ n: x.n, img: techImg(x.img), href: techHref(c.id, x.n), count: subCount(c.id, x.n) })) })),
-  ...companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => ({ id: c.id as string, name: c.name, short: c.label, href: c.href, tech: false, hero: c.hero, tagline: c.tagline, subs: subcats[c.id].map((n) => ({ n, href: `/catalog?d=${c.id}` })) })),
 ];
 
 export const BRAND = "3Д БудТорг";
@@ -57,7 +56,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
         <nav className="border-rule bg-paper py-3 lg:overflow-y-auto lg:border-r">
           {menuCats.map((x, i) => (
             <div key={x.id}>
-              {!x.tech && menuCats[i - 1]?.tech && <div className="mx-5 mt-3 border-t border-rule px-0 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-[.05em] text-mist md:mx-7">Наші напрямки · скоро</div>}
+
               <div className={`flex items-center ${i === active ? "lg:bg-card" : ""}`}>
                 <Link href={x.href} onClick={onClose} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className={`flex flex-1 items-center gap-3.5 px-5 py-3 text-[15.5px] font-semibold md:px-7 ${i === active ? "lg:text-temper" : ""}`}>
                   <span className={`grid h-10 w-10 flex-none place-items-center rounded-xl ${i === active ? "bg-temper text-white" : "bg-card text-ink"}`}><DirIcon id={x.id as "agro"} /></span>

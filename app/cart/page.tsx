@@ -7,6 +7,7 @@ import { useAuth } from "@/components/auth";
 import { PhoneField, validPhone } from "@/components/LeadForm";
 import { Ico, I } from "@/components/Icons";
 import { saveLead } from "@/lib/leadStore";
+import { saveOrder, STEPS } from "@/lib/orders";
 import { fmt } from "@/lib/data";
 
 const field = "h-12 w-full rounded-xl border border-rule bg-card px-4 text-[15px] outline-none focus:border-temper";
@@ -37,10 +38,15 @@ export default function Cart() {
           <div className="mt-6 max-w-[640px] rounded-[24px] bg-card p-8 shadow-[inset_0_0_0_1px_var(--color-rule)]">
             <span className="grid h-14 w-14 place-items-center rounded-full bg-leaf-soft text-leaf"><Ico d="M5 12l5 5 9-10" className="h-7 w-7" /></span>
             <p className="mt-5 font-display text-[22px] font-semibold">Замовлення №{done} прийнято</p>
-            <p className="mt-2 text-[15.5px] leading-relaxed text-graphite">Менеджер перевірить наявність і зателефонує на <span className="tnum">{phone}</span>. Рахунок і статуси прийдуть у Telegram після реєстрації.</p>
+            <p className="mt-2 text-[15.5px] leading-relaxed text-graphite">Менеджер перевірить наявність і зателефонує на <span className="tnum">{phone}</span>. Що далі:</p>
+            <ol className="mt-4 space-y-2.5">
+              {STEPS.map((x, i) => (
+                <li key={x.t} className="flex gap-3 text-[14.5px]"><span className={`tnum grid h-6 w-6 flex-none place-items-center rounded-full text-[12px] font-semibold ${i === 0 ? "bg-leaf text-white" : "bg-paper text-graphite"}`}>{i + 1}</span><span><b className="font-semibold">{x.t}.</b> <span className="text-graphite">{x.d}</span></span></li>
+              ))}
+            </ol>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/catalog?d=transport" className="rounded-xl bg-temper px-5 py-3 text-[15px] font-semibold text-white">Продовжити покупки</Link>
-              {!user && <Link href="/register" className="rounded-xl bg-leaf px-5 py-3 text-[15px] font-semibold text-white">Зареєструватися і отримати −10%</Link>}
+              {user ? <Link href="/cabinet" className="rounded-xl bg-ink px-5 py-3 text-[15px] font-semibold text-white">Стежити в кабінеті</Link> : <Link href="/register" className="rounded-xl bg-leaf px-5 py-3 text-[15px] font-semibold text-white">Зареєструватися, щоб стежити за замовленням</Link>}
             </div>
           </div>
         ) : !real.length ? (
@@ -90,6 +96,7 @@ export default function Cart() {
               if (!validPhone(phone)) return setErr("Введіть телефон повністю, наприклад +380 67 123 45 67");
               const id = Math.floor(10000 + Math.random() * 89999);
               saveLead({ name, phone, kind: `Замовлення з кошика №${id}`, note: `${real.map((l) => `${l.name} ×${l.qty}`).join("; ")} · ${fmt(total)} грн · ${delivery}${city ? `, ${city}` : ""} · ${pay}${note ? ` · ${note}` : ""}` });
+              saveOrder({ id, at: Date.now(), lines: real.map((l) => ({ ...l, price: priceOf(l) })), total, name, phone, delivery, city, pay, note });
               clearCart(); setDone(id);
             }} className="self-start rounded-[24px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
               <h2 className="font-display text-[22px] font-semibold">Оформлення</h2>

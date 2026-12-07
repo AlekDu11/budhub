@@ -58,6 +58,7 @@ function View() {
   const [added, setAdded] = useState(false);
   const [ph, setPh] = useState(0);
   const [tab, setTab] = useState<"about" | "chars">("about");
+  const [pop, setPop] = useState(false);
   if (!d) return <main className="mx-auto max-w-[1280px] px-5 py-20 md:px-8">Товар не знайдено.</main>;
   const cat = techCat(d);
   if (!items) return <main className="mx-auto max-w-[1280px] px-5 pt-10 md:px-8"><div className="h-[520px] animate-pulse rounded-[28px] bg-rule-soft" /></main>;
@@ -71,6 +72,8 @@ function View() {
   const cross = items.filter((x) => x.s !== it.s && x.q > 0).sort((a, b) => withPhoto(b) - withPhoto(a) || b.w - a.w).slice(0, 4);
   const off = it.sp ? Math.round((1 - it.sp / it.p) * 100) : 0;
   const name = shortName(it.n);
+  const dd = (n: number) => { const x = new Date(); x.setDate(x.getDate() + n); if (x.getDay() === 0) x.setDate(x.getDate() + 1); return x.toLocaleDateString("uk-UA", { day: "numeric", month: "long" }); };
+  const delivery = it.q > 0 ? `${dd(1)} – ${dd(3)}` : "після підтвердження менеджером";
   const key = `${d}:${it.c}`;
   const fav = favs.includes(key);
   const cmp = cmps.includes(key);
@@ -110,7 +113,11 @@ function View() {
         </div>
 
         <div className="self-start">
-          <div className={`flex items-center gap-1.5 text-[14.5px] font-semibold ${it.q ? "text-ok" : "text-warn"}`}><span className={`h-2 w-2 rounded-full ${it.q ? "bg-ok" : "bg-warn"}`} />{it.q ? "Є в наявності" : "Під замовлення"}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`flex items-center gap-1.5 text-[14.5px] font-semibold ${it.q ? "text-ok" : "text-warn"}`}><span className={`h-2 w-2 rounded-full ${it.q ? "bg-ok" : "bg-warn"}`} />{it.q ? "Є в наявності" : "Під замовлення"}</span>
+            {it.q > 0 && it.q <= 5 && <span className="rounded-md bg-[#FFF1E6] px-2 py-0.5 text-[12.5px] font-semibold text-[#B4530A]">Залишилось {it.q} шт</span>}
+            {it.w >= 40 && <span className="rounded-md bg-ink px-2 py-0.5 text-[12.5px] font-semibold text-white">Популярний вибір</span>}
+          </div>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
             <RealPrice it={it} big />
             <div className="flex gap-1">
@@ -126,10 +133,17 @@ function View() {
               <input id="iq" type="number" min={1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} className="tnum h-12 w-12 border-x border-rule text-center text-[16px]" />
               <button onClick={() => setQty(qty + 1)} aria-label="Більше" className="grid h-12 w-10 place-items-center"><Ico d={I.plus} className="h-4 w-4" /></button>
             </div>
-            <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined, qty)); setAdded(true); }} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-semibold text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={added ? "M5 12l5 5 9-10" : I.cart} />{added ? "Додано" : "В кошик"}</button>
+            <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined, qty)); setAdded(true); setPop(true); }} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-semibold text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={added ? "M5 12l5 5 9-10" : I.cart} />{added ? "Додано" : "В кошик"}</button>
             <button onClick={() => openCallback(`Купити в 1 клік: ${name} (арт. ${it.c}), ${qty} шт`)} className="h-12 w-full rounded-xl border-2 border-temper text-[15.5px] font-semibold text-temper hover:bg-temper-soft">Купити в 1 клік</button>
           </div>
           {qty > 1 && <p className="tnum mt-2 text-[14px] text-graphite">Разом: <b className="text-ink">{fmt(price * qty)} грн</b></p>}
+
+          <ul className="mt-4 space-y-2 rounded-[18px] bg-card p-4 text-[14px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
+            <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Доставка Новою Поштою орієнтовно <b>{delivery}</b>{it.w > 1 ? `, відправка з найближчого з ${it.w} складів` : ""}</span></li>
+            {price < 3000 ? <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Додайте товарів ще на <b className="tnum">{fmt(3000 - price * qty > 0 ? 3000 - price * qty : 0)} грн</b> — і самовивіз буде безкоштовним</span></li> : <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-ok" /><span>Безкоштовний самовивіз зі складу</span></li>}
+            {price >= 1500 && <li className="flex items-start gap-2.5"><Ico d={I.wallet} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Частинами від <b className="tnum">{fmt(Math.ceil(price / 10))} грн/міс</b> на 10 платежів</span></li>}
+            <li className="flex items-start gap-2.5"><Ico d={I.shield} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Офіційна гарантія · обмін і повернення 14 днів</span></li>
+          </ul>
 
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button onClick={() => openCallback(`Оплата частинами: ${name} (код ${it.c})`)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-card text-[14px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"><Ico d={I.wallet} className="h-[18px] w-[18px] text-temper" />Оплата частинами</button>
@@ -138,7 +152,7 @@ function View() {
 
           {!user && (
             <Link href="/register" className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-leaf-soft px-4 py-3 text-[14.5px] text-leaf hover:bg-[#CDEBDA]">
-              <span>З реєстрацією ціна <b className="tnum">{fmt(it.r)} грн</b></span><span className="font-semibold">Отримати знижку</span>
+              <span>З реєстрацією <b className="tnum">{fmt(it.r)} грн</b>{it.p - it.r > 0 && <> — заощадите <b className="tnum">{fmt(it.p - it.r)} грн</b></>}</span><span className="font-semibold">Отримати</span>
             </Link>
           )}
 
@@ -192,6 +206,39 @@ function View() {
           <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{cross.map((x) => <Card key={x.c} it={x} d={d} />)}</div>
         </section>
       )}
+      {pop && (
+        <div className="fixed inset-0 z-[65] grid place-items-center bg-ink/50 p-4" onClick={() => setPop(false)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="added-t" className="max-h-[90vh] w-full max-w-[720px] overflow-y-auto rounded-[24px] bg-card p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4">
+              <h2 id="added-t" className="flex items-center gap-2 font-display text-[22px] font-semibold"><span className="grid h-8 w-8 place-items-center rounded-full bg-leaf text-white"><Ico d="M5 12l5 5 9-10" className="h-4 w-4" /></span>Товар додано в кошик</h2>
+              <button onClick={() => setPop(false)} aria-label="Закрити" className="grid h-10 w-10 place-items-center rounded-full hover:bg-paper"><Ico d={I.close} /></button>
+            </div>
+            <div className="mt-4 flex items-center gap-4 rounded-2xl bg-paper p-3">
+              {md ? <img src={url(md.i[0])} alt="" className="h-16 w-16 rounded-xl bg-white object-contain p-1" /> : <DirIcon id={d} className="h-10 w-10 text-temper/60" />}
+              <span className="flex-1 text-[15px] font-semibold leading-snug">{name}</span>
+              <span className="tnum text-[16px] font-semibold">{qty} × {fmt(price)} грн</span>
+            </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <button onClick={() => setPop(false)} className="h-12 rounded-xl border-2 border-temper text-[15px] font-semibold text-temper hover:bg-temper-soft">Продовжити покупки</button>
+              <Link href="/cart" className="grid h-12 place-items-center rounded-xl bg-temper text-[15px] font-semibold text-white hover:bg-temper-deep">Оформити замовлення</Link>
+            </div>
+            {cross.length > 0 && (
+              <>
+                <h3 className="mt-6 text-[16px] font-semibold">Часто купують разом</h3>
+                <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">{cross.map((x) => <Card key={x.c} it={x} d={d} />)}</div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-card/95 px-5 py-3 backdrop-blur lg:hidden">
+        <div className="flex items-center gap-3">
+          <span className="tnum flex-1 font-display text-[22px] font-semibold">{fmt(price)} грн</span>
+          <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined, qty)); setAdded(true); setPop(true); }} className="flex h-12 items-center gap-2 rounded-xl bg-temper px-6 text-[15px] font-semibold text-white"><Ico d={I.cart} className="h-5 w-5" />В кошик</button>
+        </div>
+      </div>
+
       {similar.length > 0 && (
         <section className="pt-14">
           <div className="flex items-end justify-between gap-3">

@@ -1,133 +1,175 @@
 "use client";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/components/auth";
+import { Ico, I } from "@/components/Icons";
+import { readOrders, stepOf, ttnOf, STEPS, type Order } from "@/lib/orders";
+import { fmt } from "@/lib/data";
 
-const ST = ["Нова", "Рахунок", "Оплачено", "В дорозі", "Доставлено"];
-const badge = ["bg-rule-soft text-ink", "bg-straw-soft text-straw", "bg-temper-soft text-temper-deep", "bg-warn-soft text-warn", "bg-ok-soft text-ok"];
-const orders = [
-  { id: "BH-1042", title: "Арматура А500С Ø12, 11,7 м", qty: "4,2 т", sum: "138 180", st: 3, date: "26.11.2026", dir: "Металопрокат" },
-  { id: "BH-1040", title: "Профнастил ПС-20 покрівельний", qty: "320 м²", sum: "80 000", st: 1, date: "25.11.2026", dir: "Будматеріали" },
-  { id: "BH-1039", title: "Балка двотаврова 20Б1, Ст3", qty: "2,0 т", sum: "87 900", st: 4, date: "18.11.2026", dir: "Металопрокат" },
-  { id: "BH-1031", title: "Лист оцинкований 0,7 мм, DX51D", qty: "1,5 т", sum: "79 350", st: 4, date: "04.11.2026", dir: "Металопрокат" },
-  { id: "BH-1024", title: "Мінвата фасадна 100 мм", qty: "18 м³", sum: "65 700", st: 4, date: "21.10.2026", dir: "Фасади" },
-];
-const when = ["26.11, 10:14", "26.11, 10:40", "26.11, 15:02", "27.11, 08:30", "очікується 29.11"];
+type Tab = "orders" | "docs" | "profile" | "tg";
+const tabs: [Tab, string, string][] = [["orders", "Мої замовлення", I.cart], ["docs", "Рахунки і документи", I.wallet], ["profile", "Профіль і доставка", I.user], ["tg", "Telegram-сповіщення", I.tg]];
+const tone = (st: number) => (st >= 5 ? "bg-ok-soft text-ok" : st >= 4 ? "bg-temper-soft text-temper-deep" : st >= 2 ? "bg-warn-soft text-warn" : "bg-rule-soft text-ink");
+const date = (t: number) => new Date(t).toLocaleString("uk-UA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+function OrderCard({ o, now, open, onToggle }: { o: Order; now: number; open: boolean; onToggle: () => void }) {
+  const st = stepOf(o, now);
+  return (
+    <article className="rounded-[22px] bg-card shadow-[inset_0_0_0_1px_var(--color-rule)]">
+      <button onClick={onToggle} aria-expanded={open} className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 p-5 text-left">
+        <span className="tnum font-display text-[18px] font-semibold">№{o.id}</span>
+        <span className="text-[14px] text-graphite">{date(o.at)}</span>
+        <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${tone(st)}`}>{STEPS[st].t}</span>
+        <span className="flex -space-x-2">{o.lines.slice(0, 4).map((l) => <span key={l.c} className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white ring-2 ring-card">{l.img ? <img src={l.img} alt="" className="h-full w-full object-contain p-0.5" /> : <Ico d={I.cart} className="h-4 w-4 text-mist" />}</span>)}</span>
+        <span className="tnum ml-auto font-display text-[18px] font-semibold">{fmt(o.total)} грн</span>
+        <Ico d={open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="h-5 w-5 text-mist" />
+      </button>
+      {open && (
+        <div className="grid gap-6 border-t border-rule-soft p-5 lg:grid-cols-[1fr_320px]">
+          <div>
+            <ul className="divide-y divide-rule-soft">
+              {o.lines.map((l) => {
+                const [d, c] = l.c.split(":");
+                return (
+                  <li key={l.c} className="flex items-center gap-3 py-2.5">
+                    <span className="grid h-12 w-12 flex-none place-items-center overflow-hidden rounded-lg bg-white shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">{l.img ? <img src={l.img} alt="" className="h-full w-full object-contain p-1" /> : null}</span>
+                    <Link href={`/item?d=${d}&c=${c}`} className="flex-1 text-[14.5px] font-medium hover:text-temper">{l.name}</Link>
+                    <span className="tnum text-[14px] text-graphite">{l.qty} × {fmt(l.price)} грн</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <dl className="mt-3 grid gap-2 text-[14px] sm:grid-cols-2">
+              <div><dt className="text-mist">Доставка</dt><dd className="font-medium">{o.delivery}{o.city ? `, ${o.city}` : ""}</dd></div>
+              <div><dt className="text-mist">Оплата</dt><dd className="font-medium">{o.pay}</dd></div>
+              {st >= 4 && <div><dt className="text-mist">ТТН Нової Пошти</dt><dd className="tnum font-medium text-temper">{ttnOf(o)}</dd></div>}
+            </dl>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {st >= 2 && <button className="flex h-10 items-center gap-2 rounded-xl bg-paper px-4 text-[14px] font-semibold hover:bg-rule-soft"><Ico d={I.wallet} className="h-4 w-4" />Рахунок PDF</button>}
+              {st === 2 && <button className="h-10 rounded-xl bg-temper px-4 text-[14px] font-semibold text-white hover:bg-temper-deep">Оплатити онлайн</button>}
+              {st >= 5 && <button className="flex h-10 items-center gap-2 rounded-xl bg-paper px-4 text-[14px] font-semibold hover:bg-rule-soft">Видаткова накладна</button>}
+              <a href="#" className="flex h-10 items-center gap-2 rounded-xl bg-paper px-4 text-[14px] font-semibold hover:bg-rule-soft"><Ico d={I.tg} className="h-4 w-4" />Написати менеджеру</a>
+            </div>
+          </div>
+          <ol className="relative space-y-4 border-l-2 border-rule pl-6">
+            {STEPS.map((x, i) => (
+              <li key={x.t} className="relative">
+                <span className={`absolute -left-[33px] top-0.5 grid h-5 w-5 place-items-center rounded-full ${i <= st ? "bg-leaf text-white" : "bg-card ring-2 ring-rule"}`}>{i <= st && <Ico d="M5 12l5 5 9-10" className="h-3 w-3" sw={3} />}</span>
+                <p className={`text-[14.5px] font-semibold ${i <= st ? "" : "text-mist"}`}>{x.t}</p>
+                {i === st && <p className="mt-0.5 text-[13px] leading-relaxed text-graphite">{x.d}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </article>
+  );
+}
 
 function Cabinet() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, signIn, favs, lines } = useAuth();
   const router = useRouter();
   const welcome = useSearchParams().get("welcome") === "1";
-  const [filter, setFilter] = useState<"all" | "active" | "done">("all");
-  const [sel, setSel] = useState("BH-1042");
-  const rows = orders.filter((o) => filter === "all" || (filter === "active" ? o.st < 4 : o.st === 4));
-  const s = orders.find((o) => o.id === sel) ?? orders[0];
+  const [tab, setTab] = useState<Tab>("orders");
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [open, setOpen] = useState<number | null>(null);
+  const [now, setNow] = useState(Date.now());
+  const [company, setCompany] = useState(user?.company ?? "");
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { const o = readOrders(); setOrders(o); setOpen(o[0]?.id ?? null); const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, []);
 
   if (!user)
     return (
       <main className="mx-auto max-w-[560px] px-5 py-24 text-center">
         <h1 className="font-display text-[36px] font-semibold tracking-[-0.03em]">Кабінет клієнта</h1>
-        <p className="mt-3 text-[16px] text-graphite">Увійдіть, щоб бачити свої замовлення, рахунки і точні ціни.</p>
+        <p className="mt-3 text-[16px] text-graphite">Увійдіть, щоб бачити замовлення, рахунки, ТТН і ціни зі знижкою.</p>
         <div className="mt-8 flex justify-center gap-3">
-          <Link href="/register?login=1" className="rounded-full border border-ink px-6 py-3 text-[15px] font-medium">Увійти</Link>
-          <Link href="/register" className="rounded-full bg-ink px-6 py-3 text-[15px] font-medium text-white">Зареєструватися</Link>
+          <Link href="/register?login=1" className="rounded-xl border border-ink px-6 py-3 text-[15px] font-semibold">Увійти</Link>
+          <Link href="/register" className="rounded-xl bg-temper px-6 py-3 text-[15px] font-semibold text-white">Зареєструватися</Link>
         </div>
       </main>
     );
 
+  const active = orders.filter((o) => stepOf(o, now) < 5);
+  const spent = orders.reduce((s, o) => s + o.total, 0);
   return (
-    <main className="mx-auto max-w-[1280px] px-5 pt-10 md:px-8">
+    <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
       {welcome && (
-        <div className="mb-8 flex flex-wrap items-center gap-4 rounded-2xl bg-ok-soft px-5 py-4 text-ok">
-          <p className="flex-1 text-[15px]">Готово, ціни відкрито. Тепер у каталозі ви бачите точні ціни і залишки.</p>
-          <Link href="/catalog" className="rounded-full bg-ok px-5 py-2.5 text-[15px] font-medium text-white">Перейти в каталог</Link>
+        <div className="mb-6 flex flex-wrap items-center gap-4 rounded-2xl bg-leaf-soft px-5 py-4 text-leaf">
+          <p className="flex-1 text-[15px]">Готово! Знижку активовано — у каталозі тепер ваші ціни.</p>
+          <Link href="/catalog" className="rounded-xl bg-leaf px-5 py-2.5 text-[15px] font-semibold text-white">До каталогу</Link>
         </div>
       )}
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
-        <nav className="flex gap-1 overflow-x-auto lg:flex-col" aria-label="Кабінет">
-          {["Мої замовлення", "Рахунки", "Документи", "Баланс і борг", "Мої ціни", "Профіль"].map((t, i) => (
-            <a key={t} href="#" className={`whitespace-nowrap rounded-xl px-4 py-3 text-[15px] ${i === 0 ? "bg-card font-medium shadow-[inset_0_0_0_1px_var(--color-rule)]" : "text-graphite hover:text-ink"}`}>{t}</a>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[14px] text-graphite">Особистий кабінет</p>
+          <h1 className="font-display text-[clamp(28px,3vw,40px)] font-semibold tracking-[-0.03em]">Вітаємо, {user.name}</h1>
+        </div>
+        <span className="rounded-full bg-leaf-soft px-4 py-2 text-[14px] font-semibold text-leaf">Ваша знижка: до −10% на все</span>
+      </div>
+      <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {[["Активні замовлення", String(active.length)], ["Усього замовлень", String(orders.length)], ["Сума покупок", `${fmt(spent)} грн`], ["В обраному / у кошику", `${favs.length} / ${lines.length}`]].map(([t, v]) => (
+          <div key={t} className="rounded-2xl bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)]"><div className="text-[13px] text-graphite">{t}</div><div className="tnum mt-1 font-display text-[22px] font-semibold">{v}</div></div>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[250px_1fr]">
+        <nav className="flex gap-1 self-start overflow-x-auto rounded-2xl bg-card p-2 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:flex-col" aria-label="Кабінет">
+          {tabs.map(([k, t, ic]) => (
+            <button key={k} onClick={() => setTab(k)} aria-current={tab === k} className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-3 text-left text-[15px] ${tab === k ? "bg-temper-soft font-semibold text-temper" : "text-graphite hover:bg-paper hover:text-ink"}`}><Ico d={ic} className="h-[18px] w-[18px]" />{t}</button>
           ))}
-          <button onClick={() => { signOut(); router.push("/"); }} className="whitespace-nowrap rounded-xl px-4 py-3 text-left text-[15px] text-graphite hover:text-ink">Вийти</button>
+          <Link href="/favorites" className="flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-3 text-[15px] text-graphite hover:bg-paper hover:text-ink"><Ico d={I.heart} className="h-[18px] w-[18px]" />Обране</Link>
+          <button onClick={() => { signOut(); router.push("/"); }} className="flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-3 text-left text-[15px] text-graphite hover:bg-paper hover:text-ink"><Ico d={I.close} className="h-[18px] w-[18px]" />Вийти</button>
         </nav>
 
-        <div className="min-w-0 space-y-6">
-          <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
-            <div>
-              <h1 className="font-display text-[clamp(30px,3vw,40px)] font-semibold tracking-[-0.03em]">Вітаємо, {user.name}</h1>
-              <p className="mt-1 flex flex-wrap items-center gap-2 text-[15px] text-graphite">{user.phone} <span className="rounded-full bg-[#E3F2FB] px-2.5 py-0.5 text-[13px] font-medium text-[#1B6E99]">Telegram підключено</span></p>
-              <div className="mt-6 grid grid-cols-3 gap-3">
-                {[["Активні замовлення", "2", ""], ["Ваша знижка", "10%", "text-leaf"], ["Куплено за рік", "9,7 т", ""]].map(([l, v, c]) => (
-                  <div key={l} className="rounded-2xl border border-rule bg-card p-4">
-                    <div className="text-[13px] text-graphite">{l}</div>
-                    <div className={`tnum mt-1 font-display text-[28px] font-semibold tracking-[-0.02em] ${c}`}>{v}</div>
-                  </div>
-                ))}
-              </div>
+        <section className="min-w-0">
+          {tab === "orders" && (orders.length ? (
+            <div className="space-y-3">
+              <p className="rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn">Демо: статуси змінюються автоматично кожні 2 хвилини, щоб показати весь шлях. У робочій версії їх ставить менеджер у CRM.</p>
+              {orders.map((o) => <OrderCard key={o.id} o={o} now={now} open={open === o.id} onToggle={() => setOpen(open === o.id ? null : o.id)} />)}
             </div>
-            <div className="flex flex-col rounded-[24px] bg-ink p-6 text-white">
-              <div className="text-[13px] text-white/60">Ваш менеджер</div>
-              <div className="mt-3 flex items-center gap-3">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-temper font-display text-[16px] font-medium">Д</span>
-                <div><div className="font-display text-[18px] font-medium">Дмитро</div><div className="text-[14px] text-white/60">Металопрокат, на зв'язку</div></div>
-              </div>
-              <div className="mt-6 grid grid-cols-2 gap-2">
-                <a href="#" className="rounded-full bg-[#229ED9] py-2.5 text-center text-[14px] font-medium">Telegram</a>
-                <a href="#" className="rounded-full bg-[#7360F2] py-2.5 text-center text-[14px] font-medium">Viber</a>
-              </div>
+          ) : (
+            <div className="rounded-[22px] bg-card p-10 text-center shadow-[inset_0_0_0_1px_var(--color-rule)]">
+              <p className="font-display text-[22px] font-semibold">Замовлень поки немає</p>
+              <p className="mt-2 text-[15px] text-graphite">Оберіть товар, додайте в кошик і оформіть — замовлення з'явиться тут зі статусами.</p>
+              <Link href="/catalog" className="mt-5 inline-block rounded-xl bg-temper px-6 py-3 text-[15px] font-semibold text-white">До каталогу</Link>
             </div>
-          </div>
+          ))}
 
-          <section className="rounded-[24px] border border-rule bg-card">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-6">
-              <h2 className="font-display text-[20px] font-medium">Історія замовлень</h2>
-              <div className="flex gap-1 rounded-full bg-paper p-1">
-                {([["all", "Усі"], ["active", "Активні"], ["done", "Виконані"]] as const).map(([k, l]) => (
-                  <button key={k} onClick={() => setFilter(k)} className={`h-9 rounded-full px-4 text-[14px] font-medium ${filter === k ? "bg-card shadow-[0_1px_2px_rgba(21,24,28,.12)]" : "text-graphite"}`}>{l}</button>
+          {tab === "docs" && (
+            <div className="rounded-[22px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+              <h2 className="font-display text-[20px] font-semibold">Рахунки і документи</h2>
+              <ul className="mt-4 divide-y divide-rule-soft text-[14.5px]">
+                {orders.flatMap((o) => { const st = stepOf(o, now); return [st >= 2 && { n: `Рахунок до замовлення №${o.id}`, s: st >= 3 ? "Оплачено" : "Очікує оплати" }, st >= 5 && { n: `Видаткова накладна №${o.id}`, s: "Підписано" }].filter(Boolean) as { n: string; s: string }[]; }).map((x) => (
+                  <li key={x.n} className="flex items-center gap-3 py-3"><Ico d={I.wallet} className="h-5 w-5 text-temper" /><span className="flex-1 font-medium">{x.n}</span><span className="text-[13px] text-graphite">{x.s}</span><button className="rounded-lg bg-paper px-3 py-1.5 text-[13px] font-semibold">PDF</button></li>
                 ))}
-              </div>
+              </ul>
+              {!orders.some((o) => stepOf(o, now) >= 2) && <p className="mt-2 text-[14.5px] text-graphite">Документи з'являться, коли менеджер виставить рахунок.</p>}
             </div>
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[680px] text-left text-[15px]">
-                <thead><tr className="text-[13px] text-graphite"><th className="px-6 py-2 font-normal">Номер</th><th className="px-3 py-2 font-normal">Позиції</th><th className="px-3 py-2 font-normal">Обсяг</th><th className="px-3 py-2 text-right font-normal">Сума</th><th className="px-6 py-2 font-normal">Статус</th></tr></thead>
-                <tbody>
-                  {rows.map((o) => (
-                    <tr key={o.id} onClick={() => setSel(o.id)} className={`cursor-pointer border-t border-rule-soft ${sel === o.id ? "bg-temper-soft/50" : "hover:bg-paper/60"}`}>
-                      <td className="tnum px-6 py-4 font-medium"><button className="text-left" onClick={() => setSel(o.id)}>{o.id}</button></td>
-                      <td className="px-3 py-4"><div className="font-medium">{o.title}</div><div className="text-[13px] text-graphite">{o.date}, {o.dir}</div></td>
-                      <td className="tnum px-3 py-4">{o.qty}</td>
-                      <td className="tnum px-3 py-4 text-right font-medium">{o.sum} грн</td>
-                      <td className="px-6 py-4"><span className={`rounded-full px-3 py-1 text-[13px] font-medium ${badge[o.st]}`}>{ST[o.st]}</span></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          )}
 
-          <section className="grid gap-6 rounded-[24px] border border-rule bg-card p-6 md:grid-cols-[1fr_240px]">
-            <div>
-              <div className="text-[14px] text-graphite">Замовлення {s.id}</div>
-              <h2 className="mt-1 font-display text-[22px] font-medium tracking-[-0.01em]">{s.title}, {s.qty}</h2>
-              <ol className="mt-8 grid grid-cols-5 gap-2">
-                {ST.map((l, i) => (
-                  <li key={l}>
-                    <div className={`h-1.5 rounded-full ${i <= s.st ? "bg-temper" : "bg-rule"}`} />
-                    <div className={`mt-3 text-[14px] ${i <= s.st ? "font-medium" : "text-graphite"}`}>{l}</div>
-                    <div className="text-[12.5px] text-graphite">{i <= s.st ? (s.st === 4 && i === 4 ? s.date : when[i]) : "—"}</div>
-                  </li>
-                ))}
-              </ol>
+          {tab === "profile" && (
+            <form onSubmit={(e) => { e.preventDefault(); signIn({ ...user, company }); setSaved(true); }} className="max-w-[560px] space-y-3 rounded-[22px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+              <h2 className="font-display text-[20px] font-semibold">Профіль і доставка</h2>
+              <label className="block text-[14px] text-graphite">Ім'я<input defaultValue={user.name} className="mt-1 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] text-ink" /></label>
+              <label className="block text-[14px] text-graphite">Телефон<input defaultValue={user.phone} className="tnum mt-1 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] text-ink" /></label>
+              <label className="block text-[14px] text-graphite">Компанія і ЄДРПОУ (для рахунків з ПДВ)<input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="ТОВ «...», 12345678" className="mt-1 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] text-ink" /></label>
+              <label className="block text-[14px] text-graphite">Адреса доставки за замовчуванням<input placeholder="Місто, відділення Нової Пошти" className="mt-1 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] text-ink" /></label>
+              <button className="h-11 rounded-xl bg-temper px-6 text-[15px] font-semibold text-white">{saved ? "Збережено" : "Зберегти"}</button>
+            </form>
+          )}
+
+          {tab === "tg" && (
+            <div className="max-w-[560px] rounded-[22px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+              <h2 className="font-display text-[20px] font-semibold">Telegram-сповіщення</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-graphite">Бот надсилатиме статус замовлення, рахунок, номер ТТН і персональні акції.</p>
+              <ul className="mt-4 space-y-2 text-[14.5px]">{["Нові рахунки й оплата", "Відправка і номер ТТН", "Акції по ваших категоріях"].map((x) => <li key={x} className="flex items-center gap-2"><Ico d="M5 12l5 5 9-10" className="h-4 w-4 text-leaf" />{x}</li>)}</ul>
+              <a href="#" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#229ED9] px-5 text-[15px] font-semibold text-white"><Ico d={I.tg} className="h-5 w-5" />Підключити Telegram</a>
             </div>
-            <div className="flex flex-col gap-2">
-              <a href="#" className="rounded-full border border-ink py-3 text-center text-[15px] font-medium hover:bg-ink hover:text-white">Завантажити рахунок</a>
-              <Link href="/catalog" className="rounded-full bg-temper py-3 text-center text-[15px] font-medium text-white hover:bg-temper-deep">Повторити замовлення</Link>
-            </div>
-          </section>
-        </div>
+          )}
+        </section>
       </div>
     </main>
   );

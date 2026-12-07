@@ -150,7 +150,7 @@ function Table({ list, d }: { list: Item[]; d: TechId }) {
 }
 
 const PAGE = 48;
-type Sort = "pop" | "cheap" | "dear" | "sale";
+type Sort = "pop" | "cheap" | "dear" | "sale" | "new";
 
 export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: string; sub?: string }) {
   const { user } = useAuth();
@@ -174,7 +174,8 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     if (sort === "pop") r.sort((a, b) => Number(!!get(b.c)) - Number(!!get(a.c)) || b.w - a.w || b.q - a.q);
     if (sort === "cheap") r.sort((a, b) => (a.sp || a.p) - (b.sp || b.p));
     if (sort === "dear") r.sort((a, b) => (b.sp || b.p) - (a.sp || a.p));
-    if (sort === "sale") r.sort((a, b) => (b.sp ? 1 - b.sp / b.p : 0) - (a.sp ? 1 - a.sp / a.p : 0));
+    if (sort === "new") r.sort((a, b) => b.c - a.c);
+    if (sort === "sale") r.sort((a, b) => (b.z ?? 0) - (a.z ?? 0));
     return r;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, q, subs, brands, onlyStock, onlySale, sort, ready]);
@@ -260,7 +261,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
           <span className="tnum text-[14px] text-graphite">{items ? `${list.length} товарів` : "Завантажуємо каталог…"}</span>
           <label htmlFor="rsort" className="ml-auto text-[14px] text-graphite">Сортування</label>
           <select id="rsort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 rounded-xl border border-rule bg-card px-3 text-[14px]">
-            <option value="pop">Популярні</option><option value="cheap">Спочатку дешевші</option><option value="dear">Спочатку дорожчі</option><option value="sale">Найбільша знижка</option>
+            <option value="pop">Популярні</option><option value="cheap">Спочатку дешевші</option><option value="dear">Спочатку дорожчі</option><option value="new">Новинки</option><option value="sale">Спочатку розпродаж</option>
           </select>
           <div className="flex rounded-xl bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)]" role="group" aria-label="Вигляд каталогу">
             <button onClick={() => setView("grid")} aria-pressed={view === "grid"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "grid" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.grid} className="h-4 w-4" />Картки</button>
