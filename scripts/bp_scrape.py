@@ -2,7 +2,7 @@
 Search by our code first; if the code differs there, search by model and require the model in the product title.
 Usage: python scripts/bp_scrape.py TARGET_FOUND  -> updates public/data/bp-raw.json, then run merge_media.py"""
 import json, glob, os, re, sys, concurrent.futures as cf, html
-import requests
+import requests, subprocess
 from bs4 import BeautifulSoup
 
 BASE = "https://budpostach.ua"
@@ -72,6 +72,11 @@ def one(code, name):
     except Exception as e:
         return code, None
 
+def checkpoint(n, found):
+    """Save progress to the repo so a cancelled or timed-out run loses nothing."""
+    cmds = [["git", "add", RAW], ["git", "commit", "-qm", f"budpostach: перевірено ще {n}, з фото {found}"], ["git", "pull", "-q", "--rebase"], ["git", "push", "-q"]]
+    for c in cmds: subprocess.run(c, check=False)
+
 def main():
     items = {}
     for f in glob.glob(f"{D}/*.json"):
@@ -102,6 +107,7 @@ def main():
             if n and n % 100 == 0:
                 print("checked", n, "found", found, flush=True)
                 json.dump(raw, open(RAW, "w"), ensure_ascii=False, separators=(",", ":"))
+            if n and n % 200 == 0 and os.environ.get("CI"): checkpoint(n, found)
         for f in futs: f.cancel()
     json.dump(raw, open(RAW, "w"), ensure_ascii=False, separators=(",", ":"))
     print("done found", found, flush=True)
