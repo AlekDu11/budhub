@@ -71,7 +71,7 @@ export function Assistant() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-24 right-5 lg:bottom-5 z-50 flex flex-col items-end gap-3">
       {open && (
         <div role="dialog" aria-label="Особистий помічник" className="flex h-[min(600px,calc(100vh-120px))] w-[min(380px,calc(100vw-40px))] flex-col overflow-hidden rounded-[24px] bg-card shadow-[0_30px_70px_-15px_rgba(14,17,22,.45)] ring-1 ring-rule">
           <div className="flex items-center gap-3 bg-ink px-4 py-3.5 text-white">
