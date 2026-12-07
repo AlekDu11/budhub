@@ -196,8 +196,7 @@ export function ItemView({ d, it, md0, seo }: { d: TechId; it: Item; md0?: { i: 
           </nav>
           <div className="max-w-[72ch] pt-6 text-[15.5px] leading-relaxed text-graphite">
             <h2 className="font-display text-[22px] font-semibold text-ink">{name}: опис</h2>
-            <p className="mt-3">{seo.lead}</p>
-            {seo.extra && <p className="mt-3">{seo.extra}</p>}
+            {seo.extra ? <p className="mt-3 whitespace-pre-line">{seo.extra}</p> : <p className="mt-3">{seo.lead}</p>}
             <h3 className="mt-6 text-[17px] font-semibold text-ink">Чому вигідно купити тут</h3>
             <ul className="mt-2 space-y-1.5">{seo.why.map((x) => <li key={x} className="flex gap-2.5"><Ico d="M5 12l5 5 9-10" className="mt-1 h-4 w-4 flex-none text-leaf" />{x}</li>)}</ul>
           </div>

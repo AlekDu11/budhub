@@ -3,7 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ItemView } from "@/components/ItemView";
-import { catItems, media } from "@/lib/serverData";
+import { catItems, media, descs } from "@/lib/serverData";
 import { describe, itemSlug, itemHref } from "@/lib/seo";
 import { isTechId, techCat, techHref } from "@/lib/tech";
 
@@ -20,7 +20,10 @@ async function find(d: string, slug: string) {
   const raw = m?.[String(it.c)];
   const md = raw ? { ...raw, i: raw.i.map((p) => (p.startsWith("http") ? p : (m?._base ?? "") + p)) } : undefined;
   const cat = techCat(d);
-  return { d, it, md, cat, seo: describe(it, cat.name, d) };
+  const seo = describe(it, cat.name, d);
+  const text = (await descs())?.[String(it.c)];
+  if (text) seo.extra = text.replace(/^Опис\s+/, "").replace(/\s*(Особливості|Переваги|Комплектація|Характеристики|Призначення|Застосування)\s*:/g, "\n\n$1:").trim();
+  return { d, it, md, cat, seo };
 }
 
 type P = { params: Promise<{ d: string; slug: string }> };
