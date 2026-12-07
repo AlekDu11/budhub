@@ -108,7 +108,7 @@ export function ItemView({ d, it, md0, seo }: { d: TechId; it: Item; md0?: { i: 
         <div className="self-start">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`flex items-center gap-1.5 text-[14.5px] font-semibold ${it.q ? "text-ok" : "text-warn"}`}><span className={`h-2 w-2 rounded-full ${it.q ? "bg-ok" : "bg-warn"}`} />{it.q ? "Є в наявності" : "Під замовлення"}</span>
-            {it.q > 0 && it.q <= 5 && <span className="rounded-md bg-[#FFF1E6] px-2 py-0.5 text-[12.5px] font-semibold text-[#B4530A]">Залишилось {it.q} шт</span>}
+            {it.q > 0 && it.q <= 10 && <span className="flex items-center gap-1.5 rounded-md bg-[#FFF1E6] px-2 py-0.5 text-[12.5px] font-semibold text-[#B4530A]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#E8590C]" />Залишилось {it.q} шт — встигніть купити</span>}
             {it.w >= 40 && <span className="rounded-md bg-ink px-2 py-0.5 text-[12.5px] font-semibold text-white">Популярний вибір</span>}
           </div>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
