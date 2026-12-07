@@ -6,6 +6,7 @@ import { ph, P } from "@/lib/photos";
 import { companies } from "@/lib/companies";
 import { products, minPrice, fmt, type Direction } from "@/lib/data";
 import { DirIcon, Ico, I } from "./Icons";
+import meta from "@/public/data/meta.json";
 
 type Slide = { chip: string; title: string; sub: string; img: string; href: string; cta: string; green?: boolean };
 const slides: Slide[] = [
@@ -13,9 +14,9 @@ const slides: Slide[] = [
   { chip: "Металопрокат", title: "Метал з порізкою в розмір від 1 хлиста", sub: "Труба, арматура, балка, швелер, лист. Ціни щодня з 10+ прайсів постачальників.", img: P.coils, href: "/metal", cta: "До металопрокату" },
   { chip: "Фасади та утеплення", title: "Повний комплект для фасаду", sub: "Мінвата, пінопласт, клеї, сітка, дюбелі. Порахуємо матеріали за площею.", img: P.scaffold, href: "/facade", cta: "До фасадів" },
   { chip: "Будматеріали", title: "Покрівля і сендвіч-панелі на об'єкт", sub: "Профнастил, металочерепиця, метизи. Комплектуємо під кошторис одним рахунком.", img: P.roofGrey, href: "/build", cta: "До будматеріалів" },
-  { chip: "Агротехніка", title: "Готуйтесь до сезону заздалегідь", sub: "Мотоблоки, культиватори, мінітрактори, обприскувачі. Найкращі ціни до весни.", img: P.tractor, href: "/agro", cta: "До агротехніки" },
-  { chip: "Мототехніка", title: "Мотоцикли і квадроцикли з наявності", sub: "Дорожні, міські, ендуро та квадроцикли. Доставка по всій Україні.", img: P.atv, href: "/moto", cta: "До мототехніки" },
-  { chip: "Велотехніка", title: "Електровелосипеди та велосипеди", sub: "Гірські, міські, fat bike. Для магазинів — оптові ціни.", img: P.ebike, href: "/velo", cta: "До велотехніки" },
+  { chip: "Агротехніка", title: "Готуйтесь до сезону заздалегідь", sub: "Мотоблоки, культиватори, мінітрактори, обприскувачі. Найкращі ціни до весни.", img: P.tractor, href: "/catalog?d=agro", cta: "До агротехніки" },
+  { chip: "Мототехніка", title: "Мотоцикли і квадроцикли з наявності", sub: "Дорожні, міські, ендуро та квадроцикли. Доставка по всій Україні.", img: P.atv, href: "/catalog?d=moto", cta: "До мототехніки" },
+  { chip: "Велотехніка", title: "Електровелосипеди та велосипеди", sub: "Гірські, міські, fat bike. Для магазинів — оптові ціни.", img: P.ebike, href: "/catalog?d=velo", cta: "До велотехніки" },
   { chip: "Послуги", title: "Плазма, гідроріз, гнуття і токарка", sub: "Обробка металу за вашим кресленням. Надішліть файл — порахуємо вартість.", img: P.welding2, href: "/#services", cta: "Усі послуги" },
 ];
 const MS = 6000;
@@ -58,7 +59,8 @@ function Slider() {
   );
 }
 
-const count = (d: Direction) => products.filter((p) => p.direction === d).length;
+const real = meta.counts as Record<string, number>;
+const count = (d: Direction) => real[d] ?? products.filter((p) => p.direction === d).length;
 const from = (d: Direction) => Math.min(...products.filter((p) => p.direction === d).map(minPrice));
 
 /** Banner bento: big slider + two side banners, then one banner per direction. */
@@ -89,7 +91,7 @@ export function HeroSlider() {
             <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(14,17,22,.15)_0%,rgba(14,17,22,.85)_100%)]" />
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15 backdrop-blur"><DirIcon id={c.id} /></span>
             <span className="mt-auto font-display text-[18px] font-semibold leading-tight">{c.label}</span>
-            <span className="tnum mt-1 text-[12.5px] text-white/75">{count(c.id)} товарів · від {fmt(from(c.id))} грн</span>
+            <span className="tnum mt-1 text-[12.5px] text-white/75">{count(c.id)} товарів{real[c.id] ? "" : ` · від ${fmt(from(c.id))} грн`}</span>
           </Link>
         ))}
       </div>

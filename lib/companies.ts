@@ -51,7 +51,7 @@ export const companies: Company[] = [
     manager: mgr("Будівельні матеріали"),
   },
   {
-    id: "agro", href: "/agro", label: "Агро", name: "Агротехніка", direction: "Агротехніка", ...blue,
+    id: "agro", href: "/catalog?d=agro", label: "Агро", name: "Агротехніка", direction: "Агротехніка", ...blue,
     tagline: "Мотоблоки, культиватори, мінітрактори, обприскувачі та мотопомпи. Для фермерів і присадибних господарств.",
     about: "Тут опис напрямку: які марки техніки продаєте, чи є гарантія і сервіс, запчастини, навісне обладнання. 3–4 речення.",
     hero: P.tractor, gallery: [P.motoblock, P.miniTractor, P.tiller, P.sprayer],
@@ -60,7 +60,7 @@ export const companies: Company[] = [
     manager: mgr("Агротехніка"),
   },
   {
-    id: "moto", href: "/moto", label: "Мото", name: "Мототехніка", direction: "Мототехніка", ...blue,
+    id: "moto", href: "/catalog?d=moto", label: "Мото", name: "Мототехніка", direction: "Мототехніка", ...blue,
     tagline: "Мотоцикли, квадроцикли, скутери, запчастини та екіпірування.",
     about: "Тут опис напрямку: які марки, чи є передпродажна підготовка, гарантія, сервіс. 3–4 речення.",
     hero: P.motoNaked, gallery: [P.motoCity, P.atv, P.motoNaked, P.truck],
@@ -69,7 +69,7 @@ export const companies: Company[] = [
     manager: mgr("Мототехніка"),
   },
   {
-    id: "velo", href: "/velo", label: "Вело", name: "Велотехніка", direction: "Велотехніка", ...blue,
+    id: "velo", href: "/catalog?d=velo", label: "Вело", name: "Велотехніка", direction: "Велотехніка", ...blue,
     tagline: "Гірські, міські та електровелосипеди, комплектуючі та аксесуари.",
     about: "Тут опис напрямку: які марки, гарантія, збирання і налаштування, умови для магазинів. 3–4 речення.",
     hero: P.bikeMtb, gallery: [P.bikeCity, P.ebike, P.ebikeFat, P.bikeMtb],

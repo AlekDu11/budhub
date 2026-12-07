@@ -1,0 +1,222 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { fmt, type Direction } from "@/lib/data";
+import { useAuth } from "./auth";
+import { DirIcon, Ico, I } from "./Icons";
+
+/** One product from the supplier price list (public/data/<dir>.json, built by scripts/import_stock.py). */
+export type Item = { c: number; n: string; d: string; s: string; b: string; p: number; sp: number; r: number; q: number; w: number; co: string };
+export type Meta = { source: string; updated: string; counts: Record<string, number> };
+
+export function useItems(d: Direction | null) {
+  const [items, setItems] = useState<Item[] | null>(null);
+  const [meta, setMeta] = useState<Meta | null>(null);
+  useEffect(() => {
+    if (!d) return;
+    setItems(null);
+    let alive = true;
+    fetch(`/data/${d}.json`).then((r) => r.json()).then((x) => alive && setItems(x)).catch(() => alive && setItems([]));
+    fetch("/data/meta.json").then((r) => r.json()).then((x) => alive && setMeta(x)).catch(() => {});
+    return () => { alive = false; };
+  }, [d]);
+  return { items, meta };
+}
+
+export const shortName = (n: string) => n.replace(/\s*\([^()]*\)\s*$/, "").trim();
+export const isReal = (d: Direction | null): d is "agro" | "moto" | "velo" => d === "agro" || d === "moto" || d === "velo";
+
+export function RealPrice({ it, big = false }: { it: Item; big?: boolean }) {
+  const { user } = useAuth();
+  const now = it.sp || it.p;
+  const cls = big ? "text-[34px]" : "text-[21px]";
+  if (user)
+    return (
+      <span className="block">
+        <span className="tnum block text-[12.5px] text-mist line-through">{fmt(now)} грн</span>
+        <span className={`tnum block font-display font-semibold leading-none tracking-[-0.02em] text-leaf ${cls}`}>{fmt(it.r)} <span className="text-[13px] font-normal text-graphite">грн</span></span>
+      </span>
+    );
+  return (
+    <span className="block">
+      {it.sp ? <span className="tnum block text-[12.5px] text-mist line-through">{fmt(it.p)} грн</span> : <span className="block h-[18px]" />}
+      <span className={`tnum block font-display font-semibold leading-none tracking-[-0.02em] ${it.sp ? "text-temper" : ""} ${cls}`}>{fmt(now)} <span className="text-[13px] font-normal text-graphite">грн</span></span>
+    </span>
+  );
+}
+
+function Stock({ it }: { it: Item }) {
+  return it.q > 0
+    ? <span className="flex items-center gap-1 font-medium text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok" />Є в наявності</span>
+    : <span className="flex items-center gap-1 font-medium text-warn"><span className="h-1.5 w-1.5 rounded-full bg-warn" />Під замовлення</span>;
+}
+
+function Card({ it, d }: { it: Item; d: Direction }) {
+  const { user, addToCart } = useAuth();
+  const [added, setAdded] = useState(false);
+  const href = `/item?d=${d}&c=${it.c}`;
+  const off = it.sp ? Math.round((1 - it.sp / it.p) * 100) : 0;
+  return (
+    <article className="group relative flex flex-col rounded-2xl bg-card p-3 shadow-[inset_0_0_0_1px_var(--color-rule)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--color-rule),0_18px_40px_-22px_rgba(14,17,22,.45)]">
+      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative grid aspect-square place-items-center overflow-hidden rounded-xl bg-[linear-gradient(160deg,#EEF1F6,#E2E7EF)] text-temper/70">
+        <DirIcon id={d} className="h-16 w-16" />
+        <span className="absolute bottom-2 right-2 rounded-md bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-graphite">{it.b}</span>
+        <span className="absolute inset-x-0 bottom-0 hidden p-2 text-center text-[11px] text-mist group-hover:block">фото з'явиться після підключення</span>
+      </Link>
+      {off > 0 && <span className="absolute left-5 top-5 rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Акція −{off}%</span>}
+      <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
+        <div className="flex items-center justify-between gap-2 text-[12px] text-mist"><span className="tnum">Код {it.c}</span><Stock it={it} /></div>
+        <h3 className="mt-1.5 line-clamp-2 min-h-[42px] text-[15px] font-semibold leading-snug"><Link href={href} className="hover:text-temper">{shortName(it.n)}</Link></h3>
+        <p className="mt-1 text-[12.5px] text-graphite">{it.s}</p>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+          <div className="min-w-0">
+            <RealPrice it={it} />
+            {!user && <Link href="/register" className="tnum mt-1.5 inline-block rounded-md bg-leaf-soft px-1.5 py-0.5 text-[11.5px] font-semibold text-leaf">{fmt(it.r)} грн з реєстрацією</Link>}
+          </div>
+          <button onClick={() => { addToCart(); setAdded(true); }} aria-label={added ? "Додано в кошик" : `Додати в кошик: ${shortName(it.n)}`} className={`grid h-11 w-11 flex-none place-items-center rounded-xl text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>
+            <Ico d={added ? "M5 12l5 5 9-10" : I.cart} />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Table({ list, d }: { list: Item[]; d: Direction }) {
+  const { user, addToCart } = useAuth();
+  const [done, setDone] = useState<Record<number, boolean>>({});
+  return (
+    <div className="overflow-x-auto rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--color-rule)]">
+      <table className="w-full min-w-[760px] text-[14px]">
+        <thead>
+          <tr className="border-b border-rule text-left text-[12.5px] text-graphite">
+            <th className="px-4 py-3 font-medium">Код</th><th className="px-2 py-3 font-medium">Найменування</th><th className="px-2 py-3 font-medium">Бренд</th>
+            <th className="px-2 py-3 text-right font-medium">{user ? "Ваша ціна" : "Ціна"}</th><th className="px-2 py-3 text-right font-medium">Залишок</th><th className="px-4 py-3 text-right font-medium">Замовити</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((it) => (
+            <tr key={it.c} className="border-b border-rule-soft last:border-0 hover:bg-paper">
+              <td className="tnum px-4 py-2.5 text-graphite">{it.c}</td>
+              <td className="px-2 py-2.5"><Link href={`/item?d=${d}&c=${it.c}`} className="font-medium hover:text-temper">{shortName(it.n)}</Link>{it.sp > 0 && <span className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">Акція</span>}</td>
+              <td className="px-2 py-2.5 text-graphite">{it.b}</td>
+              <td className="tnum px-2 py-2.5 text-right font-semibold">{fmt(user ? it.r : it.sp || it.p)} <span className="font-normal text-graphite">грн</span></td>
+              <td className={`tnum px-2 py-2.5 text-right ${it.q ? "text-ok" : "text-warn"}`}>{it.q ? (it.q > 50 ? "50+" : it.q) : "—"}</td>
+              <td className="px-4 py-2">
+                <div className="flex items-center justify-end gap-1.5">
+                  <label htmlFor={`q${it.c}`} className="sr-only">Кількість</label>
+                  <input id={`q${it.c}`} type="number" min={1} placeholder="к-сть" className="tnum h-9 w-20 rounded-lg border border-rule px-2 text-[14px]" />
+                  <button onClick={() => { addToCart(); setDone({ ...done, [it.c]: true }); }} aria-label={`Додати: ${shortName(it.n)}`} className={`grid h-9 w-9 place-items-center rounded-lg text-white ${done[it.c] ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={done[it.c] ? "M5 12l5 5 9-10" : I.plus} className="h-4 w-4" /></button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const PAGE = 48;
+type Sort = "pop" | "cheap" | "dear" | "sale";
+
+export function RealCatalog({ d, q: q0 = "" }: { d: "agro" | "moto" | "velo"; q?: string }) {
+  const { user } = useAuth();
+  const { items, meta } = useItems(d);
+  const [q, setQ] = useState(q0);
+  const [subs, setSubs] = useState<string[]>([]);
+  const [brands, setBrands] = useState<string[]>([]);
+  const [onlyStock, setOnlyStock] = useState(true);
+  const [onlySale, setOnlySale] = useState(false);
+  const [sort, setSort] = useState<Sort>("pop");
+  const [view, setView] = useState<"grid" | "table">("grid");
+  const [page, setPage] = useState(1);
+  useEffect(() => { setSubs([]); setBrands([]); setPage(1); }, [d]);
+  useEffect(() => setPage(1), [q, subs, brands, onlyStock, onlySale, sort]);
+
+  const list = useMemo(() => {
+    if (!items) return [];
+    const s = q.trim().toLowerCase();
+    const r = items.filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!s || (it.n + " " + it.d + " " + it.c).toLowerCase().includes(s)));
+    if (sort === "pop") r.sort((a, b) => b.w - a.w || b.q - a.q);
+    if (sort === "cheap") r.sort((a, b) => (a.sp || a.p) - (b.sp || b.p));
+    if (sort === "dear") r.sort((a, b) => (b.sp || b.p) - (a.sp || a.p));
+    if (sort === "sale") r.sort((a, b) => (b.sp ? 1 - b.sp / b.p : 0) - (a.sp ? 1 - a.sp / a.p : 0));
+    return r;
+  }, [items, q, subs, brands, onlyStock, onlySale, sort]);
+  const count = (key: "s" | "b") => {
+    const m = new Map<string, number>();
+    (items ?? []).forEach((it) => m.set(it[key], (m.get(it[key]) ?? 0) + 1));
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  const tog = (arr: string[], set: (x: string[]) => void, v: string) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+  const shown = list.slice(0, page * PAGE);
+
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
+      <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto">
+        <div className="flex items-center justify-between">
+          <span className="font-display text-[18px] font-semibold">Фільтр</span>
+          <button onClick={() => { setSubs([]); setBrands([]); setQ(""); setOnlySale(false); }} className="text-[13.5px] text-temper hover:underline">Скинути</button>
+        </div>
+        <label htmlFor="rq" className="mt-4 block text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Пошук</label>
+        <input id="rq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Назва, модель або код" className="mt-2 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
+        {[["Категорія", "s", subs, setSubs], ["Бренд", "b", brands, setBrands]].map(([t, key, arr, set]) => (
+          <fieldset key={t as string} className="mt-5">
+            <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">{t as string}</legend>
+            <div className="mt-2 space-y-0.5">
+              {count(key as "s" | "b").slice(0, 14).map(([v, n]) => (
+                <label key={v} className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]">
+                  <input type="checkbox" checked={(arr as string[]).includes(v)} onChange={() => tog(arr as string[], set as (x: string[]) => void, v)} className="h-4 w-4 accent-[var(--color-temper)]" />
+                  <span className="flex-1">{v || "Інше"}</span><span className="tnum text-[13px] text-mist">{n}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <fieldset className="mt-5 space-y-1">
+          <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Показати</legend>
+          <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки в наявності</label>
+          <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlySale} onChange={(e) => setOnlySale(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки зі знижками</label>
+        </fieldset>
+      </aside>
+
+      <section>
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-temper-soft px-4 py-3 text-[14px] text-temper-deep">
+          <Ico d={I.wallet} className="h-5 w-5" />
+          Ціни і наявність з прайсу постачальника {meta ? `станом на ${meta.updated}` : ""}. Оновлюються автоматично.
+        </div>
+        {!user && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-leaf-soft px-5 py-3.5">
+            <p className="min-w-[240px] flex-1 text-[14.5px] text-leaf">Після реєстрації — до −10% на кожен товар, рахунки і статуси в Telegram.</p>
+            <Link href="/register" className="rounded-xl bg-leaf px-4 py-2 text-[14px] font-semibold text-white hover:brightness-110">Отримати знижку</Link>
+          </div>
+        )}
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <span className="tnum text-[14px] text-graphite">{items ? `${list.length} товарів` : "Завантажуємо каталог…"}</span>
+          <label htmlFor="rsort" className="ml-auto text-[14px] text-graphite">Сортування</label>
+          <select id="rsort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 rounded-xl border border-rule bg-card px-3 text-[14px]">
+            <option value="pop">Популярні</option><option value="cheap">Спочатку дешевші</option><option value="dear">Спочатку дорожчі</option><option value="sale">Найбільша знижка</option>
+          </select>
+          <div className="flex rounded-xl bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)]" role="group" aria-label="Вигляд каталогу">
+            <button onClick={() => setView("grid")} aria-pressed={view === "grid"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "grid" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.grid} className="h-4 w-4" />Картки</button>
+            <button onClick={() => setView("table")} aria-pressed={view === "table"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "table" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.rows} className="h-4 w-4" />Таблиця (опт)</button>
+          </div>
+        </div>
+        {!items ? (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-rule-soft" />)}</div>
+        ) : !list.length ? (
+          <div className="rounded-2xl bg-card p-10 text-center shadow-[inset_0_0_0_1px_var(--color-rule)]">
+            <p className="font-display text-[20px] font-medium">Нічого не знайшли</p>
+            <p className="mt-2 text-[15px] text-graphite">Змініть фільтри або напишіть менеджеру: знайдемо під замовлення.</p>
+          </div>
+        ) : view === "table" ? <Table list={shown} d={d} /> : (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{shown.map((it) => <Card key={it.c} it={it} d={d} />)}</div>
+        )}
+        {items && shown.length < list.length && (
+          <button onClick={() => setPage(page + 1)} className="mx-auto mt-6 block rounded-xl bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-temper">Показати ще {Math.min(PAGE, list.length - shown.length)} з {list.length - shown.length}</button>
+        )}
+      </section>
+    </div>
+  );
+}

@@ -11,6 +11,7 @@ import { DirIcon, Ico, I } from "@/components/Icons";
 import { directions, products, minPrice, saleOf, badgesOf, codeOf, fmt, withDiscount, type Direction, type Product } from "@/lib/data";
 import { companies } from "@/lib/companies";
 import { ph } from "@/lib/photos";
+import { RealCatalog, isReal } from "@/components/RealCatalog";
 
 type Sort = "pop" | "cheap" | "dear" | "sale";
 
@@ -118,6 +119,7 @@ function Catalog() {
         ))}
       </div>
 
+      {isReal(d) ? <RealCatalog key={d} d={d} q={sp.get("q") ?? ""} /> : (
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
           <div className="flex items-center justify-between">
@@ -183,6 +185,7 @@ function Catalog() {
           )}
         </section>
       </div>
+      )}
     </main>
   );
 }
