@@ -160,6 +160,7 @@ export const badgesOf = (p: Product): Badge[] => {
   if (news.has(p.slug)) b.push({ kind: "new", text: "Новинка" });
   return b;
 };
-export const promoProducts = () => products.filter((p) => saleOf(p));
-export const newProducts = () => products.filter((p) => news.has(p.slug));
-export const topProducts = () => products.filter((p) => tops.has(p.slug));
+const demo = (p: Product) => !isTech(p.direction);
+export const promoProducts = () => products.filter((p) => saleOf(p) && demo(p));
+export const newProducts = () => products.filter((p) => news.has(p.slug) && demo(p));
+export const topProducts = () => products.filter((p) => tops.has(p.slug) && demo(p));

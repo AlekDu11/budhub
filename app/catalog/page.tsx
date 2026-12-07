@@ -11,7 +11,9 @@ import { DirIcon, Ico, I } from "@/components/Icons";
 import { directions, products, minPrice, saleOf, badgesOf, codeOf, fmt, withDiscount, type Direction, type Product } from "@/lib/data";
 import { companies } from "@/lib/companies";
 import { ph } from "@/lib/photos";
-import { RealCatalog, isReal } from "@/components/RealCatalog";
+import { RealCatalog } from "@/components/RealCatalog";
+import { techCats, techCat, isTechId } from "@/lib/tech";
+import { P } from "@/lib/photos";
 
 type Sort = "pop" | "cheap" | "dear" | "sale";
 
@@ -66,7 +68,9 @@ function Catalog() {
   const sp = useSearchParams();
   const router = useRouter();
   const { user } = useAuth();
-  const d = (sp.get("d") as Direction | null) ?? null;
+  const raw = sp.get("d");
+  const tech = isTechId(raw) ? techCat(raw) : null;
+  const d = (tech ? null : (raw as Direction | null)) ?? null;
   const f = sp.get("f");
   const [q, setQ] = useState(sp.get("q") ?? "");
   const [cats, setCats] = useState<string[]>([]);
@@ -78,7 +82,7 @@ function Catalog() {
 
   const dir = directions.find((x) => x.id === d);
   const co = companies.find((c) => c.id === d);
-  const base = products.filter((p) => !d || p.direction === d);
+  const base = products.filter((p) => (!d || p.direction === d) && !["agro", "moto", "velo"].includes(p.direction));
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
     const r = base.filter(
@@ -97,29 +101,33 @@ function Catalog() {
   const catCounts = Array.from(new Set(base.map((p) => p.category))).map((c) => [c, base.filter((p) => p.category === c).length] as const);
   const toggle = (c: string) => setCats(cats.includes(c) ? cats.filter((x) => x !== c) : [...cats, c]);
   const reset = () => { setCats([]); setOnlyStock(false); setOnlySale(false); setOnlyNew(false); setQ(""); };
-  const title = onlyNew && !d ? "Новинки" : dir ? dir.title : "Каталог товарів";
+  const title = tech ? tech.name : onlyNew && !d ? "Новинки" : dir ? dir.title : "Каталог товарів";
+  const heroImg = tech ? ({ agro: P.tractor, transport: P.atv, garden: P.sprayer, gen: P.warehouse, water: P.pump } as Record<string, string>)[tech.id] : co?.hero;
 
   return (
     <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
-      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {dir ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {dir.short}</> : "Каталог"}</nav>
+      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {tech ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {tech.name}</> : dir ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {dir.short}</> : "Каталог"}</nav>
 
       <div className="relative isolate mt-4 overflow-hidden rounded-[24px] bg-ink px-6 py-8 text-white md:px-10 md:py-10">
-        <Image src={ph(co?.hero ?? "1697698532634-ea59b636ccea", 1600)} alt="" fill priority sizes="1280px" className="-z-10 object-cover opacity-45" />
+        <Image src={ph(heroImg ?? "1697698532634-ea59b636ccea", 1600)} alt="" fill priority sizes="1280px" className="-z-10 object-cover opacity-45" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(14,17,22,.9),rgba(14,17,22,.2))]" />
         <h1 className="font-display text-[clamp(30px,3.6vw,46px)] font-semibold leading-none tracking-[-0.03em]">{title}</h1>
-        <p className="mt-3 max-w-[56ch] text-[16px] text-white/80">{dir ? dir.text : "Шість напрямків в одному кошику: метал, фасади, будматеріали, агро, мото і вело."}</p>
+        <p className="mt-3 max-w-[56ch] text-[16px] text-white/80">{tech ? `${tech.subs.map((x) => x.n.toLowerCase()).slice(0, 6).join(", ")} — з наявності, ціни щодня.` : dir ? dir.text : "Шість напрямків в одному кошику: метал, фасади, будматеріали, агро, мото і вело."}</p>
       </div>
 
       <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 md:-mx-8 md:px-8">
-        {[{ id: null as Direction | null, short: "Усі товари" }, ...directions].map((x) => (
-          <button key={x.id ?? "all"} onClick={() => { setCats([]); router.replace(x.id ? `/catalog?d=${x.id}` : "/catalog"); }}
-            className={`flex h-11 flex-none items-center gap-2 rounded-xl px-4 text-[15px] font-semibold ${d === x.id ? "bg-ink text-white" : "bg-card text-graphite shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-ink"}`}>
-            {x.id && <DirIcon id={x.id} className="h-[18px] w-[18px]" />}{x.short}
-          </button>
-        ))}
+        {[{ id: null as string | null, short: "Усі товари" }, ...directions.filter((x) => !["agro", "moto", "velo"].includes(x.id)), ...techCats.map((c) => ({ id: c.id as string, short: c.short }))].map((x) => {
+          const on = (raw ?? null) === x.id;
+          return (
+            <button key={x.id ?? "all"} onClick={() => { setCats([]); router.replace(x.id ? `/catalog?d=${x.id}` : "/catalog"); }}
+              className={`flex h-11 flex-none items-center gap-2 rounded-xl px-4 text-[15px] font-semibold ${on ? "bg-ink text-white" : "bg-card text-graphite shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-ink"}`}>
+              {x.id && <DirIcon id={x.id as "agro"} className="h-[18px] w-[18px]" />}{x.short}
+            </button>
+          );
+        })}
       </div>
 
-      {isReal(d) ? <RealCatalog key={d} d={d} q={sp.get("q") ?? ""} /> : (
+      {tech ? <RealCatalog key={tech.id + (sp.get("sub") ?? "")} d={tech.id} q={sp.get("q") ?? ""} sub={sp.get("sub") ?? ""} /> : (
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
           <div className="flex items-center justify-between">

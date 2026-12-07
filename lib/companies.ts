@@ -60,7 +60,7 @@ export const companies: Company[] = [
     manager: mgr("Агротехніка"),
   },
   {
-    id: "moto", href: "/catalog?d=moto", label: "Мото", name: "Мототехніка", direction: "Мототехніка", ...blue,
+    id: "moto", href: "/catalog?d=transport", label: "Мото", name: "Мототехніка", direction: "Мототехніка", ...blue,
     tagline: "Мотоцикли, квадроцикли, скутери, запчастини та екіпірування.",
     about: "Тут опис напрямку: які марки, чи є передпродажна підготовка, гарантія, сервіс. 3–4 речення.",
     hero: P.motoNaked, gallery: [P.motoCity, P.atv, P.motoNaked, P.truck],
@@ -69,7 +69,7 @@ export const companies: Company[] = [
     manager: mgr("Мототехніка"),
   },
   {
-    id: "velo", href: "/catalog?d=velo", label: "Вело", name: "Велотехніка", direction: "Велотехніка", ...blue,
+    id: "velo", href: "/catalog?d=transport&sub=%D0%92%D0%B5%D0%BB%D0%BE%D1%81%D0%B8%D0%BF%D0%B5%D0%B4%D0%B8", label: "Вело", name: "Велотехніка", direction: "Велотехніка", ...blue,
     tagline: "Гірські, міські та електровелосипеди, комплектуючі та аксесуари.",
     about: "Тут опис напрямку: які марки, гарантія, збирання і налаштування, умови для магазинів. 3–4 речення.",
     hero: P.bikeMtb, gallery: [P.bikeCity, P.ebike, P.ebikeFat, P.bikeMtb],

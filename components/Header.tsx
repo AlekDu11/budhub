@@ -9,6 +9,13 @@ import { companies } from "@/lib/companies";
 import { subcats } from "@/lib/data";
 import { ph } from "@/lib/photos";
 import { DirIcon, Ico, I } from "./Icons";
+import { techCats, techImg, techHref, subCount, techCount } from "@/lib/tech";
+
+type MenuCat = { id: string; name: string; short: string; href: string; tech: boolean; subs: { n: string; img?: string; href: string; count?: number }[]; hero?: string; tagline?: string };
+export const menuCats: MenuCat[] = [
+  ...companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => ({ id: c.id as string, name: c.name, short: c.label, href: c.href, tech: false, hero: c.hero, tagline: c.tagline, subs: subcats[c.id].map((n) => ({ n, href: `/catalog?d=${c.id}` })) })),
+  ...techCats.map((c) => ({ id: c.id as string, name: c.name, short: c.short, href: techHref(c.id), tech: true, subs: c.subs.filter((x) => subCount(c.id, x.n)).map((x) => ({ n: x.n, img: techImg(x.img), href: techHref(c.id, x.n), count: subCount(c.id, x.n) })) })),
+];
 
 export const BRAND = "3Д БудТорг";
 
@@ -28,11 +35,11 @@ export function Logo({ light = false }: { light?: boolean }) {
   );
 }
 
-/** Full-screen catalog: directions with icons, "+" expands subcategories (like budpostach). */
+/** Full-screen catalog: categories with icons; tech categories show subcategory tiles with pictures (like budpostach). */
 function MegaMenu({ onClose }: { onClose: () => void }) {
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(menuCats.findIndex((c) => c.id === "transport"));
   const [open, setOpen] = useState<number | null>(null);
-  const c = companies[active];
+  const c = menuCats[active];
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", k);
@@ -45,28 +52,28 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
         <span className="flex items-center gap-3 font-display text-[22px] font-semibold tracking-[-0.02em] text-temper"><Ico d={I.grid} className="h-6 w-6" /> Каталог товарів</span>
         <button onClick={onClose} aria-label="Закрити каталог" className="grid h-11 w-11 place-items-center rounded-full bg-paper hover:bg-rule-soft"><Ico d={I.close} /></button>
       </div>
-      <div className="mx-auto grid w-full max-w-[1280px] flex-1 overflow-y-auto lg:grid-cols-[340px_1fr] lg:overflow-hidden">
+      <div className="mx-auto grid w-full max-w-[1280px] flex-1 overflow-y-auto lg:grid-cols-[320px_1fr] lg:overflow-hidden">
         <nav className="border-rule bg-paper py-3 lg:overflow-y-auto lg:border-r">
-          {companies.map((x, i) => (
+          {menuCats.map((x, i) => (
             <div key={x.id}>
               <div className={`flex items-center ${i === active ? "lg:bg-card" : ""}`}>
-                <Link href={x.href} onClick={onClose} onMouseEnter={() => setActive(i)} className={`flex flex-1 items-center gap-4 px-5 py-3.5 text-[16px] font-semibold md:px-8 ${i === active ? "lg:text-temper" : ""}`}>
-                  <span className={`grid h-10 w-10 place-items-center rounded-xl ${i === active ? "bg-temper text-white" : "bg-card text-ink"}`}><DirIcon id={x.id} /></span>
-                  {x.name}
+                <Link href={x.href} onClick={onClose} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className={`flex flex-1 items-center gap-3.5 px-5 py-3 text-[15.5px] font-semibold md:px-7 ${i === active ? "lg:text-temper" : ""}`}>
+                  <span className={`grid h-10 w-10 flex-none place-items-center rounded-xl ${i === active ? "bg-temper text-white" : "bg-card text-ink"}`}><DirIcon id={x.id as "agro"} /></span>
+                  <span className="leading-tight">{x.name}{x.tech && <span className="tnum block text-[12px] font-normal text-mist">{techCount(x.id)} товарів</span>}</span>
                 </Link>
                 <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} aria-label={`Підкатегорії: ${x.name}`} className="mr-3 grid h-10 w-10 place-items-center rounded-full hover:bg-rule-soft lg:hidden">
                   <Ico d={open === i ? I.minus : I.plus} />
                 </button>
-                <span className="mr-6 hidden text-mist lg:block"><Ico d={I.chev} className="h-4 w-4" /></span>
+                <span className="mr-5 hidden text-mist lg:block"><Ico d={I.chev} className="h-4 w-4" /></span>
               </div>
               {open === i && (
-                <ul className="grid grid-cols-2 gap-x-4 px-5 pb-4 pl-[76px] text-[15px] lg:hidden">
-                  {subcats[x.id].map((s) => <li key={s}><Link href={`/catalog?d=${x.id}`} onClick={onClose} className="block py-1.5 text-graphite hover:text-temper">{s}</Link></li>)}
+                <ul className="grid grid-cols-2 gap-x-4 px-5 pb-4 pl-[74px] text-[15px] lg:hidden">
+                  {x.subs.map((sb) => <li key={sb.n}><Link href={sb.href} onClick={onClose} className="block py-1.5 text-graphite hover:text-temper">{sb.n}</Link></li>)}
                 </ul>
               )}
             </div>
           ))}
-          <div className="mt-3 flex flex-wrap gap-2 border-t border-rule px-5 pt-4 md:px-8">
+          <div className="mt-3 flex flex-wrap gap-2 border-t border-rule px-5 pt-4 md:px-7">
             {[["/promo", "Акції", "promo"], ["/catalog?f=new", "Новинки", "new"], ["/#services", "Послуги", "service"]].map(([h, t, ic]) => (
               <Link key={t} href={h} onClick={onClose} className="flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-temper">
                 <DirIcon id={ic as "promo"} className="h-4 w-4" /> {t}
@@ -74,19 +81,37 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
             ))}
           </div>
         </nav>
-        <div className="hidden gap-8 p-8 lg:grid lg:grid-cols-[1fr_320px] lg:overflow-y-auto">
-          <div>
-            <Link href={c.href} onClick={onClose} className="font-display text-[28px] font-semibold tracking-[-0.025em] hover:text-temper">{c.name}</Link>
-            <ul className="mt-6 grid grid-cols-2 gap-x-8 gap-y-1 text-[16px] xl:grid-cols-3">
-              {subcats[c.id].map((s) => <li key={s}><Link href={`/catalog?d=${c.id}`} onClick={onClose} className="block rounded-lg py-2 text-graphite hover:text-temper">{s}</Link></li>)}
+        <div className="hidden p-8 lg:block lg:overflow-y-auto">
+          <Link href={c.href} onClick={onClose} className="font-display text-[26px] font-semibold tracking-[-0.025em] hover:text-temper">{c.name}</Link>
+          {c.tech ? (
+            <ul className="mt-6 grid grid-cols-3 gap-3 xl:grid-cols-4">
+              {c.subs.map((sb) => (
+                <li key={sb.n}>
+                  <Link href={sb.href} onClick={onClose} className="group flex h-full flex-col items-center rounded-2xl p-3 text-center hover:bg-paper">
+                    <span className="grid h-24 w-full place-items-center">
+                      {sb.img ? <img src={sb.img} alt="" loading="lazy" className="max-h-24 max-w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={c.id as "agro"} className="h-12 w-12 text-temper/70" />}
+                    </span>
+                    <span className="mt-2 text-[14.5px] font-semibold leading-tight group-hover:text-temper">{sb.n}</span>
+                    <span className="tnum text-[12.5px] text-mist">{sb.count}</span>
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
-          <Link href={c.href} onClick={onClose} className="group relative isolate flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[24px] p-6 text-white">
-            <Image src={ph(c.hero, 700)} alt="" fill sizes="320px" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105" />
-            <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_30%,rgba(14,17,22,.9))]" />
-            <span className="w-fit rounded-full bg-leaf px-3 py-1 text-[13px] font-semibold">−10% після реєстрації</span>
-            <span className="mt-3 font-display text-[22px] font-semibold leading-tight">{c.tagline.split(".")[0]}</span>
-          </Link>
+          ) : (
+            <div className="mt-6 grid grid-cols-[1fr_300px] gap-8">
+              <ul className="grid grid-cols-2 content-start gap-x-8 gap-y-1 text-[16px]">
+                {c.subs.map((sb) => <li key={sb.n}><Link href={sb.href} onClick={onClose} className="block rounded-lg py-2 text-graphite hover:text-temper">{sb.n}</Link></li>)}
+              </ul>
+              {c.hero && (
+                <Link href={c.href} onClick={onClose} className="group relative isolate flex min-h-[340px] flex-col justify-end overflow-hidden rounded-[24px] p-6 text-white">
+                  <Image src={ph(c.hero, 700)} alt="" fill sizes="300px" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_30%,rgba(14,17,22,.9))]" />
+                  <span className="w-fit rounded-full bg-leaf px-3 py-1 text-[13px] font-semibold">−10% після реєстрації</span>
+                  <span className="mt-3 font-display text-[20px] font-semibold leading-tight">{c.tagline?.split(".")[0]}</span>
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -158,9 +183,9 @@ export function Header() {
               <Ico d={I.menu} /> Каталог товарів
             </button>
             <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-[14.5px] text-white/80 [scrollbar-width:none]">
-              {companies.map((c) => (
+              {menuCats.map((c) => (
                 <Link key={c.id} href={c.href} className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 hover:bg-white/10 hover:text-white xl:flex">
-                  <DirIcon id={c.id} className="h-[18px] w-[18px]" />{c.label}
+                  <DirIcon id={c.id as "agro"} className="h-[18px] w-[18px]" />{c.short}
                 </Link>
               ))}
               <span className="mx-1 hidden h-5 w-px bg-white/15 xl:block" />

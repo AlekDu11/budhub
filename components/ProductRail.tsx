@@ -38,18 +38,19 @@ export function ProductRail({ title, items, href, note }: { title: string; items
 }
 
 /** One rail with a tab per direction, so all six fit without a very long page. */
+const demoCos = companies.filter((c) => ["metal", "facade", "build"].includes(c.id));
 export function DirectionRail() {
   const [d, setD] = useState(0);
-  const c = companies[d];
+  const c = demoCos[d];
   const items = products.filter((p) => p.direction === c.id);
   return (
     <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Популярне за напрямками</h2>
+        <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Будівельні напрямки</h2>
         <Link href={c.href} className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Усе: {c.label} <Ico d={I.chev} className="h-4 w-4" /></Link>
       </div>
       <div className="-mx-5 mb-5 flex gap-2 overflow-x-auto px-5 md:-mx-8 md:px-8" role="tablist" aria-label="Напрямки">
-        {companies.map((x, i) => (
+        {demoCos.map((x, i) => (
           <button key={x.id} role="tab" aria-selected={i === d} onClick={() => setD(i)} className={`flex h-11 flex-none items-center gap-2 rounded-xl px-4 text-[15px] font-semibold ${i === d ? "bg-ink text-white" : "bg-card text-graphite shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-ink"}`}>
             <DirIcon id={x.id} className="h-[18px] w-[18px]" />{x.label}
           </button>

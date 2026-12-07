@@ -1,6 +1,6 @@
 import type { Direction } from "@/lib/data";
 
-const paths: Record<Direction | "promo" | "new" | "service", string> = {
+const paths: Record<Direction | "gen" | "garden" | "water" | "transport" | "promo" | "new" | "service", string> = {
   // I-beam
   metal: "M5 4h14M5 20h14M12 4v16M8 4v2M16 4v2M8 20v-2M16 20v-2",
   // facade with insulation boards
@@ -13,6 +13,13 @@ const paths: Record<Direction | "promo" | "new" | "service", string> = {
   moto: "M6 17a3 3 0 1 0 0 .01M18 17a3 3 0 1 0 0 .01M6 17l4-6h5l3 6M13 11l-1-3h3M15 8h3",
   // bicycle
   velo: "M6 17a3.5 3.5 0 1 0 0 .01M18 17a3.5 3.5 0 1 0 0 .01M6 17l4-7h6l2 7M10 10l2 7h-6M14 7h3",
+  // generator
+  gen: "M3 8h18v10H3zM6 18v2M18 18v2M7 11h4M7 14h2M14 11l-1.5 3h3L14 17",
+  // lawn mower
+  garden: "M3 17a2 2 0 1 0 0 .01M14 17a2 2 0 1 0 0 .01M3 13h13l-2-4H6zM16 13l4-8",
+  // water drop and pump
+  water: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11zM9.5 15a2.5 2.5 0 0 0 2.5 2.5",
+  transport: "M6 17a3 3 0 1 0 0 .01M18 17a3 3 0 1 0 0 .01M6 17l4-6h5l3 6M13 11l-1-3h3M15 8h3",
   promo: "M4 12V4h8l8 8-8 8zM8 8h.01",
   new: "M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z",
   service: "M14.5 6.5a4 4 0 0 0-5 5L4 17v3h3l5.5-5.5a4 4 0 0 0 5-5L15 12l-3-3z",

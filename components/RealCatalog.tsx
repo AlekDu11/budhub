@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { fmt, type Direction } from "@/lib/data";
+import { fmt } from "@/lib/data";
+import { techCat, techImg, isTechId, priceDate, type TechId } from "@/lib/tech";
 import { useAuth } from "./auth";
 import { DirIcon, Ico, I } from "./Icons";
 
@@ -9,7 +10,7 @@ import { DirIcon, Ico, I } from "./Icons";
 export type Item = { c: number; n: string; d: string; s: string; b: string; p: number; sp: number; r: number; q: number; w: number; co: string };
 export type Meta = { source: string; updated: string; counts: Record<string, number> };
 
-export function useItems(d: Direction | null) {
+export function useItems(d: TechId | null) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   useEffect(() => {
@@ -37,7 +38,7 @@ export function useMedia() {
 }
 
 export const shortName = (n: string) => n.replace(/\s*\([^()]*\)\s*$/, "").trim();
-export const isReal = (d: Direction | null): d is "agro" | "moto" | "velo" => d === "agro" || d === "moto" || d === "velo";
+export const isReal = isTechId;
 
 export function RealPrice({ it, big = false }: { it: Item; big?: boolean }) {
   const { user } = useAuth();
@@ -64,7 +65,7 @@ function Stock({ it }: { it: Item }) {
     : <span className="flex items-center gap-1 font-medium text-warn"><span className="h-1.5 w-1.5 rounded-full bg-warn" />Під замовлення</span>;
 }
 
-function Card({ it, d }: { it: Item; d: Direction }) {
+export function Card({ it, d }: { it: Item; d: TechId }) {
   const { user, addToCart } = useAuth();
   const { get, url } = useMedia();
   const md = get(it.c);
@@ -97,7 +98,7 @@ function Card({ it, d }: { it: Item; d: Direction }) {
   );
 }
 
-function Table({ list, d }: { list: Item[]; d: Direction }) {
+function Table({ list, d }: { list: Item[]; d: TechId }) {
   const { user, addToCart } = useAuth();
   const [done, setDone] = useState<Record<number, boolean>>({});
   return (
@@ -135,19 +136,19 @@ function Table({ list, d }: { list: Item[]; d: Direction }) {
 const PAGE = 48;
 type Sort = "pop" | "cheap" | "dear" | "sale";
 
-export function RealCatalog({ d, q: q0 = "" }: { d: "agro" | "moto" | "velo"; q?: string }) {
+export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: string; sub?: string }) {
   const { user } = useAuth();
   const { items, meta } = useItems(d);
   const { get, ready } = useMedia();
   const [q, setQ] = useState(q0);
-  const [subs, setSubs] = useState<string[]>([]);
+  const [subs, setSubs] = useState<string[]>(sub0 ? [sub0] : []);
   const [brands, setBrands] = useState<string[]>([]);
   const [onlyStock, setOnlyStock] = useState(true);
   const [onlySale, setOnlySale] = useState(false);
   const [sort, setSort] = useState<Sort>("pop");
   const [view, setView] = useState<"grid" | "table">("grid");
   const [page, setPage] = useState(1);
-  useEffect(() => { setSubs([]); setBrands([]); setPage(1); }, [d]);
+  useEffect(() => { setSubs(sub0 ? [sub0] : []); setBrands([]); setPage(1); }, [d, sub0]);
   useEffect(() => setPage(1), [q, subs, brands, onlyStock, onlySale, sort]);
 
   const list = useMemo(() => {
@@ -169,7 +170,24 @@ export function RealCatalog({ d, q: q0 = "" }: { d: "agro" | "moto" | "velo"; q?
   const tog = (arr: string[], set: (x: string[]) => void, v: string) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const shown = list.slice(0, page * PAGE);
 
+  const cat = techCat(d);
+  const subCounts = new Map(count("s"));
   return (
+    <>
+    <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-7">
+      {cat.subs.filter((sb) => subCounts.get(sb.n)).map((sb) => {
+        const on = subs.length === 1 && subs[0] === sb.n;
+        return (
+          <button key={sb.n} onClick={() => setSubs(on ? [] : [sb.n])} aria-pressed={on} className={`group flex flex-col items-center rounded-2xl bg-card p-3 text-center transition-shadow ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
+            <span className="grid h-20 w-full place-items-center">
+              {sb.img ? <img src={techImg(sb.img)} alt="" loading="lazy" className="max-h-20 max-w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={d} className="h-10 w-10 text-temper/70" />}
+            </span>
+            <span className={`mt-2 text-[13px] font-semibold leading-tight ${on ? "text-temper" : ""}`}>{sb.n}</span>
+            <span className="tnum mt-0.5 text-[12px] text-mist">{subCounts.get(sb.n)}</span>
+          </button>
+        );
+      })}
+    </div>
     <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
       <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto">
         <div className="flex items-center justify-between">
@@ -201,7 +219,7 @@ export function RealCatalog({ d, q: q0 = "" }: { d: "agro" | "moto" | "velo"; q?
       <section>
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-temper-soft px-4 py-3 text-[14px] text-temper-deep">
           <Ico d={I.wallet} className="h-5 w-5" />
-          Ціни і наявність з прайсу постачальника {meta ? `станом на ${meta.updated}` : ""}. Оновлюються автоматично.
+          Ціни і наявність з прайсу постачальника станом на {meta?.updated ?? priceDate}. Оновлюються автоматично.
         </div>
         {!user && (
           <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-leaf-soft px-5 py-3.5">
@@ -235,15 +253,16 @@ export function RealCatalog({ d, q: q0 = "" }: { d: "agro" | "moto" | "velo"; q?
         )}
       </section>
     </div>
+    </>
   );
 }
 
 /** Home rail: real in-stock items that already have photos. */
 export function RealRail() {
-  const a = useItems("agro"), m = useItems("moto"), v = useItems("velo");
+  const a = useItems("garden"), m = useItems("transport"), v = useItems("gen");
   const { get } = useMedia();
-  const pick = (x: Item[] | null, d: Direction) => (x ?? []).filter((it) => get(it.c) && it.q > 0).slice(0, 5).map((it) => ({ it, d }));
-  const list = [...pick(a.items, "agro"), ...pick(m.items, "moto"), ...pick(v.items, "velo")];
+  const pick = (x: Item[] | null, d: TechId) => (x ?? []).filter((it) => get(it.c) && it.q > 0).slice(0, 5).map((it) => ({ it, d }));
+  const list = [...pick(m.items, "transport"), ...pick(a.items, "garden"), ...pick(v.items, "gen")];
   if (!list.length) return null;
   return (
     <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
@@ -252,7 +271,7 @@ export function RealRail() {
           <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Техніка з наявності</h2>
           <p className="mt-1 text-[14.5px] text-graphite">Реальні товари і ціни з прайсу {a.meta ? `на ${a.meta.updated}` : ""}</p>
         </div>
-        <Link href="/catalog?d=agro" className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Увесь каталог техніки <Ico d={I.chev} className="h-4 w-4" /></Link>
+        <Link href="/catalog?d=transport" className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Увесь каталог техніки <Ico d={I.chev} className="h-4 w-4" /></Link>
       </div>
       <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:px-8">
         {list.map(({ it, d }) => <div key={it.c} className="w-[min(46vw,240px)] flex-none snap-start sm:w-[250px]"><Card it={it} d={d} /></div>)}
