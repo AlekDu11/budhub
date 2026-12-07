@@ -97,8 +97,8 @@ const quick = [
   { href: "/promo", label: "Акції", tone: "text-[#7CE0A5]" },
   { href: "/catalog?f=new", label: "Новинки", tone: "" },
   { href: "/#services", label: "Послуги", tone: "" },
-  { href: "/#delivery", label: "Доставка й оплата", tone: "" },
-  { href: "/#contact", label: "Контакти", tone: "" },
+  { href: "/#delivery", label: "Доставка й оплата", tone: "xl:hidden" },
+  { href: "/#contact", label: "Контакти", tone: "xl:hidden" },
 ];
 
 export function Header() {
@@ -112,7 +112,7 @@ export function Header() {
     <>
       {/* promo strip */}
       <div className="bg-leaf text-white">
-        <div className="mx-auto flex max-w-[1280px] items-center gap-6 overflow-x-auto whitespace-nowrap px-5 py-2 text-[13.5px] font-medium md:px-8">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-6 overflow-x-auto whitespace-nowrap px-5 py-2 text-[13.5px] [scrollbar-width:none] font-medium md:px-8">
           <Link href="/register" className="flex items-center gap-2 hover:underline"><span className="rounded bg-white px-1.5 font-semibold text-leaf">−10%</span> на все після реєстрації</Link>
           <Link href="/promo" className="hover:underline">Акції тижня до −24%</Link>
           <span className="hidden md:inline">Ціни оновлюються щодня</span>
@@ -152,9 +152,9 @@ export function Header() {
             <button onClick={() => setMenu(true)} className="flex h-10 flex-none items-center gap-2 rounded-xl bg-temper px-4 text-[15px] font-semibold hover:bg-temper-deep">
               <Ico d={I.menu} /> Каталог товарів
             </button>
-            <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto text-[14.5px] text-white/80">
+            <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-[14.5px] text-white/80 [scrollbar-width:none]">
               {companies.map((c) => (
-                <Link key={c.id} href={c.href} className="hidden items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 hover:bg-white/10 hover:text-white xl:flex">
+                <Link key={c.id} href={c.href} className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 hover:bg-white/10 hover:text-white xl:flex">
                   <DirIcon id={c.id} className="h-[18px] w-[18px]" />{c.label}
                 </Link>
               ))}

@@ -146,7 +146,7 @@ const promoOff: Record<string, number> = { armatura: 8, "motoblok-dyzel": 12, pr
 const tops = new Set(["truba-bezshovna", "balka", "sandvich", "kultyvator", "motocykl-250", "velo-mtb", "lyst-hk", "motoblok-dyzel"]);
 const news = new Set(["elektrovelo", "elektrovelo-fat", "minitraktor", "fasadni-systemy", "motocykl-150"]);
 
-export const codeOf = (p: Product) => String(10000 + products.indexOf(p) * 373).slice(0, 5);
+export const codeOf = (p: Product) => String(10000 + products.findIndex((x) => x.slug === p.slug) * 373).slice(0, 5);
 export const saleOf = (p: Product) => promoOff[p.slug] ?? 0;
 /** Old (pre-promo) price for a given current price. */
 export const oldPriceOf = (p: Product, price: number) => {

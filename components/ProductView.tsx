@@ -20,7 +20,7 @@ export function ProductView({ p }: { p: Product }) {
   const size = p.sizes[sel];
   const dir = directions.find((d) => d.id === p.direction)!;
   const related = products.filter((x) => x.direction === p.direction && x.slug !== p.slug).slice(0, 4);
-  const cross = products.filter((x) => x.direction !== p.direction).filter((_, i) => i % 4 === products.indexOf(p) % 4).slice(0, 4);
+  const cross = products.filter((x) => x.direction !== p.direction).filter((_, i) => i % 4 === products.findIndex((x) => x.slug === p.slug) % 4).slice(0, 4);
   const old = oldPriceOf(p, size.price);
   const co = companyOf(p.direction);
 
