@@ -48,7 +48,7 @@ function Cabinet() {
       )}
       <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
         <nav className="flex gap-1 overflow-x-auto lg:flex-col" aria-label="Кабінет">
-          {["Мої замовлення", "Рахунки і документи", "Збережені кошториси", "Адреси доставки", "Профіль компанії"].map((t, i) => (
+          {["Мої замовлення", "Рахунки", "Документи", "Баланс і борг", "Мої ціни", "Профіль"].map((t, i) => (
             <a key={t} href="#" className={`whitespace-nowrap rounded-xl px-4 py-3 text-[15px] ${i === 0 ? "bg-card font-medium shadow-[inset_0_0_0_1px_var(--color-rule)]" : "text-graphite hover:text-ink"}`}>{t}</a>
           ))}
           <button onClick={() => { signOut(); router.push("/"); }} className="whitespace-nowrap rounded-xl px-4 py-3 text-left text-[15px] text-graphite hover:text-ink">Вийти</button>
@@ -58,9 +58,9 @@ function Cabinet() {
           <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
             <div>
               <h1 className="font-display text-[clamp(30px,3vw,40px)] font-semibold tracking-[-0.03em]">Вітаємо, {user.name}</h1>
-              <p className="mt-1 text-[15px] text-graphite">{user.company || "Приватний клієнт"}, Київ</p>
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-[15px] text-graphite">{user.phone} <span className="rounded-full bg-[#E3F2FB] px-2.5 py-0.5 text-[13px] font-medium text-[#1B6E99]">Telegram підключено</span></p>
               <div className="mt-6 grid grid-cols-3 gap-3">
-                {[["Активні замовлення", "2", ""], ["Ваша знижка", "3%", "text-temper"], ["Куплено за рік", "9,7 т", ""]].map(([l, v, c]) => (
+                {[["Активні замовлення", "2", ""], ["Ваша знижка", "10%", "text-leaf"], ["Куплено за рік", "9,7 т", ""]].map(([l, v, c]) => (
                   <div key={l} className="rounded-2xl border border-rule bg-card p-4">
                     <div className="text-[13px] text-graphite">{l}</div>
                     <div className={`tnum mt-1 font-display text-[28px] font-semibold tracking-[-0.02em] ${c}`}>{v}</div>

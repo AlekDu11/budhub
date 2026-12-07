@@ -6,8 +6,8 @@ import { AuthProvider } from "@/components/auth";
 import { SiteChrome } from "@/components/SiteChrome";
 
 export const metadata: Metadata = {
-  title: "budhub — металопрокат, фасад і будматеріали",
-  description: "Один каталог трьох постачальників: актуальні ціни, наявність на складах, заявка за 2 хвилини.",
+  title: "3Д БудТорг — металопрокат, будматеріали, агро, мото і вело техніка",
+  description: "Металопрокат, фасадні та будівельні матеріали, агро, мото і вело техніка. Ціни оновлюються щодня, −10% після реєстрації.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

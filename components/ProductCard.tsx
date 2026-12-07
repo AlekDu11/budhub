@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { minPrice, type Product } from "@/lib/data";
+import { fmt, minPrice, type Product } from "@/lib/data";
 import { ph } from "@/lib/photos";
 import { companyOf } from "@/lib/companies";
 import { Price } from "./Price";
@@ -18,6 +18,9 @@ export function ProductCard({ p, badge }: { p: Product; badge?: string }) {
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-display text-[17px] font-medium leading-snug tracking-[-0.01em]">{p.name}</h3>
         <p className="mt-1 line-clamp-1 text-[13.5px] text-graphite">{p.category}: {p.grades}</p>
+        {p.kgm && (
+          <p className="tnum mt-2 text-[13px] text-graphite">≈ {fmt(Math.round((minPrice(p) * p.kgm) / 100) / 10)} грн/м, {String(p.kgm).replace(".", ",")} кг/м</p>
+        )}
         <p className="mt-3 flex items-center gap-1.5 text-[13px] text-ok">
           <span className="h-1.5 w-1.5 rounded-full bg-ok" /> В наявності {inStock} з {p.sizes.length} розмірів
         </p>

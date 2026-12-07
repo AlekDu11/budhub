@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Header";
+import { companies } from "@/lib/companies";
 
 export function Footer() {
   return (
@@ -10,10 +11,8 @@ export function Footer() {
           <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed">[Назва компанії]: металопрокат, фасадні та будівельні матеріали з наявності з доставкою по Україні.</p>
         </div>
         <div className="text-[15px] leading-8">
-          <div className="mb-1 font-medium text-white">Продукція</div>
-          <Link href="/metal" className="block hover:text-white">Металопрокат</Link>
-          <Link href="/facade" className="block hover:text-white">Фасади та утеплення</Link>
-          <Link href="/build" className="block hover:text-white">Будматеріали</Link>
+          <div className="mb-1 font-medium text-white">Каталог</div>
+          {companies.map((c) => <Link key={c.id} href={c.href} className="block hover:text-white">{c.name}</Link>)}
         </div>
         <div className="text-[15px] leading-8">
           <div className="mb-1 font-medium text-white">Контакти</div>
@@ -31,7 +30,7 @@ export function Footer() {
         </div>
       </div>
       <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 border-t border-white/10 px-5 py-5 text-[13px] md:px-8">
-        <span>© 2026 budhub. Прототип: ціни демонстраційні, фото з Unsplash.</span>
+        <span>© 2026 3Д БудТорг. Прототип: ціни демонстраційні, фото з Unsplash.</span>
         <Link href="/admin" className="hover:text-white">Вхід для партнерів</Link>
       </div>
     </footer>

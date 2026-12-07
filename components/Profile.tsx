@@ -152,6 +152,7 @@ export function Profile({
         {Array.from({ length: 7 }).map((_, i) => <path key={"h" + i} d={`M36 ${34 + i * 16}h128`} strokeWidth={1} />)}
       </>
     ),
+    box: <rect x={50} y={40} width={100} height={80} rx={6} fill={H} />,
     glue: (
       <>
         <path d="M62 36h76l8 96H54z" fill="var(--color-card)" />

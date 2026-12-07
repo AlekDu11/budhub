@@ -94,12 +94,12 @@ export function PromoToast() {
     <div role="status" className="fixed bottom-5 left-5 z-50 w-[min(380px,calc(100vw-40px))] overflow-hidden rounded-2xl bg-ink text-white shadow-2xl">
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
-          <p className="font-display text-[20px] font-semibold leading-tight tracking-[-0.02em]">−3% на перше замовлення</p>
+          <p className="font-display text-[20px] font-semibold leading-tight tracking-[-0.02em]">−10% за реєстрацію</p>
           <button onClick={close} aria-label="Закрити" className="-mr-2 -mt-2 grid h-10 w-10 place-items-center rounded-full hover:bg-white/10">
             <svg viewBox="0 0 20 20" className="h-5 w-5" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15" /></svg>
           </button>
         </div>
-        <p className="mt-2 text-[15px] text-white/75">Зареєструйтесь за 30 секунд: побачите точні ціни і зафіксуєте знижку.</p>
+        <p className="mt-2 text-[15px] text-white/75">Телефон і ім'я — 30 секунд. Ціни для вас одразу стануть на 10% нижчими.</p>
         <Link href="/register" onClick={close} className="mt-4 block rounded-xl bg-white py-3 text-center text-[15px] font-semibold text-ink">Отримати знижку</Link>
       </div>
     </div>

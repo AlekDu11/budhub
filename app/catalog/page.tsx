@@ -55,9 +55,9 @@ function Catalog() {
       </div>
 
       {!user && (
-        <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-temper-soft px-5 py-4">
-          <p className="min-w-[260px] flex-1 text-[15px] text-temper-deep">Зараз ви бачите орієнтовні ціни. Після реєстрації — точна ціна, залишки по складах і ваша знижка.</p>
-          <Link href="/register" className="rounded-full bg-temper px-5 py-2.5 text-[15px] font-medium text-white hover:bg-temper-deep">Відкрити ціни</Link>
+        <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-leaf-soft px-5 py-4">
+          <p className="min-w-[260px] flex-1 text-[15px] text-leaf">Ціни відкриті для всіх. Після реєстрації всі ціни для вас стають на 10% нижчими, а замовлення й рахунки приходять у Telegram.</p>
+          <Link href="/register" className="rounded-full bg-leaf px-5 py-2.5 text-[15px] font-semibold text-white hover:brightness-110">Отримати −10%</Link>
         </div>
       )}
 

@@ -1,9 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { fmt, mask } from "@/lib/data";
+import { fmt, withDiscount } from "@/lib/data";
 import { useAuth } from "./auth";
-import { Lock } from "./Price";
 import { openCallback } from "@/lib/leadStore";
 
 type Kind = "rebar" | "pipe" | "sheet";
@@ -58,20 +57,19 @@ export function MetalCalc() {
           <div className="text-[14px] text-white/60">Вага</div>
           <div className="tnum mt-1 font-display text-[clamp(40px,5vw,60px)] font-semibold leading-none tracking-[-0.03em]">{tons.toFixed(3).replace(".", ",")} т</div>
           <div className="tnum mt-2 text-[15px] text-white/60">{fmt(Math.round(kg))} кг</div>
-          <div className="mt-8 text-[14px] text-white/60">Вартість за цінами складу</div>
+          <div className="mt-8 text-[14px] text-white/60">Вартість</div>
+          <div className="tnum mt-1 font-display text-[32px] font-semibold tracking-[-0.02em]">{fmt(Math.round(user ? withDiscount(cost) : cost))} грн</div>
           {user ? (
-            <div className="tnum mt-1 font-display text-[32px] font-semibold tracking-[-0.02em]">{fmt(Math.round(cost))} грн</div>
+            <div className="text-[14px] text-[#86EFAC]">з вашою знижкою 10%</div>
           ) : (
-            <Link href="/register" className="mt-1 inline-flex items-center gap-2 font-display text-[32px] font-semibold tracking-[-0.02em]">
-              {mask(cost)} грн <Lock className="h-5 w-5 text-[#9DB0FF]" />
-            </Link>
+            <Link href="/register" className="text-[14px] text-[#86EFAC] underline underline-offset-4">з реєстрацією: {fmt(Math.round(withDiscount(cost)))} грн (−10%)</Link>
           )}
         </div>
         <div className="mt-8 grid gap-2">
           {user ? (
             <button onClick={() => openCallback(`Розрахунок: ${k === "rebar" ? "арматура" : k === "pipe" ? "труба" : "лист"}, ${tons.toFixed(2)} т`)} className="rounded-xl bg-white py-4 text-[16px] font-semibold text-ink">Замовити цей обсяг</button>
           ) : (
-            <Link href="/register" className="rounded-xl bg-white py-4 text-center text-[16px] font-semibold text-ink">Показати вартість</Link>
+            <Link href="/register" className="rounded-xl bg-white py-4 text-center text-[16px] font-semibold text-ink">Отримати −10% і замовити</Link>
           )}
           <button onClick={() => openCallback("Розрахунок металу")} className="rounded-xl border border-white/30 py-3.5 text-[15px] font-medium hover:bg-white/10">Порахувати з менеджером</button>
         </div>

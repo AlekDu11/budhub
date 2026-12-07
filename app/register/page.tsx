@@ -11,19 +11,19 @@ function Register() {
   const router = useRouter();
   const { signIn } = useAuth();
   const [via, setVia] = useState<"phone" | "tg">("phone");
-  const [step, setStep] = useState<"form" | "code">("form");
+  const [step, setStep] = useState<"form" | "code" | "tg">("form");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [company, setCompany] = useState("");
-  const [interest, setInterest] = useState<string[]>(["Металопрокат"]);
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   const login = sp.get("login") === "1";
 
+  const [tgDone, setTgDone] = useState(false);
   const finish = () => {
-    signIn({ name: name.trim() || "Олександр", phone: phone || "+380 67 000 00 00", company });
-    router.push("/cabinet?welcome=1");
+    signIn({ name: name.trim() || "Олександр", phone: phone || "+380 67 000 00 00" });
+    setStep("tg");
   };
+  const toCabinet = () => router.push("/cabinet?welcome=1");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,12 +38,12 @@ function Register() {
         <Logo light />
         <div>
           <Profile kind="channel" className="mb-10 w-[320px] text-white/80" />
-          <h1 className="max-w-[14ch] font-display text-[52px] font-semibold leading-[0.98] tracking-[-0.035em]">Точні ціни відкриваються за 30 секунд</h1>
+          <h1 className="max-w-[14ch] font-display text-[52px] font-semibold leading-[0.98] tracking-[-0.035em]">Мінус 10% на все за 30 секунд</h1>
           <ul className="mt-10 max-w-[44ch] space-y-4 text-[16px] text-white/75">
-            <li>Точна ціна і залишки на кожному складі</li>
+            <li>Знижка 10% на всі товари</li>
             <li>Історія замовлень, рахунки і документи в кабінеті</li>
-            <li>Персональний менеджер у Telegram або Viber</li>
-            <li>Знижка на перше замовлення: [узгодити з партнерами]</li>
+            <li>Статуси замовлень і прайси в Telegram</li>
+            <li>Оптові ціни для магазинів і постійних клієнтів</li>
           </ul>
         </div>
         <p className="text-[13px] text-white/50">Реєстрація безкоштовна і ні до чого не зобов'язує.</p>
@@ -55,7 +55,7 @@ function Register() {
           {step === "form" ? (
             <>
               <h2 className="font-display text-[34px] font-semibold tracking-[-0.03em]">{login ? "Вхід у кабінет" : "Реєстрація"}</h2>
-              <p className="mt-2 text-[16px] text-graphite">{login ? "Надішлемо код на ваш номер." : "Залиште контакти, щоб бачити точні ціни і наявність."}</p>
+              <p className="mt-2 text-[16px] text-graphite">{login ? "Надішлемо код на ваш номер." : "Телефон та ім'я — і всі ціни для вас стануть на 10% нижчими."}</p>
 
               <div className="mt-8 grid grid-cols-2 gap-1 rounded-full bg-rule-soft p-1" role="tablist">
                 {([["phone", "За телефоном"], ["tg", "Через Telegram"]] as const).map(([k, l]) => (
@@ -85,25 +85,6 @@ function Register() {
                     <input id="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+380 67 123 45 67" aria-invalid={!!err} aria-describedby="phone-err" className={`tnum mt-2 h-12 w-full rounded-xl border bg-card px-4 text-[16px] outline-none focus:border-ink ${err ? "border-[#B3261E]" : "border-rule"}`} />
                     {err && <p id="phone-err" className="mt-2 text-[14px] text-[#B3261E]">{err}</p>}
                   </div>
-                  {!login && (
-                    <>
-                      <div>
-                        <label htmlFor="co" className="text-[14px] font-medium">Компанія <span className="font-normal text-graphite">(необов'язково)</span></label>
-                        <input id="co" value={company} onChange={(e) => setCompany(e.target.value)} placeholder="ТОВ «Будівельник»" className="mt-2 h-12 w-full rounded-xl border border-rule bg-card px-4 text-[16px] outline-none focus:border-ink" />
-                      </div>
-                      <fieldset>
-                        <legend className="text-[14px] font-medium">Що вас цікавить</legend>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {["Металопрокат", "Фасад і утеплення", "Будматеріали"].map((t) => {
-                            const on = interest.includes(t);
-                            return (
-                              <button type="button" key={t} aria-pressed={on} onClick={() => setInterest(on ? interest.filter((x) => x !== t) : [...interest, t])} className={`h-10 rounded-full px-4 text-[15px] ${on ? "bg-ink text-white" : "border border-rule bg-card"}`}>{t}</button>
-                            );
-                          })}
-                        </div>
-                      </fieldset>
-                    </>
-                  )}
                   <button className="h-12 w-full rounded-full bg-ink text-[16px] font-medium text-white hover:bg-temper">Отримати код</button>
                   <p className="text-center text-[13px] text-graphite">Натискаючи кнопку, ви погоджуєтесь з обробкою персональних даних.</p>
                 </form>
@@ -111,6 +92,21 @@ function Register() {
               <p className="mt-8 text-center text-[15px] text-graphite">
                 {login ? <>Ще немає акаунта? <Link href="/register" className="font-medium text-temper">Зареєструватися</Link></> : <>Вже реєструвались? <Link href="/register?login=1" className="font-medium text-temper">Увійти</Link></>}
               </p>
+            </>
+          ) : step === "tg" ? (
+            <>
+              <div className="inline-flex items-center gap-2 rounded-full bg-leaf-soft px-3 py-1.5 text-[14px] font-semibold text-leaf">Готово, знижку 10% активовано</div>
+              <h2 className="mt-5 font-display text-[34px] font-semibold tracking-[-0.03em]">Підключіть Telegram</h2>
+              <p className="mt-2 text-[16px] text-graphite">Бот надсилатиме статуси замовлень, нові рахунки, прайси й акції. Підключення займає 10 секунд.</p>
+              {tgDone ? (
+                <p className="mt-8 rounded-2xl bg-ok-soft p-4 text-[15px] text-ok">Telegram підключено. Ви отримуватимете сповіщення про замовлення і нові рахунки.</p>
+              ) : (
+                <button onClick={() => setTgDone(true)} className="mt-8 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#229ED9] text-[16px] font-medium text-white">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="white" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m21 4-18 7 6 2 2 6 3-4 5 4z" /></svg>
+                  Підключити Telegram
+                </button>
+              )}
+              <button onClick={toCabinet} className={`mt-3 h-12 w-full rounded-full text-[16px] font-medium ${tgDone ? "bg-ink text-white" : "text-graphite hover:text-ink"}`}>{tgDone ? "Перейти в кабінет" : "Пізніше, перейти в кабінет"}</button>
             </>
           ) : (
             <>

@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { ph, P } from "@/lib/photos";
 
 const slides = [
-  { n: "01", title: "Металопрокат", sub: "Чорний, нержавіючий і кольоровий метал з наявності. Різка в розмір і доставка на об'єкт.", img: P.coils, href: "/metal", tags: ["Труба", "Арматура", "Балка", "Лист"] },
-  { n: "02", title: "Фасади та утеплення", sub: "Утеплювачі, фасадні системи, клеї та комплектуючі. Повний комплект для фасадних робіт.", img: P.scaffold, href: "/facade", tags: ["Мінвата", "Пінополістирол", "Фасадні системи"] },
-  { n: "03", title: "Будівельні матеріали", sub: "Покрівля, сендвіч-панелі, метизи та все потрібне для будівництва об'єкта.", img: P.roofGrey, href: "/build", tags: ["Профнастил", "Сендвіч-панелі", "Метизи"] },
+  { n: "01", title: "Металопрокат", sub: "Чорний, нержавіючий і кольоровий метал. Порізка, гнуття, плазма і гідроріз, доставка на об'єкт.", img: P.coils, href: "/metal", tags: ["Труба", "Арматура", "Балка", "Лист"] },
+  { n: "02", title: "Фасади і будматеріали", sub: "Утеплювачі, фасадні системи, покрівля, сендвіч-панелі та метизи. Усе для об'єкта одним рахунком.", img: P.scaffold, href: "/facade", tags: ["Утеплення", "Фасадні системи", "Покрівля", "Метизи"] },
+  { n: "03", title: "Агро, мото і вело техніка", sub: "Мотоблоки, культиватори, мінітрактори, мотоцикли, квадроцикли, велосипеди й електровелосипеди.", img: P.tractor, href: "/agro", tags: ["Мотоблоки", "Мотоцикли", "Квадроцикли", "Велосипеди"] },
 ];
 const MS = 6500;
 
@@ -38,7 +38,7 @@ export function HeroSlider() {
           <p className="mt-6 max-w-[48ch] text-[19px] leading-relaxed text-white/85">{s.sub}</p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href={s.href} className="rounded-full bg-temper px-7 py-4 text-[16px] font-semibold text-white hover:bg-temper-deep">Дивитись асортимент</Link>
-            <Link href="/register" className="rounded-full bg-white px-7 py-4 text-[16px] font-semibold text-ink hover:bg-paper">Отримати ціни зі знижкою −3%</Link>
+            <Link href="/register" className="rounded-full bg-leaf px-7 py-4 text-[16px] font-semibold text-white hover:brightness-110">Отримати −10% за реєстрацію</Link>
           </div>
         </div>
 
