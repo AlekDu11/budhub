@@ -122,13 +122,14 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
 const quick = [
   { href: "/promo", label: "Акції", tone: "text-[#7CE0A5]" },
   { href: "/new", label: "Новинки", tone: "" },
-  { href: "/#services", label: "Послуги", tone: "" },
-  { href: "/#delivery", label: "Доставка й оплата", tone: "xl:hidden" },
-  { href: "/#contact", label: "Контакти", tone: "xl:hidden" },
+  { href: "/service", label: "Сервіс", tone: "" },
+  { href: "/returns", label: "Повернення", tone: "" },
+  { href: "/delivery", label: "Доставка і оплата", tone: "" },
+  { href: "/contacts", label: "Контакти", tone: "" },
 ];
 
 export function Header() {
-  const { user, cart, favs } = useAuth();
+  const { user, cart, favs, cmp } = useAuth();
   const [menu, setMenu] = useState(false);
   const path = usePathname();
   useEffect(() => setMenu(false), [path]);
@@ -158,6 +159,10 @@ export function Header() {
             <Link href={user ? "/cabinet" : "/register?login=1"} aria-label={user ? "Кабінет" : "Увійти"} className="flex h-11 items-center gap-2 rounded-full px-2.5 hover:bg-white/10">
               <Ico d={I.user} /><span className="hidden text-[14px] font-medium lg:inline">{user ? user.name.split(" ")[0] : "Увійти"}</span>
             </Link>
+            <Link href="/compare" aria-label={`Порівняння: ${cmp.length}`} className="relative hidden h-11 w-11 place-items-center rounded-full hover:bg-white/10 sm:grid">
+              <Ico d="M12 4v16M5 20h14M7 8l-3 6h6zM17 8l-3 6h6zM5 8h14" />
+              {cmp.length > 0 && <span className="tnum absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-temper px-1 text-[11px] font-semibold">{cmp.length}</span>}
+            </Link>
             <Link href="/favorites" aria-label={`Обране: ${favs.length}`} className="relative hidden h-11 w-11 place-items-center rounded-full hover:bg-white/10 sm:grid">
               <Ico d={I.heart} />
               {favs.length > 0 && <span className="tnum absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-temper px-1 text-[11px] font-semibold">{favs.length}</span>}
@@ -176,11 +181,11 @@ export function Header() {
             </button>
             <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-[14.5px] text-white/80 [scrollbar-width:none]">
               {menuCats.map((c) => (
-                <Link key={c.id} href={c.href} className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 hover:bg-white/10 hover:text-white xl:flex">
+                <Link key={c.id} href={c.href} className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 hover:bg-white/10 hover:text-white 2xl:flex">
                   <DirIcon id={c.id as "agro"} className="h-[18px] w-[18px]" />{c.short}
                 </Link>
               ))}
-              <span className="mx-1 hidden h-5 w-px bg-white/15 xl:block" />
+              <span className="mx-1 hidden h-5 w-px bg-white/15 2xl:block" />
               {quick.map((n) => (
                 <Link key={n.label} href={n.href} className={`whitespace-nowrap rounded-lg px-3 py-2 font-medium hover:bg-white/10 hover:text-white ${n.tone}`}>{n.label}</Link>
               ))}
