@@ -23,6 +23,19 @@ export function useItems(d: Direction | null) {
   return { items, meta };
 }
 
+type Media = Record<string, { i: string[]; ch: [string, string][] }> & { _base?: string };
+let mediaCache: Promise<Media> | null = null;
+export function useMedia() {
+  const [m, setM] = useState<Media>({});
+  useEffect(() => {
+    mediaCache ??= fetch("/data/media.json").then((r) => r.json()).catch(() => ({}));
+    mediaCache.then(setM);
+  }, []);
+  const get = (c: number) => (m[String(c)] as { i: string[]; ch: [string, string][] } | undefined);
+  const url = (p: string) => (p.startsWith("http") ? p : (m._base ?? "") + p);
+  return { get, url, ready: "_base" in m };
+}
+
 export const shortName = (n: string) => n.replace(/\s*\([^()]*\)\s*$/, "").trim();
 export const isReal = (d: Direction | null): d is "agro" | "moto" | "velo" => d === "agro" || d === "moto" || d === "velo";
 
@@ -53,15 +66,17 @@ function Stock({ it }: { it: Item }) {
 
 function Card({ it, d }: { it: Item; d: Direction }) {
   const { user, addToCart } = useAuth();
+  const { get, url } = useMedia();
+  const md = get(it.c);
   const [added, setAdded] = useState(false);
   const href = `/item?d=${d}&c=${it.c}`;
   const off = it.sp ? Math.round((1 - it.sp / it.p) * 100) : 0;
   return (
     <article className="group relative flex flex-col rounded-2xl bg-card p-3 shadow-[inset_0_0_0_1px_var(--color-rule)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--color-rule),0_18px_40px_-22px_rgba(14,17,22,.45)]">
-      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative grid aspect-square place-items-center overflow-hidden rounded-xl bg-[linear-gradient(160deg,#EEF1F6,#E2E7EF)] text-temper/70">
-        <DirIcon id={d} className="h-16 w-16" />
+      <Link href={href} tabIndex={-1} aria-hidden="true" className={`relative grid aspect-square place-items-center overflow-hidden rounded-xl ${md ? "bg-white" : "bg-[linear-gradient(160deg,#EEF1F6,#E2E7EF)] text-temper/70"}`}>
+        {md ? <img src={url(md.i[0])} alt="" loading="lazy" className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.05]" /> : <DirIcon id={d} className="h-16 w-16" />}
         <span className="absolute bottom-2 right-2 rounded-md bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-graphite">{it.b}</span>
-        <span className="absolute inset-x-0 bottom-0 hidden p-2 text-center text-[11px] text-mist group-hover:block">фото з'явиться після підключення</span>
+        {!md && <span className="absolute inset-x-0 bottom-0 hidden p-2 text-center text-[11px] text-mist group-hover:block">фото з'явиться після підключення</span>}
       </Link>
       {off > 0 && <span className="absolute left-5 top-5 rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Акція −{off}%</span>}
       <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
@@ -123,6 +138,7 @@ type Sort = "pop" | "cheap" | "dear" | "sale";
 export function RealCatalog({ d, q: q0 = "" }: { d: "agro" | "moto" | "velo"; q?: string }) {
   const { user } = useAuth();
   const { items, meta } = useItems(d);
+  const { get, ready } = useMedia();
   const [q, setQ] = useState(q0);
   const [subs, setSubs] = useState<string[]>([]);
   const [brands, setBrands] = useState<string[]>([]);
@@ -138,12 +154,13 @@ export function RealCatalog({ d, q: q0 = "" }: { d: "agro" | "moto" | "velo"; q?
     if (!items) return [];
     const s = q.trim().toLowerCase();
     const r = items.filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!s || (it.n + " " + it.d + " " + it.c).toLowerCase().includes(s)));
-    if (sort === "pop") r.sort((a, b) => b.w - a.w || b.q - a.q);
+    if (sort === "pop") r.sort((a, b) => Number(!!get(b.c)) - Number(!!get(a.c)) || b.w - a.w || b.q - a.q);
     if (sort === "cheap") r.sort((a, b) => (a.sp || a.p) - (b.sp || b.p));
     if (sort === "dear") r.sort((a, b) => (b.sp || b.p) - (a.sp || a.p));
     if (sort === "sale") r.sort((a, b) => (b.sp ? 1 - b.sp / b.p : 0) - (a.sp ? 1 - a.sp / a.p : 0));
     return r;
-  }, [items, q, subs, brands, onlyStock, onlySale, sort]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, q, subs, brands, onlyStock, onlySale, sort, ready]);
   const count = (key: "s" | "b") => {
     const m = new Map<string, number>();
     (items ?? []).forEach((it) => m.set(it[key], (m.get(it[key]) ?? 0) + 1));
@@ -218,5 +235,28 @@ export function RealCatalog({ d, q: q0 = "" }: { d: "agro" | "moto" | "velo"; q?
         )}
       </section>
     </div>
+  );
+}
+
+/** Home rail: real in-stock items that already have photos. */
+export function RealRail() {
+  const a = useItems("agro"), m = useItems("moto"), v = useItems("velo");
+  const { get } = useMedia();
+  const pick = (x: Item[] | null, d: Direction) => (x ?? []).filter((it) => get(it.c) && it.q > 0).slice(0, 5).map((it) => ({ it, d }));
+  const list = [...pick(a.items, "agro"), ...pick(m.items, "moto"), ...pick(v.items, "velo")];
+  if (!list.length) return null;
+  return (
+    <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Техніка з наявності</h2>
+          <p className="mt-1 text-[14.5px] text-graphite">Реальні товари і ціни з прайсу {a.meta ? `на ${a.meta.updated}` : ""}</p>
+        </div>
+        <Link href="/catalog?d=agro" className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Увесь каталог техніки <Ico d={I.chev} className="h-4 w-4" /></Link>
+      </div>
+      <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:px-8">
+        {list.map(({ it, d }) => <div key={it.c} className="w-[min(46vw,240px)] flex-none snap-start sm:w-[250px]"><Card it={it} d={d} /></div>)}
+      </div>
+    </section>
   );
 }

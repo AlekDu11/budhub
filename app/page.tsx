@@ -4,6 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { HeroSlider } from "@/components/HeroSlider";
 import { ProductRail, DirectionRail } from "@/components/ProductRail";
+import { RealRail } from "@/components/RealCatalog";
 import { PriceListForm } from "@/components/LeadForm";
 import { MetalCalc } from "@/components/MetalCalc";
 import { CallButton } from "@/components/CallButton";
@@ -23,6 +24,8 @@ export default function Home() {
       <Header />
       <main>
         <HeroSlider />
+
+        <RealRail />
 
         <ProductRail title="Пропозиція тижня" note="Акційні ціни діють до неділі або поки є залишок" items={promoProducts()} href="/promo" />
 

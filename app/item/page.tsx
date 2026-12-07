@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/components/auth";
 import { DirIcon, Ico, I } from "@/components/Icons";
-import { useItems, shortName, isReal, RealPrice } from "@/components/RealCatalog";
+import { useItems, useMedia, shortName, isReal, RealPrice } from "@/components/RealCatalog";
 import { openCallback } from "@/lib/leadStore";
 import { companies } from "@/lib/companies";
 import { fmt, type Direction } from "@/lib/data";
@@ -19,6 +19,8 @@ function View() {
   const { user, addToCart } = useAuth();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [ph, setPh] = useState(0);
+  const { get, url } = useMedia();
   if (!isReal(d)) return <main className="mx-auto max-w-[1280px] px-5 py-20 md:px-8">Товар не знайдено.</main>;
   const co = companies.find((c) => c.id === d)!;
   if (!items) return <main className="mx-auto max-w-[1280px] px-5 pt-10 md:px-8"><div className="h-[480px] animate-pulse rounded-[28px] bg-rule-soft" /></main>;
@@ -26,6 +28,7 @@ function View() {
   if (!it) return <main className="mx-auto max-w-[1280px] px-5 py-20 md:px-8"><p className="font-display text-[24px]">Товар не знайдено</p><Link href={`/catalog?d=${d}`} className="mt-4 inline-block text-temper hover:underline">До каталогу</Link></main>;
   const price = user ? it.r : it.sp || it.p;
   const similar = items.filter((x) => x.s === it.s && x.c !== it.c && x.q > 0).slice(0, 4);
+  const md = get(it.c);
   const off = it.sp ? Math.round((1 - it.sp / it.p) * 100) : 0;
 
   return (
@@ -34,10 +37,21 @@ function View() {
         <Link href="/" className="hover:text-ink">Головна</Link> / <Link href={`/catalog?d=${d}`} className="hover:text-ink">{co.label}</Link> / {it.s}
       </nav>
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_1.05fr]">
-        <div className="relative grid aspect-[4/3] place-items-center self-start rounded-[28px] bg-[linear-gradient(160deg,#EEF1F6,#E2E7EF)] text-temper/60 lg:sticky lg:top-36">
-          <DirIcon id={d} className="h-28 w-28" />
-          {off > 0 && <span className="absolute left-4 top-4 rounded-md bg-temper px-2.5 py-1 text-[13px] font-semibold text-white">Акція −{off}%</span>}
-          <span className="absolute bottom-4 left-4 right-4 text-center text-[13px] text-mist">Фото товару підключимо з каталогу постачальника</span>
+        <div className="self-start lg:sticky lg:top-36">
+          <div className={`relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[28px] ${md ? "bg-white shadow-[inset_0_0_0_1px_var(--color-rule)]" : "bg-[linear-gradient(160deg,#EEF1F6,#E2E7EF)] text-temper/60"}`}>
+            {md ? <img src={url(md.i[ph] ?? md.i[0])} alt={shortName(it.n)} className="h-full w-full object-contain p-6" /> : <DirIcon id={d} className="h-28 w-28" />}
+            {off > 0 && <span className="absolute left-4 top-4 rounded-md bg-temper px-2.5 py-1 text-[13px] font-semibold text-white">Акція −{off}%</span>}
+            {!md && <span className="absolute bottom-4 left-4 right-4 text-center text-[13px] text-mist">Фото товару підключимо з каталогу</span>}
+          </div>
+          {md && md.i.length > 1 && (
+            <div className="mt-3 flex gap-2">
+              {md.i.map((src, k) => (
+                <button key={src} onClick={() => setPh(k)} aria-label={`Фото ${k + 1}`} aria-pressed={k === ph} className={`h-20 w-20 overflow-hidden rounded-xl bg-white ${k === ph ? "ring-2 ring-temper" : "shadow-[inset_0_0_0_1px_var(--color-rule)]"}`}>
+                  <img src={url(src)} alt="" className="h-full w-full object-contain p-1" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div>
           <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px]">
@@ -78,6 +92,13 @@ function View() {
           <section className="mt-6 rounded-[24px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">
             <h2 className="font-display text-[20px] font-semibold">Опис і характеристики</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-graphite">{it.d}</p>
+            {md && (
+              <dl className="mt-5 divide-y divide-rule-soft rounded-xl border border-rule text-[14px]">
+                {md.ch.map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-2 gap-3 px-4 py-2.5"><dt className="text-graphite">{k}</dt><dd className="font-medium">{v}</dd></div>
+                ))}
+              </dl>
+            )}
             <dl className="mt-4 grid grid-cols-2 gap-3 text-[14px]">
               <div><dt className="text-mist">Бренд</dt><dd className="font-medium">{it.b}</dd></div>
               <div><dt className="text-mist">Країна</dt><dd className="font-medium">{it.co || "—"}</dd></div>
