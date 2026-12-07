@@ -35,6 +35,7 @@ SUB = [  # (префікс групи, напрямок, підкатегорі�
  ("САМОКАТИ (ЕКІПІРУВАННЯ", "velo", "Захист і шоломи"),
  ("САМОКАТИ", "velo", "Самокати"),
 ]
+BRAND_FIX = {"ФОРТЕ": "FORTE", "Х-TREME": "X-TREME", "GH": "GRUNHELM"}
 DISCOUNT, MIN_MARKUP = 0.10, 1.05  # −10% для зареєстрованих, але не нижче ОПТ +5%
 
 def num(v): return v if isinstance(v, (int, float)) else None
@@ -64,6 +65,7 @@ def main(path):
         if opt: reg = max(reg, math.ceil(opt * MIN_MARKUP))
         reg = min(reg, round(price))
         brand = rows[0][0][0].rsplit(" - ", 1)[-1].strip() if " - " in rows[0][0][0] else ""
+        brand = BRAND_FIX.get(brand, brand)
         out[d].append({"c": main_r[4], "n": name, "d": (main_r[6] or "").strip(), "s": sub, "b": brand.title() if brand.isupper() and len(brand) > 3 else brand,
                        "p": round(rrc), "sp": round(sale) if sale and sale < rrc else 0, "r": reg, "q": int(qty), "w": wh, "co": (main_r[7] or "").strip()})
     os.makedirs("public/data", exist_ok=True)
