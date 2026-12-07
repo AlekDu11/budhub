@@ -3,23 +3,18 @@ import Image from "next/image";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { HeroSlider } from "@/components/HeroSlider";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductRail, DirectionRail } from "@/components/ProductRail";
 import { PriceListForm } from "@/components/LeadForm";
 import { MetalCalc } from "@/components/MetalCalc";
 import { CallButton } from "@/components/CallButton";
-import { products } from "@/lib/data";
-import { companies } from "@/lib/companies";
+import { promoProducts, newProducts, topProducts } from "@/lib/data";
 import { ph, P } from "@/lib/photos";
 
-const by = (s: string) => products.find((p) => p.slug === s)!;
 const H2 = ({ children, light = false }: { children: React.ReactNode; light?: boolean }) => (
-  <h2 className={`max-w-[24ch] font-display text-[clamp(30px,3.4vw,46px)] font-semibold leading-[1.04] tracking-[-0.03em] ${light ? "text-white" : ""}`}>{children}</h2>
+  <h2 className={`max-w-[24ch] font-display text-[clamp(26px,3vw,40px)] font-semibold leading-[1.05] tracking-[-0.03em] ${light ? "text-white" : ""}`}>{children}</h2>
 );
 const Sec = ({ id, children, className = "" }: { id?: string; children: React.ReactNode; className?: string }) => (
-  <section id={id} className={`mx-auto max-w-[1280px] scroll-mt-28 px-5 pt-24 md:px-8 ${className}`}>{children}</section>
-);
-const Ico = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+  <section id={id} className={`mx-auto max-w-[1280px] scroll-mt-32 px-5 pt-16 md:px-8 ${className}`}>{children}</section>
 );
 
 export default function Home() {
@@ -29,68 +24,57 @@ export default function Home() {
       <main>
         <HeroSlider />
 
-        {/* REGISTRATION OFFER */}
-        <section className="bg-leaf text-white">
-          <div className="mx-auto grid max-w-[1280px] items-center gap-6 px-5 py-8 md:grid-cols-[auto_1fr_auto] md:gap-10 md:px-8">
-            <div className="font-display text-[clamp(44px,5vw,64px)] font-semibold leading-none tracking-[-0.04em]">−10%</div>
+        <ProductRail title="Пропозиція тижня" note="Акційні ціни діють до неділі або поки є залишок" items={promoProducts()} href="/promo" />
+
+        {/* REGISTRATION BANNER */}
+        <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
+          <div className="relative isolate grid items-center gap-6 overflow-hidden rounded-[28px] bg-leaf p-7 text-white md:grid-cols-[auto_1fr_auto] md:gap-10 md:p-10">
+            <Image src={ph(P.warehouse, 1400)} alt="" fill sizes="1280px" className="-z-10 object-cover opacity-20 mix-blend-luminosity" />
+            <div className="font-display text-[clamp(56px,7vw,96px)] font-semibold leading-none tracking-[-0.05em]">−10%</div>
             <div>
-              <p className="font-display text-[22px] font-semibold leading-tight tracking-[-0.01em]">Зареєструйтесь, і всі ціни для вас стануть на 10% нижчими</p>
-              <p className="mt-1.5 text-[16px] text-white/85">Лише телефон та ім'я, 30 секунд. Плюс особистий кабінет, рахунки й статуси замовлень у Telegram.</p>
+              <p className="font-display text-[clamp(22px,2.2vw,28px)] font-semibold leading-tight tracking-[-0.02em]">Зареєструйтесь, і всі ціни для вас стануть на 10% нижчими</p>
+              <p className="mt-2 text-[16px] text-white/85">Телефон та ім'я, 30 секунд. Особистий кабінет, рахунки й статуси замовлень у Telegram.</p>
             </div>
-            <Link href="/register" className="w-fit rounded-full bg-white px-7 py-4 text-[16px] font-semibold text-ink hover:bg-paper">Зареєструватися</Link>
+            <Link href="/register" className="w-fit rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-leaf hover:bg-paper">Зареєструватися</Link>
           </div>
         </section>
 
-        {/* CATALOG */}
-        <Sec id="catalog">
+        <DirectionRail />
+
+        <ProductRail title="Хіти продажів" items={topProducts()} href="/catalog" />
+
+        {/* SERVICES as banners */}
+        <Sec id="services">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <H2>Каталог</H2>
-            <Link href="/catalog" className="text-[16px] font-medium text-temper hover:underline">Усі товари</Link>
+            <H2>Послуги обробки і доставки</H2>
+            <CallButton topic="Послуги" className="text-[15px] font-semibold text-temper hover:underline">Замовити розрахунок</CallButton>
           </div>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {companies.map((c) => (
-              <Link key={c.id} href={c.href} className="group relative isolate flex min-h-[300px] flex-col justify-end overflow-hidden rounded-[24px] p-6 text-white">
-                <Image src={ph(c.hero, 800)} alt="" fill sizes="(min-width:1024px) 400px, (min-width:640px) 50vw, 100vw" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
-                <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(21,24,28,0)_25%,rgba(21,24,28,.88)_80%)]" />
-                <h3 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em]">{c.name}</h3>
-                <p className="mt-2 line-clamp-2 text-[14.5px] leading-relaxed text-white/80">{c.tagline}</p>
-                <span className="mt-4 w-fit rounded-full bg-white px-4 py-2 text-[14px] font-semibold text-ink">Дивитись товари</span>
-              </Link>
+          <div className="mt-6 grid auto-rows-[200px] gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              [P.welding2, "Плазморіз", "Фігурна різка за кресленням", "lg:col-span-2 lg:row-span-2"],
+              [P.grinding, "Порізка в розмір", "Від одного хлиста", ""],
+              [P.mill, "Гідроріз", "Без нагріву матеріалу", ""],
+              [P.beamsFrame, "Гнуття", "Лист і профіль", ""],
+              [P.welding, "Токарна і фрезерна", "Деталі за кресленнями", ""],
+              [P.warehouse, "Упакування", "Для будь-якого перевезення", ""],
+              [P.truck, "Доставка", "Київ, область, Україна", ""],
+            ].map(([img, t, d, span]) => (
+              <CallButton key={t} topic={t} className={`group relative isolate flex flex-col justify-end overflow-hidden rounded-[22px] p-5 text-left text-white ${span}`}>
+                <Image src={ph(img, 900)} alt="" fill sizes="(min-width:1024px) 600px, 50vw" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105" />
+                <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_35%,rgba(14,17,22,.88))]" />
+                <span className={`font-display font-semibold leading-tight ${span ? "text-[30px]" : "text-[20px]"}`}>{t}</span>
+                <span className="mt-1 text-[14px] text-white/80">{d}</span>
+              </CallButton>
             ))}
           </div>
         </Sec>
 
-        {/* PROMO */}
-        <Sec id="promo">
-          <div className="rounded-[32px] bg-straw-soft p-6 md:p-10">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <span className="rounded-full bg-straw px-3 py-1 text-[13px] font-semibold text-white">Акції тижня</span>
-                <h2 className="mt-4 font-display text-[clamp(28px,3vw,40px)] font-semibold leading-[1.04] tracking-[-0.03em]">Спеціальні ціни до кінця тижня</h2>
-              </div>
-              <Link href="/promo" className="rounded-full bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-temper">Усі акції</Link>
-            </div>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <ProductCard p={by("armatura")} badge="Акція" />
-              <ProductCard p={by("motoblok-dyzel")} badge="Хіт сезону" />
-              <ProductCard p={by("elektrovelo")} badge="Новинка" />
-              <ProductCard p={by("profnastyl")} badge="Акція" />
-            </div>
-          </div>
-        </Sec>
-
-        {/* POPULAR */}
-        <Sec>
-          <H2>Найчастіше замовляють</H2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {["truba-bezshovna", "balka", "minvata-fasad", "sandvich", "kultyvator", "kvadrocykl", "velo-mtb", "lyst-ocynk"].map((s) => <ProductCard key={s} p={by(s)} />)}
-          </div>
-        </Sec>
+        <ProductRail title="Новинки" items={newProducts()} href="/catalog?f=new" />
 
         {/* CLIENTS */}
         <Sec id="clients">
           <H2>Для кого ми працюємо</H2>
-          <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
             {[
               [P.warehouse, "Магазини і підприємці", "Купуєте для перепродажу? Оптові ціни, регулярні поставки, прайс у Telegram і менеджер на зв'язку."],
               [P.welding, "Виробництва", "Метал під ваші вироби з порізкою, гнуттям, токарною і фрезерною обробкою, плазмо- і гідрорізкою."],
@@ -111,7 +95,7 @@ export default function Home() {
 
         {/* TELEGRAM */}
         <Sec>
-          <div className="grid items-center gap-10 overflow-hidden rounded-[32px] bg-ink p-7 text-white md:p-12 lg:grid-cols-[1.1fr_1fr]">
+          <div className="grid items-center gap-10 overflow-hidden rounded-[28px] bg-ink p-7 text-white md:p-12 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <span className="rounded-full bg-[#229ED9] px-3 py-1 text-[13px] font-semibold">Telegram-бот</span>
               <h2 className="mt-5 font-display text-[clamp(30px,3.4vw,44px)] font-semibold leading-[1.04] tracking-[-0.03em]">Усе про ваші замовлення в Telegram</h2>
@@ -137,36 +121,8 @@ export default function Home() {
           </div>
         </Sec>
 
-        {/* SERVICES */}
-        <Sec id="services">
-          <H2>Послуги</H2>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              [P.grinding, "Порізка", "В розмір, від одного хлиста, без викупу залишків"],
-              [P.welding2, "Плазморіз", "Фігурна різка металу за кресленням"],
-              [P.mill, "Гідроріз", "Точна різка без нагріву матеріалу"],
-              [P.beamsFrame, "Гнуття", "Гнуття листа і профілю під ваше завдання"],
-              [P.welding, "Токарна і фрезерна обробка", "Деталі та вироби за вашими кресленнями"],
-              [P.warehouse, "Упакування", "Надійне пакування для будь-якого перевезення"],
-              [P.truck, "Доставка", "По Києву та області, по Україні перевізниками"],
-            ].map(([img, t, d]) => (
-              <article key={t} className="group overflow-hidden rounded-[22px] bg-card">
-                <div className="relative aspect-[4/3] overflow-hidden"><Image src={ph(img, 600)} alt="" fill sizes="(min-width:1024px) 300px, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" /></div>
-                <div className="p-5">
-                  <h3 className="font-display text-[19px] font-semibold tracking-[-0.01em]">{t}</h3>
-                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-graphite">{d}</p>
-                </div>
-              </article>
-            ))}
-            <div className="flex flex-col justify-between rounded-[22px] bg-temper p-6 text-white">
-              <p className="font-display text-[21px] font-semibold leading-tight">Потрібна обробка за кресленням?</p>
-              <CallButton topic="Обробка за кресленням" className="mt-6 w-fit rounded-full bg-white px-5 py-3 text-[15px] font-semibold text-ink">Надіслати креслення</CallButton>
-            </div>
-          </div>
-        </Sec>
-
         {/* HOW WE WORK */}
-        <section id="how" className="mt-24 scroll-mt-28 bg-ink py-20 text-white">
+        <section id="delivery" className="mt-16 scroll-mt-28 bg-ink py-20 text-white">
           <div className="mx-auto max-w-[1280px] px-5 md:px-8">
             <H2 light>Як ми працюємо</H2>
             <ol className="mt-12 grid gap-10 md:grid-cols-4">
@@ -191,7 +147,7 @@ export default function Home() {
         <Sec id="calc">
           <H2>Калькулятор ваги металу</H2>
           <p className="mt-4 max-w-[60ch] text-[17px] text-graphite">Метри в тонни за секунду, разом з вартістю за цінами складу.</p>
-          <div className="mt-10"><MetalCalc /></div>
+          <div className="mt-8"><MetalCalc /></div>
         </Sec>
 
         {/* CONTACT */}

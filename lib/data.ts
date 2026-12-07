@@ -130,3 +130,36 @@ export const minPrice = (p: Product) => Math.min(...p.sizes.map((s) => s.price))
 export const DISCOUNT = 0.1;
 export const withDiscount = (n: number) => (n < 10 ? Math.round(n * (1 - DISCOUNT) * 100) / 100 : Math.round(n * (1 - DISCOUNT)));
 export const isTech = (d: Direction) => d === "agro" || d === "moto" || d === "velo";
+
+/** Subcategories for the catalog mega-menu (structure modelled on Libra for metal; demo for the rest). */
+export const subcats: Record<Direction, string[]> = {
+  metal: ["Труба кругла", "Труба профільна", "Арматура", "Балка двотаврова", "Швелер", "Кутник", "Круг", "Лист г/к", "Лист оцинкований", "Лист рифлений", "Нержавіючий прокат", "Кольоровий метал"],
+  facade: ["Мінеральна вата", "Пінополістирол", "Фасадні системи", "Клеї та суміші", "Фасадна сітка", "Дюбелі та кріплення", "Декоративна штукатурка"],
+  build: ["Профнастил", "Металочерепиця", "Сендвіч-панелі", "Саморізи і метизи", "Водостічні системи", "Сухі суміші", "Цемент"],
+  agro: ["Мотоблоки", "Культиватори", "Мінітрактори", "Обприскувачі", "Мотопомпи", "Генератори", "Двигуни", "Навісне обладнання"],
+  moto: ["Мотоцикли", "Квадроцикли", "Скутери", "Мопеди", "Запчастини", "Екіпірування"],
+  velo: ["Гірські велосипеди", "Міські велосипеди", "Електровелосипеди", "Дитячі велосипеди", "Самокати", "Аксесуари"],
+};
+
+export type Badge = { kind: "sale" | "top" | "new"; text: string };
+const promoOff: Record<string, number> = { armatura: 8, "motoblok-dyzel": 12, profnastyl: 10, kvadrocykl: 7, shveler: 6, obpryskuvach: 24, "minvata-fasad": 9, "velo-city": 15 };
+const tops = new Set(["truba-bezshovna", "balka", "sandvich", "kultyvator", "motocykl-250", "velo-mtb", "lyst-hk", "motoblok-dyzel"]);
+const news = new Set(["elektrovelo", "elektrovelo-fat", "minitraktor", "fasadni-systemy", "motocykl-150"]);
+
+export const codeOf = (p: Product) => String(10000 + products.indexOf(p) * 373).slice(0, 5);
+export const saleOf = (p: Product) => promoOff[p.slug] ?? 0;
+/** Old (pre-promo) price for a given current price. */
+export const oldPriceOf = (p: Product, price: number) => {
+  const off = saleOf(p);
+  return off ? (price < 10 ? Math.round((price / (1 - off / 100)) * 100) / 100 : Math.round(price / (1 - off / 100))) : 0;
+};
+export const badgesOf = (p: Product): Badge[] => {
+  const b: Badge[] = [];
+  if (saleOf(p)) b.push({ kind: "sale", text: `Акція −${saleOf(p)}%` });
+  if (tops.has(p.slug)) b.push({ kind: "top", text: "Топ продажів" });
+  if (news.has(p.slug)) b.push({ kind: "new", text: "Новинка" });
+  return b;
+};
+export const promoProducts = () => products.filter((p) => saleOf(p));
+export const newProducts = () => products.filter((p) => news.has(p.slug));
+export const topProducts = () => products.filter((p) => tops.has(p.slug));

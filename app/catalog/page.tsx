@@ -2,108 +2,184 @@
 import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ph, P } from "@/lib/photos";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
 import { useAuth } from "@/components/auth";
-import { directions, products, type Direction } from "@/lib/data";
+import { DirIcon, Ico, I } from "@/components/Icons";
+import { directions, products, minPrice, saleOf, badgesOf, codeOf, fmt, withDiscount, type Direction, type Product } from "@/lib/data";
+import { companies } from "@/lib/companies";
+import { ph } from "@/lib/photos";
+
+type Sort = "pop" | "cheap" | "dear" | "sale";
+
+function Table({ list }: { list: Product[] }) {
+  const { user, addToCart } = useAuth();
+  const [qty, setQty] = useState<Record<string, number>>({});
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const rows = list.flatMap((p) => p.sizes.map((s, i) => ({ p, s, key: `${p.slug}-${i}` })));
+  return (
+    <div className="overflow-x-auto rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--color-rule)]">
+      <table className="w-full min-w-[760px] text-[14px]">
+        <caption className="px-4 pt-4 text-left text-[13px] text-graphite">Ціни і наявність станом на сьогодні, 09:00 · {rows.length} позицій</caption>
+        <thead>
+          <tr className="border-b border-rule text-left text-[12.5px] text-graphite">
+            <th className="px-4 py-3 font-medium">Код</th>
+            <th className="px-2 py-3 font-medium">Найменування</th>
+            <th className="px-2 py-3 font-medium">Розмір / варіант</th>
+            <th className="px-2 py-3 text-right font-medium">{user ? "Ваша ціна" : "Ціна"}</th>
+            <th className="px-2 py-3 text-right font-medium">Наявність</th>
+            <th className="px-4 py-3 text-right font-medium">Замовити</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ p, s, key }) => (
+            <tr key={key} className="border-b border-rule-soft last:border-0 hover:bg-paper">
+              <td className="tnum px-4 py-2.5 text-graphite">{codeOf(p)}{s.label.length < 12 ? "" : ""}</td>
+              <td className="px-2 py-2.5">
+                <Link href={`/product/${p.slug}`} className="font-medium hover:text-temper">{p.name}</Link>
+                {badgesOf(p).filter((b) => b.kind === "sale").map((b) => <span key={b.text} className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">{b.text}</span>)}
+              </td>
+              <td className="px-2 py-2.5 text-graphite">{s.label}</td>
+              <td className="tnum px-2 py-2.5 text-right font-semibold">{fmt(user ? withDiscount(s.price) : s.price)} <span className="font-normal text-graphite">грн/{p.unit}</span></td>
+              <td className={`tnum px-2 py-2.5 text-right ${s.stock ? "text-ok" : "text-warn"}`}>{s.stock ? `${s.stock} ${p.unit}` : "під замовл."}</td>
+              <td className="px-4 py-2">
+                <div className="flex items-center justify-end gap-1.5">
+                  <label htmlFor={`q-${key}`} className="sr-only">Кількість, {p.name} {s.label}</label>
+                  <input id={`q-${key}`} type="number" min={1} placeholder="к-сть" value={qty[key] ?? ""} onChange={(e) => setQty({ ...qty, [key]: Math.max(1, Number(e.target.value)) })} className="tnum h-9 w-20 rounded-lg border border-rule px-2 text-[14px]" />
+                  <button onClick={() => { addToCart(); setDone({ ...done, [key]: true }); }} aria-label={`Додати в кошик: ${p.name}, ${s.label}`} className={`grid h-9 w-9 place-items-center rounded-lg text-white ${done[key] ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>
+                    <Ico d={done[key] ? "M5 12l5 5 9-10" : I.plus} className="h-4 w-4" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function Catalog() {
   const sp = useSearchParams();
   const router = useRouter();
   const { user } = useAuth();
   const d = (sp.get("d") as Direction | null) ?? null;
+  const f = sp.get("f");
   const [q, setQ] = useState(sp.get("q") ?? "");
-  const [cat, setCat] = useState<string | null>(null);
-  const [onlyStock, setOnlyStock] = useState(true);
+  const [cats, setCats] = useState<string[]>([]);
+  const [onlyStock, setOnlyStock] = useState(false);
+  const [onlySale, setOnlySale] = useState(f === "sale");
+  const [onlyNew, setOnlyNew] = useState(f === "new");
+  const [sort, setSort] = useState<Sort>("pop");
+  const [view, setView] = useState<"grid" | "table">(sp.get("view") === "table" ? "table" : "grid");
 
   const dir = directions.find((x) => x.id === d);
+  const co = companies.find((c) => c.id === d);
+  const base = products.filter((p) => !d || p.direction === d);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return products.filter(
+    const r = base.filter(
       (p) =>
-        (!d || p.direction === d) &&
-        (!cat || p.category === cat) &&
+        (!cats.length || cats.includes(p.category)) &&
         (!onlyStock || p.sizes.some((x) => x.stock > 0)) &&
+        (!onlySale || saleOf(p) > 0) &&
+        (!onlyNew || badgesOf(p).some((b) => b.kind === "new")) &&
         (!s || (p.name + " " + p.grades + " " + p.category).toLowerCase().includes(s)),
     );
-  }, [d, cat, q, onlyStock]);
-  const cats = Array.from(new Set(products.filter((p) => !d || p.direction === d).map((p) => p.category)));
+    if (sort === "cheap") r.sort((a, b) => minPrice(a) - minPrice(b));
+    if (sort === "dear") r.sort((a, b) => minPrice(b) - minPrice(a));
+    if (sort === "sale") r.sort((a, b) => saleOf(b) - saleOf(a));
+    return r;
+  }, [base, cats, q, onlyStock, onlySale, onlyNew, sort]);
+  const catCounts = Array.from(new Set(base.map((p) => p.category))).map((c) => [c, base.filter((p) => p.category === c).length] as const);
+  const toggle = (c: string) => setCats(cats.includes(c) ? cats.filter((x) => x !== c) : [...cats, c]);
+  const reset = () => { setCats([]); setOnlyStock(false); setOnlySale(false); setOnlyNew(false); setQ(""); };
+  const title = onlyNew && !d ? "Новинки" : dir ? dir.title : "Каталог товарів";
 
   return (
-    <main className="mx-auto max-w-[1280px] px-5 pt-10 md:px-8">
-      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / Каталог{dir ? ` / ${dir.short}` : ""}</nav>
-      <div className="relative isolate mt-4 overflow-hidden rounded-[28px] bg-ink px-7 py-10 text-white md:px-10 md:py-14">
-        <Image src={ph(dir ? dir.photo : P.warehouse, 1600)} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-50" />
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(21,24,28,.85),rgba(21,24,28,.2))]" />
-        <h1 className="font-display text-[clamp(34px,4vw,54px)] font-semibold leading-none tracking-[-0.035em]">{dir ? dir.title : "Каталог"}</h1>
-        <p className="mt-4 max-w-[56ch] text-[17px] text-white/80">{dir ? dir.text : "Металопрокат, фасадні й покрівельні матеріали з наявності на трьох складах."}</p>
+    <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
+      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {dir ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {dir.short}</> : "Каталог"}</nav>
+
+      <div className="relative isolate mt-4 overflow-hidden rounded-[24px] bg-ink px-6 py-8 text-white md:px-10 md:py-10">
+        <Image src={ph(co?.hero ?? "1697698532634-ea59b636ccea", 1600)} alt="" fill priority sizes="1280px" className="-z-10 object-cover opacity-45" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(14,17,22,.9),rgba(14,17,22,.2))]" />
+        <h1 className="font-display text-[clamp(30px,3.6vw,46px)] font-semibold leading-none tracking-[-0.03em]">{title}</h1>
+        <p className="mt-3 max-w-[56ch] text-[16px] text-white/80">{dir ? dir.text : "Шість напрямків в одному кошику: метал, фасади, будматеріали, агро, мото і вело."}</p>
       </div>
 
-      <div className="mt-8 flex flex-wrap gap-2">
-        {[{ id: null, short: "Усі товари" }, ...directions].map((x) => (
-          <button
-            key={x.id ?? "all"}
-            onClick={() => { setCat(null); router.replace(x.id ? `/catalog?d=${x.id}` : "/catalog"); }}
-            className={`h-11 rounded-full px-5 text-[15px] font-medium ${d === x.id ? "bg-ink text-white" : "border border-rule bg-card hover:border-ink"}`}
-          >
-            {x.short}
+      <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 md:-mx-8 md:px-8">
+        {[{ id: null as Direction | null, short: "Усі товари" }, ...directions].map((x) => (
+          <button key={x.id ?? "all"} onClick={() => { setCats([]); router.replace(x.id ? `/catalog?d=${x.id}` : "/catalog"); }}
+            className={`flex h-11 flex-none items-center gap-2 rounded-xl px-4 text-[15px] font-semibold ${d === x.id ? "bg-ink text-white" : "bg-card text-graphite shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-ink"}`}>
+            {x.id && <DirIcon id={x.id} className="h-[18px] w-[18px]" />}{x.short}
           </button>
         ))}
       </div>
 
-      {!user && (
-        <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl bg-leaf-soft px-5 py-4">
-          <p className="min-w-[260px] flex-1 text-[15px] text-leaf">Ціни відкриті для всіх. Після реєстрації всі ціни для вас стають на 10% нижчими, а замовлення й рахунки приходять у Telegram.</p>
-          <Link href="/register" className="rounded-full bg-leaf px-5 py-2.5 text-[15px] font-semibold text-white hover:brightness-110">Отримати −10%</Link>
-        </div>
-      )}
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
-        <aside className="space-y-6">
-          <div>
-            <label htmlFor="cq" className="text-[14px] font-medium">Пошук</label>
-            <input id="cq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Назва, марка, розмір" className="mt-2 h-11 w-full rounded-xl border border-rule bg-card px-4 text-[15px] outline-none focus:border-ink" />
+      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
+        <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
+          <div className="flex items-center justify-between">
+            <span className="font-display text-[18px] font-semibold">Фільтр</span>
+            <button onClick={reset} className="text-[13.5px] text-temper hover:underline">Скинути</button>
           </div>
-          <div>
-            <div className="text-[14px] font-medium">Категорія</div>
-            <div className="mt-2 flex flex-wrap gap-1.5 lg:flex-col lg:items-start">
-              <button onClick={() => setCat(null)} className={`rounded-lg px-3 py-2 text-[15px] ${!cat ? "bg-card font-medium shadow-[inset_0_0_0_1px_var(--color-ink)]" : "text-graphite hover:text-ink"}`}>Усі</button>
-              {cats.map((c) => (
-                <button key={c} onClick={() => setCat(c)} className={`rounded-lg px-3 py-2 text-[15px] ${cat === c ? "bg-card font-medium shadow-[inset_0_0_0_1px_var(--color-ink)]" : "text-graphite hover:text-ink"}`}>{c}</button>
+          <label htmlFor="cq" className="mt-4 block text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Пошук</label>
+          <input id="cq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Назва, марка, розмір" className="mt-2 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
+          <fieldset className="mt-5">
+            <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Категорія</legend>
+            <div className="mt-2 space-y-1">
+              {catCounts.map(([c, n]) => (
+                <label key={c} className="flex cursor-pointer items-center gap-2.5 py-1 text-[15px]">
+                  <input type="checkbox" checked={cats.includes(c)} onChange={() => toggle(c)} className="h-4 w-4 accent-[var(--color-temper)]" />
+                  <span className="flex-1">{c}</span><span className="tnum text-[13px] text-mist">{n}</span>
+                </label>
               ))}
             </div>
-          </div>
-          <label className="flex items-center gap-3 text-[15px]">
-            <input type="checkbox" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки в наявності
-          </label>
-          <div>
-            <label htmlFor="reg" className="text-[14px] font-medium">Регіон доставки</label>
-            <select id="reg" className="mt-2 h-11 w-full rounded-xl border border-rule bg-card px-3 text-[15px]">
-              {["Київ", "Львів", "Одеса", "Дніпро", "Харків", "Вінниця", "Запоріжжя"].map((r) => <option key={r}>{r}</option>)}
-            </select>
-          </div>
-          <div className="rounded-2xl border border-dashed border-mist p-5">
-            <div className="font-display text-[17px] font-medium">Є кошторис?</div>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-graphite">Завантажте файл, і менеджер порахує все замовлення з наявності.</p>
-            <Link href="/register" className="mt-3 inline-block text-[14px] font-medium text-temper hover:underline">Надіслати кошторис</Link>
+          </fieldset>
+          <fieldset className="mt-5 space-y-1">
+            <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Показати</legend>
+            {[["Тільки в наявності", onlyStock, setOnlyStock], ["Тільки зі знижками", onlySale, setOnlySale], ["Новинки", onlyNew, setOnlyNew]].map(([t, v, set]) => (
+              <label key={t as string} className="flex cursor-pointer items-center gap-2.5 py-1 text-[15px]">
+                <input type="checkbox" checked={v as boolean} onChange={(e) => (set as (b: boolean) => void)(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> {t as string}
+              </label>
+            ))}
+          </fieldset>
+          <div className="mt-5 rounded-xl bg-paper p-4">
+            <div className="font-semibold">Є кошторис?</div>
+            <p className="mt-1 text-[13.5px] leading-relaxed text-graphite">Надішліть файл — порахуємо все замовлення одним рахунком.</p>
+            <Link href="/#contact" className="mt-2 inline-block text-[14px] font-semibold text-temper hover:underline">Надіслати кошторис</Link>
           </div>
         </aside>
 
         <section>
-          <div className="mb-4 text-[14px] text-graphite">{list.length} позицій</div>
-          {list.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {list.map((p) => <ProductCard key={p.slug} p={p} />)}
+          {!user && (
+            <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-leaf-soft px-5 py-3.5">
+              <p className="min-w-[240px] flex-1 text-[14.5px] text-leaf">Після реєстрації всі ціни для вас на 10% нижчі, а рахунки приходять у Telegram.</p>
+              <Link href="/register" className="rounded-xl bg-leaf px-4 py-2 text-[14px] font-semibold text-white hover:brightness-110">Отримати −10%</Link>
             </div>
+          )}
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <span className="tnum text-[14px] text-graphite">{list.length} товарів</span>
+            <label htmlFor="sort" className="ml-auto text-[14px] text-graphite">Сортування</label>
+            <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 rounded-xl border border-rule bg-card px-3 text-[14px]">
+              <option value="pop">Популярні</option><option value="cheap">Спочатку дешевші</option><option value="dear">Спочатку дорожчі</option><option value="sale">Найбільша знижка</option>
+            </select>
+            <div className="flex rounded-xl bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)]" role="group" aria-label="Вигляд каталогу">
+              <button onClick={() => setView("grid")} aria-pressed={view === "grid"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "grid" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.grid} className="h-4 w-4" />Картки</button>
+              <button onClick={() => setView("table")} aria-pressed={view === "table"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "table" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.rows} className="h-4 w-4" />Таблиця (опт)</button>
+            </div>
+          </div>
+          {!list.length ? (
+            <div className="rounded-2xl bg-card p-10 text-center shadow-[inset_0_0_0_1px_var(--color-rule)]">
+              <p className="font-display text-[20px] font-medium">Нічого не знайшли</p>
+              <p className="mt-2 text-[15px] text-graphite">Змініть фільтри або напишіть менеджеру: знайдемо під замовлення.</p>
+              <button onClick={reset} className="mt-5 rounded-xl bg-ink px-5 py-2.5 text-[15px] font-medium text-white">Скинути фільтри</button>
+            </div>
+          ) : view === "table" ? (
+            <Table list={list} />
           ) : (
-            <div className="rounded-2xl border border-rule bg-card p-10 text-center">
-              <p className="font-display text-[20px] font-medium">Нічого не знайшли за «{q}»</p>
-              <p className="mt-2 text-[15px] text-graphite">Спробуйте іншу назву або марку сталі. Або напишіть менеджеру: знайдемо під замовлення.</p>
-              <button onClick={() => setQ("")} className="mt-5 rounded-full bg-ink px-5 py-2.5 text-[15px] font-medium text-white">Очистити пошук</button>
-            </div>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{list.map((p) => <ProductCard key={p.slug} p={p} />)}</div>
           )}
         </section>
       </div>
