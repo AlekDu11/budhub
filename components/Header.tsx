@@ -37,10 +37,19 @@ export function Logo({ light = false }: { light?: boolean }) {
 }
 
 /** Full-screen catalog: categories with icons; tech categories show subcategory tiles with pictures (like budpostach). */
+export const depts = [
+  { id: "tech", name: "Техніка, інструмент і дім", note: "" },
+  { id: "metal", name: "Металопрокат", note: "скоро" },
+  { id: "facade", name: "Фасади та утеплення", note: "скоро" },
+  { id: "build", name: "Будівельні матеріали", note: "скоро" },
+];
+
 function MegaMenu({ onClose }: { onClose: () => void }) {
+  const [dept, setDept] = useState("tech");
   const [active, setActive] = useState(menuCats.findIndex((c) => c.id === "transport"));
   const [open, setOpen] = useState<number | null>(null);
-  const c = menuCats[active];
+  const list = dept === "tech" ? menuCats.filter((x) => x.tech) : menuCats.filter((x) => x.id === dept);
+  const c = dept === "tech" ? menuCats[active] : list[0];
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", k);
@@ -53,11 +62,21 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
         <span className="flex items-center gap-3 font-display text-[22px] font-semibold tracking-[-0.02em] text-temper"><Ico d={I.grid} className="h-6 w-6" /> Каталог товарів</span>
         <button onClick={onClose} aria-label="Закрити каталог" className="grid h-11 w-11 place-items-center rounded-full bg-paper hover:bg-rule-soft"><Ico d={I.close} /></button>
       </div>
-      <div className="mx-auto grid w-full max-w-[1280px] flex-1 overflow-y-auto lg:grid-cols-[320px_1fr] lg:overflow-hidden">
-        <nav className="border-rule bg-paper py-3 lg:overflow-y-auto lg:border-r">
-          {menuCats.map((x, i) => (
+      <div className="border-b border-rule bg-card">
+        <div className="mx-auto flex max-w-[1280px] gap-1 overflow-x-auto px-3 [scrollbar-width:none] md:px-6" role="tablist" aria-label="Відділи">
+          {depts.map((x) => (
+            <button key={x.id} role="tab" aria-selected={dept === x.id} onMouseEnter={() => setDept(x.id)} onFocus={() => setDept(x.id)} onClick={() => setDept(x.id)}
+              className={`-mb-px flex flex-none items-center gap-2 border-b-[3px] px-4 py-3.5 text-[16px] font-semibold ${dept === x.id ? "border-temper text-temper" : "border-transparent text-graphite hover:text-ink"}`}>
+              <DirIcon id={(x.id === "tech" ? "tools" : x.id) as "agro"} className="h-5 w-5" />{x.name}
+              {x.note ? <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[11.5px] font-semibold text-leaf">{x.note}</span> : <span className="tnum text-[12.5px] font-normal text-mist">{techCats.reduce((a, t) => a + techCount(t.id), 0)}</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={`mx-auto grid w-full max-w-[1280px] flex-1 overflow-y-auto lg:overflow-hidden ${dept === "tech" ? "lg:grid-cols-[320px_1fr]" : ""}`}>
+        <nav className={`border-rule bg-paper py-3 lg:overflow-y-auto lg:border-r ${dept === "tech" ? "" : "lg:hidden"}`}>
+          {list.map((x) => { const i = menuCats.indexOf(x); return (
             <div key={x.id}>
-              {!x.tech && menuCats[i - 1]?.tech && <div className="mx-5 mt-3 border-t border-rule px-0 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-[.05em] text-mist md:mx-7">Наші напрямки · скоро</div>}
               <div className={`flex items-center ${i === active ? "lg:bg-card" : ""}`}>
                 <Link href={x.href} onClick={onClose} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className={`flex flex-1 items-center gap-3.5 px-5 py-3 text-[15.5px] font-semibold md:px-7 ${i === active ? "lg:text-temper" : ""}`}>
                   <span className={`grid h-10 w-10 flex-none place-items-center rounded-xl ${i === active ? "bg-temper text-white" : "bg-card text-ink"}`}><DirIcon id={x.id as "agro"} /></span>
@@ -74,7 +93,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
                 </ul>
               )}
             </div>
-          ))}
+          ); })}
           <div className="mt-3 flex flex-wrap gap-2 border-t border-rule px-5 pt-4 md:px-7">
             {[["/promo", "Акції", "promo"], ["/new", "Новинки", "new"], ["/#services", "Послуги", "service"]].map(([h, t, ic]) => (
               <Link key={t} href={h} onClick={onClose} className="flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-temper">
