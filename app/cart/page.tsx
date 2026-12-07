@@ -63,7 +63,6 @@ export default function Cart() {
                       </Link>
                       <div className="min-w-[180px] flex-1">
                         <Link href={`/item?d=${d}&c=${c}`} className="line-clamp-2 text-[15px] font-semibold leading-snug hover:text-temper">{l.name}</Link>
-                        <div className="tnum mt-1 text-[13px] text-mist">Код {c}</div>
                       </div>
                       <div className="flex items-center rounded-xl border border-rule">
                         <button onClick={() => setQty(l.c, l.qty - 1)} aria-label="Менше" className="grid h-10 w-9 place-items-center"><Ico d={I.minus} className="h-4 w-4" /></button>

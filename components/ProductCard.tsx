@@ -44,7 +44,7 @@ export function ProductCard({ p }: { p: Product; badge?: string }) {
 
       <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
         <div className="flex items-center justify-between gap-2 text-[12px] text-mist">
-          <span className="tnum">Код {codeOf(p)}</span>
+          
           <span className={`flex items-center gap-1 font-medium ${inStock ? "text-ok" : "text-warn"}`}><span className={`h-1.5 w-1.5 rounded-full ${inStock ? "bg-ok" : "bg-warn"}`} />{inStock ? "Є в наявності" : "Під замовлення"}</span>
         </div>
         <h3 className="mt-1.5 line-clamp-2 min-h-[42px] text-[15px] font-semibold leading-snug">

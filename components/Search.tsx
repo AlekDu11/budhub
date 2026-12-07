@@ -60,7 +60,7 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
         <div className={`flex h-12 flex-1 items-center rounded-l-2xl pl-4 ${dark ? "bg-white text-ink" : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-rule)]"}`}>
           <Ico d={I.search} className="h-5 w-5 flex-none text-mist" />
           <input id={id} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => { setOpen(true); setTouched(true); }} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-            placeholder="Пошук серед 16 000 товарів: обігрівач, генератор, код…" autoComplete="off" role="combobox" aria-expanded={open && !!(hits.length || cats.length)} aria-controls={`${id}-list`}
+            placeholder="Пошук серед 16 000 товарів: обігрівач, генератор…" autoComplete="off" role="combobox" aria-expanded={open && !!(hits.length || cats.length)} aria-controls={`${id}-list`}
             className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-mist" />
           {q && <button type="button" onClick={() => { setQ(""); setOpen(false); }} aria-label="Очистити" className="mr-2 grid h-8 w-8 place-items-center rounded-full text-mist hover:bg-paper hover:text-ink"><Ico d={I.close} className="h-4 w-4" /></button>}
         </div>
@@ -84,7 +84,7 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
           )}
           <div className="px-2 pb-1 text-[12.5px] font-semibold uppercase tracking-[.04em] text-graphite">Товари{hits.length ? ` · ${hits.length}` : ""}</div>
           {!idx ? <p className="px-2 py-3 text-[14px] text-graphite">Завантажуємо каталог…</p> : !hits.length ? (
-            <p className="px-2 py-3 text-[14px] text-graphite">Нічого не знайшли за «{deb}». Спробуйте іншу назву або код товару.</p>
+            <p className="px-2 py-3 text-[14px] text-graphite">Нічого не знайшли за «{deb}». Спробуйте іншу назву.</p>
           ) : (
             <ul>
               {hits.slice(0, 7).map((h) => {
@@ -98,7 +98,6 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
                       <span className="min-w-0 flex-1">
                         <span className="line-clamp-2 text-[14px] font-semibold leading-snug">{h[2]}</span>
                         <span className="mt-0.5 flex items-center gap-2 text-[12px] text-mist">
-                          <span className="tnum">Код {h[0]}</span>
                           <span className={`rounded px-1.5 font-semibold ${h[6] ? "bg-[#E8F7EE] text-leaf" : "bg-warn-soft text-warn"}`}>{h[6] ? "В наявності" : "Під замовлення"}</span>
                         </span>
                       </span>

@@ -46,7 +46,7 @@ export default function Page() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule-soft">
-                {[["Код товару", (x: (typeof list)[number]) => String(x.it.c)], ["Бренд", (x: (typeof list)[number]) => x.it.b], ["Категорія", (x: (typeof list)[number]) => x.it.s]].map(([k, f]) => (
+                {[["Бренд", (x: (typeof list)[number]) => x.it.b], ["Категорія", (x: (typeof list)[number]) => x.it.s]].map(([k, f]) => (
                   <tr key={k as string}><td className="p-4 text-graphite">{k as string}</td>{list.map((x) => <td key={x.d + x.it.c} className="p-4 font-medium">{(f as (y: typeof x) => string)(x)}</td>)}</tr>
                 ))}
                 {rows.map((k) => (

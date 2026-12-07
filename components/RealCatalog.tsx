@@ -98,7 +98,7 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
         <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={I.heart} /></svg>
       </button>
       <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
-        <div className="flex items-center justify-between gap-2 text-[12px] text-mist"><span className="tnum">Код {it.c}</span><Stock it={it} /></div>
+        <div className="flex items-center gap-2 text-[12px] text-mist"><Stock it={it} /></div>
         <h3 className="mt-1.5 line-clamp-2 min-h-[42px] text-[15px] font-semibold leading-snug"><Link href={href} className="hover:text-temper">{shortName(it.n)}</Link></h3>
         <p className="mt-1 text-[12.5px] text-graphite">{it.s}</p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
@@ -123,15 +123,14 @@ function Table({ list, d }: { list: Item[]; d: TechId }) {
       <table className="w-full min-w-[760px] text-[14px]">
         <thead>
           <tr className="border-b border-rule text-left text-[12.5px] text-graphite">
-            <th className="px-4 py-3 font-medium">Код</th><th className="px-2 py-3 font-medium">Найменування</th><th className="px-2 py-3 font-medium">Бренд</th>
+            <th className="px-2 py-3 font-medium">Найменування</th><th className="px-2 py-3 font-medium">Бренд</th>
             <th className="px-2 py-3 text-right font-medium">{user ? "Ваша ціна" : "Ціна"}</th><th className="px-2 py-3 text-right font-medium">Залишок</th><th className="px-4 py-3 text-right font-medium">Замовити</th>
           </tr>
         </thead>
         <tbody>
           {list.map((it) => (
             <tr key={it.c} className="border-b border-rule-soft last:border-0 hover:bg-paper">
-              <td className="tnum px-4 py-2.5 text-graphite">{it.c}</td>
-              <td className="px-2 py-2.5"><Link href={`/item?d=${d}&c=${it.c}`} className="font-medium hover:text-temper">{shortName(it.n)}</Link>{it.sp > 0 && <span className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">Акція</span>}</td>
+              <td className="px-4 py-2.5"><Link href={`/item?d=${d}&c=${it.c}`} className="font-medium hover:text-temper">{shortName(it.n)}</Link>{it.sp > 0 && <span className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">Акція</span>}</td>
               <td className="px-2 py-2.5 text-graphite">{it.b}</td>
               <td className="tnum px-2 py-2.5 text-right font-semibold">{fmt(user ? it.r : it.sp || it.p)} <span className="font-normal text-graphite">грн</span></td>
               <td className={`tnum px-2 py-2.5 text-right ${it.q ? "text-ok" : "text-warn"}`}>{it.q ? (it.q > 50 ? "50+" : it.q) : "—"}</td>
@@ -225,7 +224,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
           <button onClick={() => { setSubs([]); setBrands([]); setQ(""); setOnlySale(false); }} className="text-[13.5px] text-temper hover:underline">Скинути</button>
         </div>
         <label htmlFor="rq" className="mt-4 block text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Пошук</label>
-        <input id="rq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Назва, модель або код" className="mt-2 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
+        <input id="rq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Назва або модель" className="mt-2 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
         {[["Категорія", "s", subs, setSubs], ["Бренд", "b", brands, setBrands]].map(([t, key, arr, set]) => (
           <fieldset key={t as string} className="mt-5">
             <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">{t as string}</legend>

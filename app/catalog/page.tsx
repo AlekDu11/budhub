@@ -29,7 +29,7 @@ function Table({ list }: { list: Product[] }) {
         <caption className="px-4 pt-4 text-left text-[13px] text-graphite">Ціни і наявність станом на сьогодні, 09:00 · {rows.length} позицій</caption>
         <thead>
           <tr className="border-b border-rule text-left text-[12.5px] text-graphite">
-            <th className="px-4 py-3 font-medium">Код</th>
+            
             <th className="px-2 py-3 font-medium">Найменування</th>
             <th className="px-2 py-3 font-medium">Розмір / варіант</th>
             <th className="px-2 py-3 text-right font-medium">{user ? "Ваша ціна" : "Ціна"}</th>
@@ -40,7 +40,7 @@ function Table({ list }: { list: Product[] }) {
         <tbody>
           {rows.map(({ p, s, key }) => (
             <tr key={key} className="border-b border-rule-soft last:border-0 hover:bg-paper">
-              <td className="tnum px-4 py-2.5 text-graphite">{codeOf(p)}{s.label.length < 12 ? "" : ""}</td>
+              
               <td className="px-2 py-2.5">
                 <Link href={`/product/${p.slug}`} className="font-medium hover:text-temper">{p.name}</Link>
                 {badgesOf(p).filter((b) => b.kind === "sale").map((b) => <span key={b.text} className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">{b.text}</span>)}

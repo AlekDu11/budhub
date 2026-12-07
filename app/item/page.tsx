@@ -64,7 +64,7 @@ function View() {
   const it = items.find((x) => x.c === code);
   if (!it) return <main className="mx-auto max-w-[1280px] px-5 py-20 md:px-8"><p className="font-display text-[24px]">Товар не знайдено</p><Link href={techHref(d)} className="mt-4 inline-block text-temper hover:underline">До каталогу</Link></main>;
   const md = get(it.c);
-  const chars: [string, string][] = md?.ch ?? [["Бренд", it.b], ["Країна", it.co || "—"], ["Категорія", it.s], ["Код товару", String(it.c)]];
+  const chars: [string, string][] = md?.ch ?? [["Бренд", it.b], ["Країна", it.co || "—"], ["Категорія", it.s]] ;
   const price = user ? it.r : it.sp || it.p;
   const withPhoto = (x: Item) => (get(x.c) ? 1 : 0);
   const similar = items.filter((x) => x.s === it.s && x.c !== it.c && x.q > 0).sort((a, b) => withPhoto(b) - withPhoto(a)).slice(0, 4);
@@ -86,7 +86,6 @@ function View() {
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13.5px] text-graphite">
         <span className="flex items-center gap-1 text-rule">★★★★★<a href="#reviews" className="ml-1.5 text-graphite hover:text-temper">0 відгуків</a></span>
         <span>{it.b}{it.co ? ` · ${it.co}` : ""}</span>
-        <span className="tnum ml-auto">Код товару: <b className="font-semibold text-ink">{it.c}</b></span>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_1fr] xl:grid-cols-[1.2fr_1fr_320px]">
@@ -128,7 +127,7 @@ function View() {
               <button onClick={() => setQty(qty + 1)} aria-label="Більше" className="grid h-12 w-10 place-items-center"><Ico d={I.plus} className="h-4 w-4" /></button>
             </div>
             <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined, qty)); setAdded(true); }} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-semibold text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={added ? "M5 12l5 5 9-10" : I.cart} />{added ? "Додано" : "В кошик"}</button>
-            <button onClick={() => openCallback(`Купити в 1 клік: ${name} (код ${it.c}), ${qty} шт`)} className="h-12 w-full rounded-xl border-2 border-temper text-[15.5px] font-semibold text-temper hover:bg-temper-soft">Купити в 1 клік</button>
+            <button onClick={() => openCallback(`Купити в 1 клік: ${name} (арт. ${it.c}), ${qty} шт`)} className="h-12 w-full rounded-xl border-2 border-temper text-[15.5px] font-semibold text-temper hover:bg-temper-soft">Купити в 1 клік</button>
           </div>
           {qty > 1 && <p className="tnum mt-2 text-[14px] text-graphite">Разом: <b className="text-ink">{fmt(price * qty)} грн</b></p>}
 
@@ -178,7 +177,7 @@ function View() {
             </div>
           ) : (
             <dl className="mt-6 divide-y divide-rule-soft rounded-2xl bg-card text-[14.5px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
-              {([...chars, ["Бренд", it.b], ["Код товару", String(it.c)]] as [string, string][]).filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i).map(([k, v]) => (
+              {([...chars, ["Бренд", it.b]]  as [string, string][]).filter((x, i, a) => a.findIndex((y) => y[0] === x[0]) === i).map(([k, v]) => (
                 <div key={k} className="grid grid-cols-2 gap-4 px-5 py-3"><dt className="text-graphite">{k}</dt><dd className="font-medium">{v}</dd></div>
               ))}
             </dl>

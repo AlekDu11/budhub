@@ -46,7 +46,7 @@ export function ProductView({ p }: { p: Product }) {
         </div>
 
         <div>
-          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px]"><span className="tnum text-graphite">Код товару: {codeOf(p)}</span><span className={`flex items-center gap-1.5 font-medium ${size.stock ? "text-ok" : "text-warn"}`}><span className={`h-2 w-2 rounded-full ${size.stock ? "bg-ok" : "bg-warn"}`} />{size.stock ? "Є в наявності" : "Під замовлення"}</span></div>
+          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px]"><span className={`flex items-center gap-1.5 font-medium ${size.stock ? "text-ok" : "text-warn"}`}><span className={`h-2 w-2 rounded-full ${size.stock ? "bg-ok" : "bg-warn"}`} />{size.stock ? "Є в наявності" : "Під замовлення"}</span></div>
           <h1 className="font-display text-[clamp(30px,3.4vw,44px)] font-semibold leading-[1.02] tracking-[-0.03em]">{p.name}</h1>
           <p className="mt-3 text-[16px] text-graphite">{p.grades}</p>
 
