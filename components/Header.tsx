@@ -14,8 +14,8 @@ import { techCats, techImg, techHref, subCount, techCount } from "@/lib/tech";
 
 type MenuCat = { id: string; name: string; short: string; href: string; tech: boolean; subs: { n: string; img?: string; href: string; count?: number }[]; hero?: string; tagline?: string };
 export const menuCats: MenuCat[] = [
-  ...companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => ({ id: c.id as string, name: c.name, short: c.label, href: c.href, tech: false, hero: c.hero, tagline: c.tagline, subs: subcats[c.id].map((n) => ({ n, href: `/catalog?d=${c.id}` })) })),
   ...techCats.map((c) => ({ id: c.id as string, name: c.name, short: c.short, href: techHref(c.id), tech: true, subs: c.subs.filter((x) => subCount(c.id, x.n)).map((x) => ({ n: x.n, img: techImg(x.img), href: techHref(c.id, x.n), count: subCount(c.id, x.n) })) })),
+  ...companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => ({ id: c.id as string, name: c.name, short: c.label, href: c.href, tech: false, hero: c.hero, tagline: c.tagline, subs: subcats[c.id].map((n) => ({ n, href: `/catalog?d=${c.id}` })) })),
 ];
 
 export const BRAND = "3Д БудТорг";
@@ -57,6 +57,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
         <nav className="border-rule bg-paper py-3 lg:overflow-y-auto lg:border-r">
           {menuCats.map((x, i) => (
             <div key={x.id}>
+              {!x.tech && menuCats[i - 1]?.tech && <div className="mx-5 mt-3 border-t border-rule px-0 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-[.05em] text-mist md:mx-7">Наші напрямки · скоро</div>}
               <div className={`flex items-center ${i === active ? "lg:bg-card" : ""}`}>
                 <Link href={x.href} onClick={onClose} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className={`flex flex-1 items-center gap-3.5 px-5 py-3 text-[15.5px] font-semibold md:px-7 ${i === active ? "lg:text-temper" : ""}`}>
                   <span className={`grid h-10 w-10 flex-none place-items-center rounded-xl ${i === active ? "bg-temper text-white" : "bg-card text-ink"}`}><DirIcon id={x.id as "agro"} /></span>
@@ -84,7 +85,17 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
         </nav>
         <div className="hidden p-8 lg:block lg:overflow-y-auto">
           <Link href={c.href} onClick={onClose} className="font-display text-[26px] font-semibold tracking-[-0.025em] hover:text-temper">{c.name}</Link>
-          {c.tech ? (
+          {c.tech && c.subs.every((sb) => !sb.img) ? (
+            <ul className="mt-6 columns-2 gap-8 text-[15px] xl:columns-3">
+              {c.subs.map((sb) => (
+                <li key={sb.n} className="break-inside-avoid">
+                  <Link href={sb.href} onClick={onClose} className="flex items-baseline justify-between gap-3 rounded-lg py-1.5 text-graphite hover:text-temper">
+                    <span>{sb.n}</span><span className="tnum text-[12.5px] text-mist">{sb.count}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : c.tech ? (
             <ul className="mt-6 grid grid-cols-3 gap-3 xl:grid-cols-4">
               {c.subs.map((sb) => (
                 <li key={sb.n}>
@@ -180,12 +191,7 @@ export function Header() {
               <Ico d={I.menu} /> Каталог товарів
             </button>
             <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto text-[14.5px] text-white/80 [scrollbar-width:none]">
-              {menuCats.map((c) => (
-                <Link key={c.id} href={c.href} className="hidden items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 hover:bg-white/10 hover:text-white 2xl:flex">
-                  <DirIcon id={c.id as "agro"} className="h-[18px] w-[18px]" />{c.short}
-                </Link>
-              ))}
-              <span className="mx-1 hidden h-5 w-px bg-white/15 2xl:block" />
+
               {quick.map((n) => (
                 <Link key={n.label} href={n.href} className={`whitespace-nowrap rounded-lg px-3 py-2 font-medium hover:bg-white/10 hover:text-white ${n.tone}`}>{n.label}</Link>
               ))}

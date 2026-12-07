@@ -7,6 +7,29 @@ import sys, json, math, re, openpyxl, collections, datetime, os
 TAX = json.load(open(os.path.join(os.path.dirname(__file__), "..", "lib", "taxonomy.json")))
 # (префікс групи постачальника, категорія, підкатегорія) — найдовший префікс перемагає
 SUB = sorted(((g, c["id"], sb["n"]) for c in TAX["cats"] for sb in c["subs"] for g in sb["g"]), key=lambda x: -len(x[0]))
+AUTO = sorted(((g, c["id"]) for c in TAX["cats"] for g in c.get("auto", [])), key=lambda x: -len(x[0]))
+
+def nice(t):
+    t = re.sub(r"\s+", " ", t).strip(" .,-")
+    return t[:1].upper() + t[1:].lower() if t else t
+
+def auto_sub(group, cid):
+    top = re.split(r" \(| - ", group)[0].strip()
+    m = re.search(r"\(([^()]+)\)", group)
+    if cid == "hand" and top.startswith("РІ."):
+        return nice(top[3:])
+    if top == "ВМ" and not m:
+        return "Витратні матеріали"
+    if m:
+        return nice(m.group(1).split(",")[0])
+    return nice(top.split(".")[-1])
+
+def classify(group):
+    m = next((x for x in SUB if group.startswith(x[0])), None)
+    if m: return m[1], m[2]
+    a = next((x for x in AUTO if group.startswith(x[0])), None)
+    if a: return a[1], auto_sub(group, a[1])
+    return None
 BRAND_FIX = {"ФОРТЕ": "FORTE", "Х-TREME": "X-TREME", "GH": "GRUNHELM"}
 DISCOUNT, MIN_MARKUP = 0.10, 1.05  # −10% для зареєстрованих, але не нижче ОПТ +5%
 
@@ -21,9 +44,9 @@ def main(path):
     groups = collections.defaultdict(list)
     for r in ws.iter_rows(min_row=6, values_only=True):
         if r[4] is None or not r[0] or "НЕ ПРОДАЖА" in r[0]: continue
-        m = next((s for s in SUB if r[0].startswith(s[0])), None)
-        if not m: continue
-        groups[(m[1], (r[5] or "").strip())].append((r, m))
+        k = classify(r[0])
+        if not k: continue
+        groups[(k[0], (r[5] or "").strip())].append((r, (None, k[0], k[1])))
     out = collections.defaultdict(list)
     for (d, name), rows in groups.items():
         main_r = next((x for x, _ in rows if x[9] != "+"), rows[0][0])
@@ -39,12 +62,19 @@ def main(path):
         brand = rows[0][0][0].rsplit(" - ", 1)[-1].strip() if " - " in rows[0][0][0] else ""
         brand = BRAND_FIX.get(brand, brand)
         out[d].append({"c": main_r[4], "n": name, "d": (main_r[6] or "").strip(), "s": sub, "b": brand.title() if brand.isupper() and len(brand) > 3 else brand,
-                       "p": round(rrc), "sp": round(sale) if sale and sale < rrc else 0, "r": reg, "q": int(qty), "w": wh, "co": (main_r[7] or "").strip()})
+                       "p": round(rrc), "sp": round(sale) if sale and sale < rrc else 0, "r": reg, "q": int(qty), "w": wh, "co": (main_r[7] or "").strip(), **({"z": 1} if any(x[10] == "+" for x, _ in rows) else {})})
     os.makedirs("public/data", exist_ok=True)
     stamp = re.sub(r"[^0-9_]", "", title).strip("_") or datetime.date.today().strftime("%d_%m_%Y")
     meta = {"source": title, "updated": stamp.replace("_", "."), "counts": {}}
     for f in os.listdir("public/data"):
-        if f.endswith(".json") and f not in ("media.json", "search.json"): os.remove(os.path.join("public/data", f))
+        if f.endswith(".json") and f not in ("media.json", "search.json", "promo.json", "new.json", "hits.json"): os.remove(os.path.join("public/data", f))
+    # дрібні підкатегорії (менше 3 товарів) у розділах з автоматичним деревом зводимо в «Інше»
+    autos = {c["id"] for c in TAX["cats"] if c.get("auto")}
+    for d, items in out.items():
+        if d not in autos: continue
+        cnt = collections.Counter(x["s"] for x in items)
+        for x in items:
+            if cnt[x["s"]] < 3: x["s"] = "Інше"
     meta["subs"] = {}
     for d, items in out.items():
         meta["subs"][d] = dict(collections.Counter(x["s"] for x in items))
@@ -55,6 +85,12 @@ def main(path):
     idx = [[x["c"], d, re.sub(r"\s*\([^()]*\)\s*$", "", x["n"]), x["s"], x["sp"] or x["p"], x["p"] if x["sp"] else 0, 1 if x["q"] > 0 else 0]
            for d, items in out.items() for x in items]
     json.dump(idx, open("public/data/search.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    # готові добірки для головної, акцій і новинок, щоб не вантажити весь каталог
+    flat = [dict(x, k=d) for d, items in out.items() for x in items if x["q"] > 0]
+    pick = lambda xs, n: [{k: v for k, v in x.items()} for x in xs[:n]]
+    json.dump(pick(sorted([x for x in flat if x.get("z") or x["sp"]], key=lambda x: (-x["w"], -x["q"])), 400), open("public/data/promo.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(pick(sorted(flat, key=lambda x: -x["c"]), 200), open("public/data/new.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(pick(sorted(flat, key=lambda x: (-x["w"], -x["q"])), 300), open("public/data/hits.json", "w"), ensure_ascii=False, separators=(",", ":"))
     json.dump(meta, open("public/data/meta.json", "w"), ensure_ascii=False)
     print(meta)
 

@@ -6,7 +6,8 @@ import { ph, P } from "@/lib/photos";
 import { companies } from "@/lib/companies";
 import { products, minPrice, fmt, type Direction } from "@/lib/data";
 import { DirIcon, Ico, I } from "./Icons";
-import { techCats, techHref, techCount } from "@/lib/tech";
+import { techCat, techHref, techCount, type TechId } from "@/lib/tech";
+import { useMedia } from "./RealCatalog";
 
 type Slide = { chip: string; title: string; sub: string; img: string; href: string; cta: string; green?: boolean };
 const slides: Slide[] = [
@@ -59,6 +60,28 @@ function Slider() {
 }
 
 
+const tileCats: [TechId, number, string][] = [["climate", 131290, "#FFF1E6"], ["gen", 44907, "#EAF0FF"], ["transport", 146827, "#F1F3F5"], ["appliances", 127161, "#EEF7F1"], ["tools", 138116, "#F3EEFF"]];
+function CatTiles() {
+  const { get, url } = useMedia();
+  return (
+    <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+      {tileCats.map(([id, code, bg]) => {
+        const c = techCat(id);
+        const md = get(code);
+        return (
+          <Link key={id} href={techHref(id)} className="group relative flex aspect-[5/4] flex-col overflow-hidden rounded-[22px] p-4" style={{ background: bg }}>
+            <span className="relative z-10 font-display text-[17px] font-semibold leading-tight text-ink">{c.name}</span>
+            <span className="tnum relative z-10 mt-0.5 text-[12.5px] text-graphite">{techCount(id)} товарів</span>
+            <span className="absolute bottom-2 right-2 grid h-[62%] w-[70%] place-items-center">
+              {md ? <img src={url(md.i[0])} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110" /> : <DirIcon id={id} className="h-14 w-14 text-temper/50" />}
+            </span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Banner bento: big slider + two side banners, then one banner per direction. */
 export function HeroSlider() {
   return (
@@ -80,20 +103,7 @@ export function HeroSlider() {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-        {techCats.map((c) => {
-          const img = ({ agro: P.miniTractor, transport: P.motoNaked, garden: P.tiller, water: P.pump, gen: P.warehouse } as Record<string, string>)[c.id];
-          return (
-            <Link key={c.id} href={techHref(c.id)} className="group relative isolate flex aspect-[4/5] flex-col overflow-hidden rounded-[22px] p-4 text-white sm:aspect-[5/6]">
-              <Image src={ph(img, 500)} alt="" fill sizes="(min-width:1024px) 240px, 50vw" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-110" />
-              <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(14,17,22,.15)_0%,rgba(14,17,22,.88)_100%)]" />
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15 backdrop-blur"><DirIcon id={c.id} /></span>
-              <span className="mt-auto font-display text-[18px] font-semibold leading-tight">{c.name}</span>
-              <span className="tnum mt-1 text-[12.5px] text-white/75">{techCount(c.id)} товарів</span>
-            </Link>
-          );
-        })}
-      </div>
+      <CatTiles />
 
       <div className="mt-4 grid gap-3 rounded-[22px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)] sm:grid-cols-2 lg:grid-cols-4">
         {[

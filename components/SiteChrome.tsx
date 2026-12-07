@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { CallbackModal, FloatingChat, PromoToast } from "./Widgets";
+import { CallbackModal, PromoToast } from "./Widgets";
+import { Assistant } from "./Assistant";
 
 export function SiteChrome() {
   const path = usePathname();
@@ -8,7 +9,7 @@ export function SiteChrome() {
   return (
     <>
       <CallbackModal />
-      {!admin && path !== "/register" && <FloatingChat />}
+      {!admin && path !== "/register" && <Assistant />}
       {!admin && path !== "/register" && <PromoToast />}
     </>
   );

@@ -7,9 +7,14 @@ import { useAuth } from "./auth";
 import { DirIcon, Ico, I } from "./Icons";
 
 /** One product from the supplier price list (public/data/<dir>.json, built by scripts/import_stock.py). */
-export type Item = { c: number; n: string; d: string; s: string; b: string; p: number; sp: number; r: number; q: number; w: number; co: string };
+export type Item = { c: number; n: string; d: string; s: string; b: string; p: number; sp: number; r: number; q: number; w: number; co: string; z?: number; k?: TechId };
 export type Meta = { source: string; updated: string; counts: Record<string, number> };
 
+const catCache = new Map<string, Promise<Item[]>>();
+export const loadCat = (d: string) => {
+  if (!catCache.has(d)) catCache.set(d, fetch(`/data/${d}.json`).then((r) => r.json()).catch(() => []));
+  return catCache.get(d)!;
+};
 export function useItems(d: TechId | null) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
@@ -17,7 +22,7 @@ export function useItems(d: TechId | null) {
     if (!d) return;
     setItems(null);
     let alive = true;
-    fetch(`/data/${d}.json`).then((r) => r.json()).then((x) => alive && setItems(x)).catch(() => alive && setItems([]));
+    loadCat(d).then((x) => alive && setItems(x));
     fetch("/data/meta.json").then((r) => r.json()).then((x) => alive && setMeta(x)).catch(() => {});
     return () => { alive = false; };
   }, [d]);
@@ -84,7 +89,11 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
         <span className="absolute bottom-2 right-2 rounded-md bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-graphite">{it.b}</span>
         {!md && <span className="absolute inset-x-0 bottom-0 hidden p-2 text-center text-[11px] text-mist group-hover:block">фото з'явиться після підключення</span>}
       </Link>
-      {off > 0 && <span className="absolute left-5 top-5 rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Акція −{off}%</span>}
+      <span className="pointer-events-none absolute left-5 top-5 flex flex-col items-start gap-1">
+        {off > 0 && <span className="rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Акція −{off}%</span>}
+        {it.z ? <span className="rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Розпродаж</span> : null}
+        {it.w > 40 && <span className="rounded-md bg-ink px-2 py-0.5 text-[12px] font-semibold text-white">Топ продажів</span>}
+      </span>
       <button onClick={() => toggleFav(key)} aria-pressed={fav} aria-label="В обране" className={`absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-[0_1px_4px_rgba(0,0,0,.08)] ${fav ? "text-temper" : "text-graphite hover:text-ink"}`}>
         <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={I.heart} /></svg>
       </button>
@@ -182,6 +191,18 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const subCounts = new Map(count("s"));
   return (
     <>
+    {cat.auto ? (
+      <div className="mt-6 flex flex-wrap gap-2">
+        {cat.subs.filter((sb) => subCounts.get(sb.n)).map((sb) => {
+          const on = subs.length === 1 && subs[0] === sb.n;
+          return (
+            <button key={sb.n} onClick={() => setSubs(on ? [] : [sb.n])} aria-pressed={on} className={`flex h-10 items-center gap-2 rounded-xl px-3.5 text-[14px] font-semibold ${on ? "bg-temper text-white" : "bg-card shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
+              {sb.n}<span className={`tnum text-[12px] ${on ? "text-white/75" : "text-mist"}`}>{subCounts.get(sb.n)}</span>
+            </button>
+          );
+        })}
+      </div>
+    ) : (
     <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-7">
       {cat.subs.filter((sb) => subCounts.get(sb.n)).map((sb) => {
         const on = subs.length === 1 && subs[0] === sb.n;
@@ -196,6 +217,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
         );
       })}
     </div>
+    )}
     <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
       <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto">
         <div className="flex items-center justify-between">
@@ -288,15 +310,26 @@ export function RealRail() {
   );
 }
 
-const ALL: TechId[] = ["transport", "garden", "water", "agro", "gen"];
-let allCache: Promise<{ it: Item; d: TechId }[]> | null = null;
-/** Every supplier item across all sections (loaded once). */
-export function useAllItems() {
-  const [all, setAll] = useState<{ it: Item; d: TechId }[] | null>(null);
+const listCache = new Map<string, Promise<{ it: Item; d: TechId }[]>>();
+/** Ready-made selections built by the importer: promo, new, hits. */
+export function useList(name: "promo" | "new" | "hits") {
+  const [list, setList] = useState<{ it: Item; d: TechId }[] | null>(null);
   useEffect(() => {
-    allCache ??= Promise.all(ALL.map((d) => fetch(`/data/${d}.json`).then((r) => r.json()).then((xs: Item[]) => xs.map((it) => ({ it, d }))).catch(() => []))).then((x) => x.flat());
-    allCache.then(setAll);
-  }, []);
+    if (!listCache.has(name)) listCache.set(name, fetch(`/data/${name}.json`).then((r) => r.json()).then((xs: Item[]) => xs.map((it) => ({ it, d: it.k as TechId }))).catch(() => []));
+    listCache.get(name)!.then(setList);
+  }, [name]);
+  return list;
+}
+/** Items of several sections, loaded on demand. */
+export function useItemsFor(cats: string[]) {
+  const [all, setAll] = useState<{ it: Item; d: TechId }[] | null>(null);
+  const key = [...new Set(cats)].sort().join(",");
+  useEffect(() => {
+    let alive = true;
+    const ids = key ? key.split(",") : [];
+    Promise.all(ids.map((d) => loadCat(d).then((xs) => xs.map((it) => ({ it, d: d as TechId }))))).then((x) => alive && setAll(x.flat()));
+    return () => { alive = false; };
+  }, [key]);
   return all;
 }
 

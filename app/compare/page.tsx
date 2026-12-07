@@ -3,12 +3,12 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/components/auth";
-import { useAllItems, useMedia, shortName, RealPrice, lineOf } from "@/components/RealCatalog";
+import { useItemsFor, useMedia, shortName, RealPrice, lineOf } from "@/components/RealCatalog";
 import { DirIcon, Ico, I } from "@/components/Icons";
 
 export default function Page() {
   const { cmp, toggleCmp, addToCart } = useAuth();
-  const all = useAllItems();
+  const all = useItemsFor(cmp.map((k) => k.split(":")[0]));
   const { get, url } = useMedia();
   const list = all ? all.filter((x) => cmp.includes(`${x.d}:${x.it.c}`)) : null;
   const rows = list ? Array.from(new Set(list.flatMap((x) => (get(x.it.c)?.ch ?? []).map(([k]) => k)))) : [];

@@ -3,16 +3,16 @@ import Link from "next/link";
 import { useState } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { useAllItems, ItemGrid, useMedia } from "@/components/RealCatalog";
+import { useList, ItemGrid, useMedia } from "@/components/RealCatalog";
 import { DirIcon } from "@/components/Icons";
 import { techCats, priceDate } from "@/lib/tech";
 
 export default function Promo() {
-  const all = useAllItems();
+  const all = useList("promo");
   const { get } = useMedia();
   const [cat, setCat] = useState<string | null>(null);
-  const sale = all ? all.filter((x) => x.it.sp > 0 && x.it.q > 0) : null;
-  const list = sale ? sale.filter((x) => !cat || x.d === cat).sort((a, b) => Number(!!get(b.it.c)) - Number(!!get(a.it.c)) || (1 - b.it.sp / b.it.p) - (1 - a.it.sp / a.it.p)) : null;
+  const sale = all;
+  const list = sale ? sale.filter((x) => !cat || x.d === cat).sort((a, b) => Number(!!get(b.it.c)) - Number(!!get(a.it.c)) || b.it.p - a.it.p) : null;
   return (
     <>
       <Header />
@@ -20,8 +20,8 @@ export default function Promo() {
         <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / Акції</nav>
         <div className="mt-4 rounded-[28px] bg-temper p-7 text-white md:p-10">
           <span className="rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold">Акції · ціни на {priceDate}</span>
-          <h1 className="mt-4 font-display text-[clamp(34px,4vw,54px)] font-semibold leading-none tracking-[-0.035em]">Акції та розпродаж</h1>
-          <p className="mt-4 max-w-[60ch] text-[17px] text-white/85">Знижки постачальника на товари з наявності{sale ? ` — ${sale.length} позицій` : ""}. Після реєстрації ціна для вас ще нижча.</p>
+          <h1 className="mt-4 font-display text-[clamp(34px,4vw,54px)] font-semibold leading-none tracking-[-0.035em]">Розпродаж</h1>
+          <p className="mt-4 max-w-[60ch] text-[17px] text-white/85">Товари з розпродажу постачальника, що є в наявності{sale ? ` — ${sale.length} позицій` : ""}. Після реєстрації ціна для вас ще нижча.</p>
         </div>
         <div className="-mx-5 mb-6 mt-6 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:-mx-8 md:px-8">
           {[{ id: null as string | null, short: "Усі акції" }, ...techCats].map((x) => {

@@ -2,11 +2,10 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { useAllItems, ItemGrid } from "@/components/RealCatalog";
+import { useList, ItemGrid } from "@/components/RealCatalog";
 
 export default function Page() {
-  const all = useAllItems();
-  const list = all ? [...all].filter((x) => x.it.q > 0).sort((a, b) => b.it.c - a.it.c).slice(0, 96) : null;
+  const list = useList("new");
   return (
     <>
       <Header />

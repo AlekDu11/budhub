@@ -3,11 +3,11 @@ import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/components/auth";
-import { useAllItems, ItemGrid } from "@/components/RealCatalog";
+import { useItemsFor, ItemGrid } from "@/components/RealCatalog";
 
 export default function Page() {
   const { favs } = useAuth();
-  const all = useAllItems();
+  const all = useItemsFor(favs.map((k) => k.split(":")[0]));
   const list = all ? all.filter((x) => favs.includes(`${x.d}:${x.it.c}`)) : null;
   return (
     <>

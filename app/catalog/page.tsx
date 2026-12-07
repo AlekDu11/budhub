@@ -12,7 +12,8 @@ import { directions, products, minPrice, saleOf, badgesOf, codeOf, fmt, withDisc
 import { companies } from "@/lib/companies";
 import { ph } from "@/lib/photos";
 import { RealCatalog } from "@/components/RealCatalog";
-import { techCats, techCat, isTechId } from "@/lib/tech";
+import { techCats, techCat, isTechId, techHref, techCount, totalCount } from "@/lib/tech";
+import { fmt as fmtN } from "@/lib/data";
 import { P } from "@/lib/photos";
 
 type Sort = "pop" | "cheap" | "dear" | "sale";
@@ -104,6 +105,23 @@ function Catalog() {
   const title = tech ? tech.name : onlyNew && !d ? "Новинки" : dir ? dir.title : "Каталог товарів";
   const heroImg = tech ? ({ agro: P.tractor, transport: P.atv, garden: P.sprayer, gen: P.warehouse, water: P.pump } as Record<string, string>)[tech.id] : co?.hero;
 
+  if (!raw && !f && !sp.get("q")) return (
+    <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
+      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / Каталог</nav>
+      <h1 className="mt-4 font-display text-[clamp(30px,3.4vw,46px)] font-semibold tracking-[-0.03em]">Каталог товарів</h1>
+      <p className="tnum mt-2 text-[16px] text-graphite">{fmtN(totalCount)} товарів у {techCats.length} розділах</p>
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {techCats.map((c) => (
+          <Link key={c.id} href={techHref(c.id)} className="group rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-temper)]">
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-temper-soft text-temper group-hover:bg-temper group-hover:text-white"><DirIcon id={c.id} /></span>
+            <span className="mt-3 block text-[16px] font-semibold leading-tight">{c.name}</span>
+            <span className="tnum mt-1 block text-[13px] text-mist">{fmtN(techCount(c.id))} товарів</span>
+            <span className="mt-3 block text-[13px] leading-relaxed text-graphite">{c.subs.slice(0, 4).map((x) => x.n).join(" · ")}</span>
+          </Link>
+        ))}
+      </div>
+    </main>
+  );
   return (
     <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
       <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {tech ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {tech.name}</> : dir ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {dir.short}</> : "Каталог"}</nav>
@@ -116,7 +134,7 @@ function Catalog() {
       </div>
 
       <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:-mx-8 md:px-8">
-        {[{ id: null as string | null, short: "Усі товари" }, ...directions.filter((x) => !["agro", "moto", "velo"].includes(x.id)), ...techCats.map((c) => ({ id: c.id as string, short: c.short }))].map((x) => {
+        {[{ id: null as string | null, short: "Усі товари" }, ...techCats.map((c) => ({ id: c.id as string, short: c.short })), ...directions.filter((x) => !["agro", "moto", "velo"].includes(x.id))].map((x) => {
           const on = (raw ?? null) === x.id;
           return (
             <button key={x.id ?? "all"} onClick={() => { setCats([]); router.replace(x.id ? `/catalog?d=${x.id}` : "/catalog"); }}

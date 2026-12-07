@@ -1,50 +1,109 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useAllItems, useMedia, ItemRail, Card } from "./RealCatalog";
-import { techCats, techHref, priceDate } from "@/lib/tech";
+import { useList, useItems, useMedia, ItemRail, Card, type Item } from "./RealCatalog";
+import { techCats, techHref, techCount, totalCount, priceDate, type TechId } from "@/lib/tech";
+import { fmt } from "@/lib/data";
 import { DirIcon, Ico, I } from "./Icons";
 
-/** Home page rails built from the real supplier assortment: promo, popular by section, new, hits. */
+type Trend = { t: string; s: string; href: string; code: number; from: string; bg: string; big?: boolean };
+/** Seasonal picks for the home page (December: heating, power outages, New Year). */
+const trends: Trend[] = [
+  { t: "Обігрівачі і теплові гармати", s: "Конвектори, тепловентилятори, інфрачервоні обігрівачі", href: "/catalog?d=climate", code: 131290, from: "Обрати обігрівач", bg: "#FFE9D6", big: true },
+  { t: "Генератори", s: "Бензинові, інверторні, дизельні", href: "/catalog?d=gen", code: 44907, from: "Обрати генератор", bg: "#E4ECFF" },
+  { t: "Стабілізатори напруги", s: "Захист техніки від перепадів у мережі", href: `/search?q=${encodeURIComponent("стабілізатор")}`, code: 28986, from: "Дивитись", bg: "#E3F4EA" },
+  { t: "Новорічні гірлянди", s: "Світлодіодні гірлянди і декор", href: `/catalog?d=home&sub=${encodeURIComponent("Гірлянди світлодіодні")}`, code: 162235, from: "Святковий декор", bg: "#FDE7EC" },
+  { t: "Шуруповерти і інструмент", s: "Подарунок, який точно знадобиться", href: "/catalog?d=tools", code: 138116, from: "До інструментів", bg: "#EDE9FE" },
+];
+
+function TrendTile({ x }: { x: Trend }) {
+  const { get, url } = useMedia();
+  const md = get(x.code);
+  return (
+    <Link href={x.href} className={`group relative isolate flex overflow-hidden rounded-[24px] p-6 ${x.big ? "min-h-[320px] flex-col justify-between md:row-span-2" : "min-h-[150px] items-center"}`} style={{ background: x.bg }}>
+      <div className={`relative z-10 ${x.big ? "max-w-[60%]" : "max-w-[58%]"}`}>
+        {x.big && <span className="rounded-full bg-white/80 px-3 py-1 text-[12.5px] font-semibold text-ink">Зараз у тренді</span>}
+        <h3 className={`font-display font-semibold leading-[1.05] tracking-[-0.02em] text-ink ${x.big ? "mt-4 text-[clamp(26px,2.6vw,36px)]" : "text-[20px]"}`}>{x.t}</h3>
+        <p className="mt-1.5 text-[14px] text-graphite">{x.s}</p>
+        <span className="mt-3 inline-flex items-center gap-1 rounded-xl bg-ink px-3.5 py-2 text-[13.5px] font-semibold text-white group-hover:bg-temper">{x.from}<Ico d={I.chev} className="h-4 w-4" /></span>
+      </div>
+      <span className={`absolute ${x.big ? "bottom-2 right-2 h-[70%] w-[55%]" : "bottom-1 right-1 top-1 w-[42%]"} grid place-items-center`}>
+        {md ? <img src={url(md.i[0])} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105" /> : <Ico d={I.sparkle} className="h-16 w-16 text-ink/20" />}
+      </span>
+    </Link>
+  );
+}
+
 export function HomeShop({ part }: { part: "top" | "bottom" }) {
-  const all = useAllItems();
+  const promo = useList("promo");
+  const fresh = useList("new");
+  const hits = useList("hits");
   const { get, ready } = useMedia();
+  const tabs = techCats.filter((c) => ["transport", "climate", "gen", "garden", "tools", "appliances"].includes(c.id));
   const [tab, setTab] = useState(0);
-  if (!all) return <div className="mx-auto mt-14 h-[380px] max-w-[1280px] animate-pulse rounded-[24px] bg-rule-soft px-5 md:px-8" />;
-  const photo = (x: { it: { c: number } }) => (get(x.it.c) ? 1 : 0);
-  const live = all.filter((x) => x.it.q > 0);
+  const { items } = useItems(tabs[tab].id);
+  const photo = (it: Item) => (get(it.c) ? 1 : 0);
+  const byPhoto = (xs: { it: Item; d: TechId }[] | null, n: number, min = 0) => (xs ?? []).filter((x) => x.it.p >= min).sort((a, b) => photo(b.it) - photo(a.it)).slice(0, n);
+
   if (part === "top") {
-    const promo = live.filter((x) => x.it.sp > 0).sort((a, b) => photo(b) - photo(a) || (1 - b.it.sp / b.it.p) - (1 - a.it.sp / a.it.p)).slice(0, 12);
-    const c = techCats[tab];
-    const pop = live.filter((x) => x.d === c.id).sort((a, b) => photo(b) - photo(a) || b.it.w - a.it.w).slice(0, 12);
+    const pop = (items ?? []).filter((x) => x.q > 0).sort((a, b) => photo(b) - photo(a) || b.w - a.w).slice(0, 12).map((it) => ({ it, d: tabs[tab].id }));
     return (
       <>
-        <ItemRail title="Акції тижня" note={`Знижки постачальника на товари з наявності · ціни на ${priceDate}`} href="/promo" list={promo} />
-        <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8" key={String(ready)}>
+        <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Зимовий сезон: що зараз шукають</h2>
+              <p className="mt-1 text-[14.5px] text-graphite">Тепло, світло і свято — з наявності на складах</p>
+            </div>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3 md:grid-rows-2" key={String(ready)}>
+            {trends.map((x) => <TrendTile key={x.t} x={x} />)}
+          </div>
+        </section>
+
+        <ItemRail title="Розпродаж" note={`Товари з розпродажу в наявності · ціни на ${priceDate}`} href="/promo" list={byPhoto(promo, 12, 500)} />
+
+        <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8" key={`pop${ready}`}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Популярне за розділами</h2>
-            <Link href={techHref(c.id)} className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Увесь розділ <Ico d={I.chev} className="h-4 w-4" /></Link>
+            <Link href={techHref(tabs[tab].id)} className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Увесь розділ <Ico d={I.chev} className="h-4 w-4" /></Link>
           </div>
           <div className="-mx-5 mb-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:-mx-8 md:px-8" role="tablist" aria-label="Розділи">
-            {techCats.map((x, i) => (
+            {tabs.map((x, i) => (
               <button key={x.id} role="tab" aria-selected={i === tab} onClick={() => setTab(i)} className={`flex h-11 flex-none items-center gap-2 rounded-xl px-4 text-[15px] font-semibold ${i === tab ? "bg-ink text-white" : "bg-card text-graphite shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-ink"}`}>
                 <DirIcon id={x.id} className="h-[18px] w-[18px]" />{x.short}
               </button>
             ))}
           </div>
-          <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:px-8">
-            {pop.map(({ it, d }) => <div key={d + it.c} className="w-[min(46vw,240px)] flex-none snap-start sm:w-[250px]"><Card it={it} d={d} /></div>)}
-          </div>
+          {!items ? <div className="h-[380px] animate-pulse rounded-2xl bg-rule-soft" /> : (
+            <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:px-8">
+              {pop.map(({ it, d }) => <div key={d + it.c} className="w-[min(46vw,240px)] flex-none snap-start sm:w-[250px]"><Card it={it} d={d} /></div>)}
+            </div>
+          )}
         </section>
       </>
     );
   }
-  const fresh = [...live].sort((a, b) => b.it.c - a.it.c).slice(0, 12);
-  const hits = [...live].sort((a, b) => photo(b) - photo(a) || b.it.w - a.it.w).slice(12, 24);
   return (
     <>
-      <ItemRail title="Новинки" note="Нові надходження, які вже є на складах" href="/new" list={fresh} />
-      <ItemRail title="Хіти продажів" note="Найпопулярніші моделі, що є на більшості складів" href="/catalog?d=transport" list={hits} />
+      <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Каталог товарів</h2>
+            <p className="tnum mt-1 text-[14.5px] text-graphite">{fmt(totalCount)} товарів у 16 розділах</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          {techCats.map((c) => (
+            <Link key={c.id} href={techHref(c.id)} className="group flex items-center gap-3 rounded-2xl bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-temper)]">
+              <span className="grid h-12 w-12 flex-none place-items-center rounded-xl bg-temper-soft text-temper group-hover:bg-temper group-hover:text-white"><DirIcon id={c.id} /></span>
+              <span className="min-w-0"><span className="block text-[15px] font-semibold leading-tight">{c.name}</span><span className="tnum text-[12.5px] text-mist">{fmt(techCount(c.id))} товарів</span></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <ItemRail title="Новинки" note="Нові надходження, які вже є на складах" href="/new" list={byPhoto(fresh, 12)} />
+      <ItemRail title="Хіти продажів" note="Моделі, що є на більшості складів" href="/catalog?d=transport" list={byPhoto(hits, 12, 300)} />
     </>
   );
 }
