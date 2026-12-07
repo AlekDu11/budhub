@@ -18,7 +18,7 @@ async function find(d: string, slug: string) {
   if (!it) return null;
   const m = await media();
   const raw = m?.[String(it.c)];
-  const md = raw ? { ...raw, i: raw.i.map((p) => (p.startsWith("http") ? p : (m?._base ?? "") + p)) } : undefined;
+  const md = raw ? { ...raw, i: raw.i.map((p) => (p.startsWith("http") ? p : p.startsWith("/") ? SITE + p : (m?._base ?? "") + p)) } : undefined;
   const cat = techCat(d);
   const seo = describe(it, cat.name, d);
   const text = (await descs())?.[String(it.c)];

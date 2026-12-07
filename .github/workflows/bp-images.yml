@@ -1,0 +1,24 @@
+name: product photos to our site
+on:
+  workflow_dispatch:
+    inputs:
+      per_item: { description: "Скільки фото на товар", default: "3" }
+permissions:
+  contents: write
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests pillow
+      - run: python scripts/bp_images.py "${{ inputs.per_item }}"
+      - run: |
+          git config user.name "budhub-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add public/img public/data
+          git commit -m "Фото товарів на нашому сайті (автоматично)" || exit 0
+          git pull --rebase
+          git push

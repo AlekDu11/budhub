@@ -39,7 +39,7 @@ export function useMedia() {
     mediaCache.then(setM);
   }, []);
   const get = (c: number) => (m[String(c)] as { i: string[]; ch: [string, string][] } | undefined);
-  const url = (p: string) => (p.startsWith("http") ? p : (m._base ?? "") + p);
+  const url = (p: string) => (p.startsWith("http") || p.startsWith("/") ? p : (m._base ?? "") + p);
   return { get, url, ready: "_base" in m };
 }
 
