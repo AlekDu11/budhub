@@ -7,8 +7,8 @@ export type TechSub = { n: string; img: string };
 export type TechCat = { id: TechId; name: string; short: string; subs: TechSub[]; auto?: boolean };
 
 const m = meta as { counts: Record<string, number>; subs?: Record<string, Record<string, number>>; updated: string };
-type Raw = { id: string; name: string; short: string; subs: { n: string; img: string }[]; auto?: string[] };
-export const techCats: TechCat[] = (tax.cats as Raw[]).map((c) => {
+type Raw = { id: string; name: string; short: string; subs: { n: string; img: string }[]; auto?: string[]; hidden?: boolean };
+export const techCats: TechCat[] = (tax.cats as Raw[]).filter((c) => !c.hidden).map((c) => {
   if (!c.auto) return { id: c.id as TechId, name: c.name, short: c.short, subs: c.subs.map((s) => ({ n: s.n, img: s.img })) };
   const subs = Object.entries(m.subs?.[c.id] ?? {}).sort((a, b) => (a[0] === "Інше" ? 1 : b[0] === "Інше" ? -1 : b[1] - a[1])).map(([n]) => ({ n, img: "" }));
   return { id: c.id as TechId, name: c.name, short: c.short, subs, auto: true };

@@ -111,7 +111,7 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Каталог товарів</h2>
-            <p className="tnum mt-1 text-[14.5px] text-graphite">{fmt(totalCount)} товарів у 16 розділах</p>
+            <p className="tnum mt-1 text-[14.5px] text-graphite">{fmt(totalCount)} товарів у {techCats.length} розділах</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

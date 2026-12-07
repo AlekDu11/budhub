@@ -24,6 +24,8 @@ def auto_sub(group, cid):
         return nice(m.group(1).split(",")[0])
     return nice(top.split(".")[-1])
 
+HIDDEN = {c["id"] for c in TAX["cats"] if c.get("hidden")}  # розділи, які поки не показуємо
+
 def classify(group):
     m = next((x for x in SUB if group.startswith(x[0])), None)
     if m: return m[1], m[2]
@@ -45,7 +47,7 @@ def main(path):
     for r in ws.iter_rows(min_row=6, values_only=True):
         if r[4] is None or not r[0] or "НЕ ПРОДАЖА" in r[0]: continue
         k = classify(r[0])
-        if not k: continue
+        if not k or k[0] in HIDDEN: continue
         groups[(k[0], (r[5] or "").strip())].append((r, (None, k[0], k[1])))
     out = collections.defaultdict(list)
     for (d, name), rows in groups.items():
