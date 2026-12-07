@@ -147,6 +147,11 @@ export function Header() {
             </Link>
           </div>
         </div>
+        <form onSubmit={(e) => { e.preventDefault(); router.push(`/catalog?q=${encodeURIComponent(q)}`); }} className="flex px-5 pb-3 md:hidden" role="search">
+          <label htmlFor="hqm" className="sr-only">Пошук товарів</label>
+          <input id="hqm" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Пошук товарів" className="h-11 min-w-0 flex-1 rounded-l-xl bg-white px-4 text-[15px] text-ink outline-none placeholder:text-mist" />
+          <button aria-label="Знайти" className="grid h-11 w-12 place-items-center rounded-r-xl bg-temper"><Ico d={I.search} /></button>
+        </form>
         <div className="border-t border-white/[.07] bg-[#161B22]">
           <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-5 py-2 md:px-8">
             <button onClick={() => setMenu(true)} className="flex h-10 flex-none items-center gap-2 rounded-xl bg-temper px-4 text-[15px] font-semibold hover:bg-temper-deep">
