@@ -5,6 +5,8 @@ import { useList, useItems, useMedia, ItemRail, Card, type Item } from "./RealCa
 import { techCats, techHref, techCount, totalCount, priceDate, type TechId } from "@/lib/tech";
 import { fmt } from "@/lib/data";
 import { DirIcon, Ico, I } from "./Icons";
+import { companies } from "@/lib/companies";
+import { ph } from "@/lib/photos";
 
 type Trend = { t: string; s: string; href: string; code: number; from: string; bg: string; big?: boolean };
 /** Seasonal picks for the home page (December: heating, power outages, New Year). */
@@ -62,6 +64,25 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
         </section>
 
         <ItemRail title="Розпродаж" note={`Товари з розпродажу в наявності · ціни на ${priceDate}`} href="/promo" list={byPhoto(promo, 12, 500)} />
+
+        <section id="directions" className="mx-auto max-w-[1280px] scroll-mt-36 px-5 pt-14 md:px-8">
+          <div className="mb-5">
+            <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Наші напрямки</h2>
+            <p className="mt-1 text-[14.5px] text-graphite">Скоро на сайті: металопрокат, фасадні системи і будматеріали з доставкою на об'єкт</p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => (
+              <Link key={c.id} href={c.href} className="group relative isolate flex min-h-[220px] flex-col justify-end overflow-hidden rounded-[24px] p-6 text-white">
+                <img src={ph(c.hero, 800)} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(14,17,22,.05),rgba(14,17,22,.8))]" />
+                <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-[12.5px] font-semibold text-ink">Скоро</span>
+                <h3 className="font-display text-[24px] font-semibold leading-tight">{c.name}</h3>
+                <p className="mt-1 line-clamp-2 text-[14px] text-white/80">{c.tagline}</p>
+                <span className="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold">Залишити заявку<Ico d={I.chev} className="h-4 w-4" /></span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8" key={`pop${ready}`}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">

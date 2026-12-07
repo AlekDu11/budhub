@@ -1,4 +1,5 @@
 "use client";
+import { itemHref } from "@/lib/seo";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { fmt } from "@/lib/data";
@@ -16,7 +17,7 @@ const faq: [string[], string][] = [
   [["гаранті", "сервіс", "ремонт", "злама"], "Уся техніка — з офіційною гарантією виробника, зазвичай 12 місяців. Ремонт у сервісних центрах по Україні; підкажемо найближчий."],
   [["поверн", "обмін", "не підійш"], "Повернути або обміняти товар належної якості можна протягом 14 днів, якщо він не був у використанні та збережено комплектацію. Напишіть менеджеру — він погодить відправку."],
   [["опт", "магазин", "дилер", "перепрод"], "Для магазинів і дилерів є оптові ціни і зручний табличний режим каталогу (перемикач «Таблиця (опт)»). Залиште заявку — менеджер увімкне вам оптову ціну."],
-  [["наявн", "склад", "є в", "коли буде"], "Наявність показана на кожній картці та оновлюється щодня з прайсу постачальника. Якщо товару немає — напишіть, підберемо аналог або привеземо під замовлення."],
+  [["наявн", "склад", "є в", "коли буде"], "Наявність показана на кожній картці та оновлюється щодня. Якщо товару немає — напишіть, підберемо аналог або привеземо під замовлення."],
   [["графік", "працюєте", "години", "вихідн"], "Менеджери працюють Пн–Пт з 8:00 до 18:00. Я відповідаю цілодобово, а заявки з сайту й Telegram менеджер опрацює в робочий час."],
 ];
 /** Product questions: words that mean "find me a product". */
@@ -72,10 +73,10 @@ export function Assistant() {
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       {open && (
-        <div role="dialog" aria-label="ШІ-консультант" className="flex h-[min(600px,calc(100vh-120px))] w-[min(380px,calc(100vw-40px))] flex-col overflow-hidden rounded-[24px] bg-card shadow-[0_30px_70px_-15px_rgba(14,17,22,.45)] ring-1 ring-rule">
+        <div role="dialog" aria-label="Особистий помічник" className="flex h-[min(600px,calc(100vh-120px))] w-[min(380px,calc(100vw-40px))] flex-col overflow-hidden rounded-[24px] bg-card shadow-[0_30px_70px_-15px_rgba(14,17,22,.45)] ring-1 ring-rule">
           <div className="flex items-center gap-3 bg-ink px-4 py-3.5 text-white">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-[linear-gradient(135deg,#2343C4,#17784A)]"><Ico d={I.sparkle} className="h-5 w-5" /></span>
-            <span className="flex-1 leading-tight"><span className="block text-[15px] font-semibold">ШІ-консультант</span><span className="flex items-center gap-1.5 text-[12.5px] text-white/65"><span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />відповідає одразу, 24/7</span></span>
+            <span className="flex-1 leading-tight"><span className="block text-[15px] font-semibold">Ваш особистий помічник</span><span className="flex items-center gap-1.5 text-[12.5px] text-white/65"><span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />допоможе підібрати і заощадити · 24/7</span></span>
             <button onClick={() => setOpen(false)} aria-label="Закрити чат" className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10"><Ico d={I.close} className="h-4 w-4" /></button>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto bg-paper p-4" aria-live="polite">
@@ -87,7 +88,7 @@ export function Assistant() {
                     <ul className="mt-2.5 space-y-1.5">
                       {m.hits.map((h) => (
                         <li key={h[0]}>
-                          <Link href={`/item?d=${h[1]}&c=${h[0]}`} onClick={() => setOpen(false)} className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 hover:bg-temper-soft">
+                          <Link href={itemHref(h[1], { c: h[0], n: h[2] })} onClick={() => setOpen(false)} className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 hover:bg-temper-soft">
                             <span className="line-clamp-2 text-[13px] font-semibold leading-snug">{h[2]}</span>
                             <span className="tnum flex-none text-[13px] font-semibold text-temper">{fmt(h[4])} грн</span>
                           </Link>
@@ -118,9 +119,9 @@ export function Assistant() {
           </div>
         </div>
       )}
-      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="ШІ-консультант" className="flex h-14 items-center gap-2.5 rounded-full bg-[linear-gradient(135deg,#2343C4,#18308F)] pl-2 pr-5 text-[15px] font-semibold text-white shadow-[0_12px_32px_-8px_rgba(35,67,196,.6)] hover:brightness-110">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Особистий помічник: допоможе підібрати товар і заощадити" className="flex h-14 items-center gap-2.5 rounded-full bg-[linear-gradient(135deg,#2343C4,#18308F)] pl-2 pr-5 text-[15px] font-semibold text-white shadow-[0_12px_32px_-8px_rgba(35,67,196,.6)] hover:brightness-110">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-white/15"><Ico d={open ? I.close : I.sparkle} /></span>
-        {open ? "Закрити" : "ШІ-консультант"}
+        {open ? "Закрити" : <span className="text-left leading-tight"><span className="block">Особистий помічник</span><span className="block text-[11.5px] font-medium text-white/75">підбере і допоможе заощадити</span></span>}
       </button>
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { itemHref } from "@/lib/seo";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -60,7 +61,7 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
         <div className={`flex h-12 flex-1 items-center rounded-l-2xl pl-4 ${dark ? "bg-white text-ink" : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-rule)]"}`}>
           <Ico d={I.search} className="h-5 w-5 flex-none text-mist" />
           <input id={id} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => { setOpen(true); setTouched(true); }} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-            placeholder="Пошук серед 16 000 товарів: обігрівач, генератор…" autoComplete="off" role="combobox" aria-expanded={open && !!(hits.length || cats.length)} aria-controls={`${id}-list`}
+            placeholder="Що шукаєте? Наприклад, обігрівач або генератор" autoComplete="off" role="combobox" aria-expanded={open && !!(hits.length || cats.length)} aria-controls={`${id}-list`}
             className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-mist" />
           {q && <button type="button" onClick={() => { setQ(""); setOpen(false); }} aria-label="Очистити" className="mr-2 grid h-8 w-8 place-items-center rounded-full text-mist hover:bg-paper hover:text-ink"><Ico d={I.close} className="h-4 w-4" /></button>}
         </div>
@@ -91,7 +92,7 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
                 const md = get(h[0]);
                 return (
                   <li key={h[0]}>
-                    <Link href={`/item?d=${h[1]}&c=${h[0]}`} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-2 hover:bg-paper">
+                    <Link href={itemHref(h[1], { c: h[0], n: h[2] })} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl p-2 hover:bg-paper">
                       <span className="grid h-14 w-14 flex-none place-items-center overflow-hidden rounded-lg bg-white shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">
                         {md ? <img src={url(md.i[0])} alt="" className="h-full w-full object-contain p-1" /> : <DirIcon id={h[1]} className="h-7 w-7 text-temper/60" />}
                       </span>

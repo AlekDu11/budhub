@@ -1,4 +1,5 @@
 "use client";
+import { itemHref } from "@/lib/seo";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -35,7 +36,7 @@ function OrderCard({ o, now, open, onToggle }: { o: Order; now: number; open: bo
                 return (
                   <li key={l.c} className="flex items-center gap-3 py-2.5">
                     <span className="grid h-12 w-12 flex-none place-items-center overflow-hidden rounded-lg bg-white shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">{l.img ? <img src={l.img} alt="" className="h-full w-full object-contain p-1" /> : null}</span>
-                    <Link href={`/item?d=${d}&c=${c}`} className="flex-1 text-[14.5px] font-medium hover:text-temper">{l.name}</Link>
+                    <Link href={itemHref(d, { c: Number(c), n: l.name })} className="flex-1 text-[14.5px] font-medium hover:text-temper">{l.name}</Link>
                     <span className="tnum text-[14px] text-graphite">{l.qty} × {fmt(l.price)} грн</span>
                   </li>
                 );

@@ -1,4 +1,6 @@
 "use client";
+import { unitPrice, isWholesale, TIER_QTY } from "@/lib/pricing";
+import { itemHref } from "@/lib/seo";
 import Link from "next/link";
 import { useState } from "react";
 import { Header } from "@/components/Header";
@@ -22,7 +24,7 @@ export default function Cart() {
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
   const [done, setDone] = useState<number | null>(null);
-  const priceOf = (l: (typeof lines)[number]) => (user && l.reg ? l.reg : l.price);
+  const priceOf = (l: (typeof lines)[number]) => unitPrice(l.price, l.reg, l.qty, !!user);
   const total = lines.reduce((s, l) => s + priceOf(l) * l.qty, 0);
   const full = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const real = lines.filter((l) => l.price > 0);
@@ -64,11 +66,11 @@ export default function Cart() {
                   const [d, c] = l.c.split(":");
                   return (
                     <li key={l.c} className="flex flex-wrap items-center gap-4 p-4">
-                      <Link href={`/item?d=${d}&c=${c}`} className="grid h-20 w-20 flex-none place-items-center overflow-hidden rounded-xl bg-white shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">
+                      <Link href={itemHref(d, { c: Number(c), n: l.name })} className="grid h-20 w-20 flex-none place-items-center overflow-hidden rounded-xl bg-white shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">
                         {l.img ? <img src={l.img} alt="" className="h-full w-full object-contain p-1" /> : <Ico d={I.cart} className="h-7 w-7 text-mist" />}
                       </Link>
                       <div className="min-w-[180px] flex-1">
-                        <Link href={`/item?d=${d}&c=${c}`} className="line-clamp-2 text-[15px] font-semibold leading-snug hover:text-temper">{l.name}</Link>
+                        <Link href={itemHref(d, { c: Number(c), n: l.name })} className="line-clamp-2 text-[15px] font-semibold leading-snug hover:text-temper">{l.name}</Link>
                       </div>
                       <div className="flex items-center rounded-xl border border-rule">
                         <button onClick={() => setQty(l.c, l.qty - 1)} aria-label="Менше" className="grid h-10 w-9 place-items-center"><Ico d={I.minus} className="h-4 w-4" /></button>
@@ -76,7 +78,7 @@ export default function Cart() {
                         <button onClick={() => setQty(l.c, l.qty + 1)} aria-label="Більше" className="grid h-10 w-9 place-items-center"><Ico d={I.plus} className="h-4 w-4" /></button>
                       </div>
                       <div className="tnum w-28 text-right">
-                        {user && l.reg < l.price && <div className="text-[12.5px] text-mist line-through">{fmt(l.price * l.qty)} грн</div>}
+                        {priceOf(l) < l.price && <div className="text-[12.5px] text-mist line-through">{fmt(l.price * l.qty)} грн</div>}
                         <div className="text-[17px] font-semibold">{fmt(priceOf(l) * l.qty)} грн</div>
                       </div>
                       <button onClick={() => removeLine(l.c)} aria-label={`Видалити: ${l.name}`} className="grid h-10 w-10 place-items-center rounded-full text-mist hover:bg-paper hover:text-ink"><Ico d={I.close} className="h-4 w-4" /></button>
@@ -102,9 +104,10 @@ export default function Cart() {
               <h2 className="font-display text-[22px] font-semibold">Оформлення</h2>
               <dl className="tnum mt-4 space-y-2 text-[15px]">
                 <div className="flex justify-between"><dt className="text-graphite">Товарів</dt><dd>{real.reduce((s, l) => s + l.qty, 0)} шт</dd></div>
-                {user && full > total && <div className="flex justify-between text-leaf"><dt>Ваша знижка</dt><dd>−{fmt(full - total)} грн</dd></div>}
+                {full > total && <div className="flex justify-between text-leaf"><dt>{user ? "Ваша знижка" : `Знижка від ${TIER_QTY} шт`}</dt><dd>−{fmt(full - total)} грн</dd></div>}
                 <div className="flex justify-between border-t border-rule pt-3 text-[20px] font-semibold"><dt>Разом</dt><dd>{fmt(total)} грн</dd></div>
               </dl>
+              {isWholesale(real.reduce((s, l) => s + l.qty, 0), total) && <p className="mt-3 rounded-xl bg-temper-soft px-4 py-3 text-[14px] text-temper-deep"><b>Оптовий обсяг.</b> Після оформлення менеджер запропонує персональну оптову ціну і рахунок з ПДВ.</p>}
               {!user && <Link href="/register" className="mt-3 block rounded-xl bg-leaf-soft px-4 py-3 text-[14px] text-leaf">Зареєструйтесь — і заплатите <b className="tnum">{fmt(real.reduce((s, l) => s + (l.reg || l.price) * l.qty, 0))} грн</b></Link>}
               <div className="mt-5 space-y-3">
                 <label className="sr-only" htmlFor="cn">Ім'я</label>

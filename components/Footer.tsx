@@ -34,7 +34,7 @@ export function Footer() {
         </div>
       </div>
       <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 border-t border-white/10 px-5 py-5 text-[13px] md:px-8">
-        <span>© 2026 3Д БудТорг. Прототип: ціни з прайсу постачальника, фото — budpostach.ua.</span>
+        <span>© 2026 3Д БудТорг. Усі права захищено.</span>
         <Link href="/admin" className="hover:text-white">Вхід для партнерів</Link>
       </div>
     </footer>

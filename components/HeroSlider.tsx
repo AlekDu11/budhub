@@ -32,7 +32,7 @@ function Slider() {
   const go = (d: number) => setI((x) => (x + d + slides.length) % slides.length);
   const s = slides[i];
   const md = get(s.code);
-  const href = `/item?d=${s.d}&c=${s.code}`;
+  const href = `/p/${s.d}/${s.code}`;
   return (
     <div className="relative isolate min-h-[420px] overflow-hidden rounded-[28px] transition-[background] duration-700 lg:min-h-[480px]" style={{ background: s.bg }} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="карусель" aria-label="Пропозиції">
       <Link href={href} key={i} className={`grid h-full min-h-[inherit] animate-[fadein_.6s_ease] grid-cols-1 items-center gap-4 p-7 pb-20 md:grid-cols-[1.05fr_1fr] md:p-12 md:pb-20 ${s.dark ? "text-white" : "text-ink"}`} aria-live="polite">
@@ -123,10 +123,10 @@ export function HeroSlider() {
 
       <div className="mt-4 grid gap-3 rounded-[22px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)] sm:grid-cols-2 lg:grid-cols-4">
         {[
-          [I.wallet, "Ціни щодня", "з 10+ прайсів постачальників"],
+          [I.wallet, "Купуй більше — плати менше", "знижка від кількості і для опту"],
           [I.truck, "Доставка", "по Києву, області та Україні"],
           [I.shield, "Робота з ПДВ", "повний пакет документів"],
-          [I.tg, "Telegram-бот", "рахунки й статуси замовлень"],
+          [I.shield, "Гарантія і повернення", "офіційна гарантія, 14 днів на обмін"],
         ].map(([d, t, s]) => (
           <div key={t} className="flex items-center gap-3 px-2 py-1">
             <span className="grid h-11 w-11 flex-none place-items-center rounded-xl bg-temper-soft text-temper"><Ico d={d} /></span>

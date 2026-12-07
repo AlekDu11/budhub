@@ -1,4 +1,5 @@
 "use client";
+import { itemHref } from "@/lib/seo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { fmt } from "@/lib/data";
@@ -80,7 +81,7 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
   const key = `${d}:${it.c}`;
   const fav = favs.includes(key);
   const [added, setAdded] = useState(false);
-  const href = `/item?d=${d}&c=${it.c}`;
+  const href = itemHref(d, it);
   const off = it.sp ? Math.round((1 - it.sp / it.p) * 100) : 0;
   return (
     <article className="group relative flex flex-col rounded-2xl bg-card p-3 shadow-[inset_0_0_0_1px_var(--color-rule)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--color-rule),0_18px_40px_-22px_rgba(14,17,22,.45)]">
@@ -130,7 +131,7 @@ function Table({ list, d }: { list: Item[]; d: TechId }) {
         <tbody>
           {list.map((it) => (
             <tr key={it.c} className="border-b border-rule-soft last:border-0 hover:bg-paper">
-              <td className="px-4 py-2.5"><Link href={`/item?d=${d}&c=${it.c}`} className="font-medium hover:text-temper">{shortName(it.n)}</Link>{it.sp > 0 && <span className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">Акція</span>}</td>
+              <td className="px-4 py-2.5"><Link href={itemHref(d, it)} className="font-medium hover:text-temper">{shortName(it.n)}</Link>{it.sp > 0 && <span className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">Акція</span>}</td>
               <td className="px-2 py-2.5 text-graphite">{it.b}</td>
               <td className="tnum px-2 py-2.5 text-right font-semibold">{fmt(user ? it.r : it.sp || it.p)} <span className="font-normal text-graphite">грн</span></td>
               <td className={`tnum px-2 py-2.5 text-right ${it.q ? "text-ok" : "text-warn"}`}>{it.q ? (it.q > 50 ? "50+" : it.q) : "—"}</td>
@@ -164,6 +165,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const [sort, setSort] = useState<Sort>("pop");
   const [view, setView] = useState<"grid" | "table">("grid");
   const [page, setPage] = useState(1);
+  const [allSubs, setAllSubs] = useState(false);
   useEffect(() => { setSubs(sub0 ? [sub0] : []); setBrands([]); setPage(1); }, [d, sub0]);
   useEffect(() => setPage(1), [q, subs, brands, onlyStock, onlySale, sort]);
 
@@ -189,11 +191,20 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
 
   const cat = techCat(d);
   const subCounts = new Map(count("s"));
+  const subList = cat.subs.filter((sb) => subCounts.get(sb.n));
+  const LIM = cat.auto ? 11 : 13;
+  const visSubs = allSubs || subList.length <= LIM + 1 ? subList : subList.filter((sb, i) => i < LIM || subs.includes(sb.n));
+  const more = subList.length - visSubs.length;
+  const moreBtn = subList.length > LIM + 1 && (
+    <button onClick={() => setAllSubs(!allSubs)} aria-expanded={allSubs} className={`flex items-center justify-center gap-1.5 rounded-xl px-3.5 text-[14px] font-semibold text-temper hover:bg-temper-soft ${cat.auto ? "h-10" : "rounded-2xl p-3 shadow-[inset_0_0_0_1px_var(--color-rule)]"}`}>
+      {allSubs ? "Згорнути" : `Ще ${more}`}<Ico d={allSubs ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="h-4 w-4" />
+    </button>
+  );
   return (
     <>
     {cat.auto ? (
       <div className="mt-6 flex flex-wrap gap-2">
-        {cat.subs.filter((sb) => subCounts.get(sb.n)).map((sb) => {
+        {visSubs.map((sb) => {
           const on = subs.length === 1 && subs[0] === sb.n;
           return (
             <button key={sb.n} onClick={() => setSubs(on ? [] : [sb.n])} aria-pressed={on} className={`flex h-10 items-center gap-2 rounded-xl px-3.5 text-[14px] font-semibold ${on ? "bg-temper text-white" : "bg-card shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
@@ -201,10 +212,11 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
             </button>
           );
         })}
+        {moreBtn}
       </div>
     ) : (
     <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-7">
-      {cat.subs.filter((sb) => subCounts.get(sb.n)).map((sb) => {
+      {visSubs.map((sb) => {
         const on = subs.length === 1 && subs[0] === sb.n;
         return (
           <button key={sb.n} onClick={() => setSubs(on ? [] : [sb.n])} aria-pressed={on} className={`group flex flex-col items-center rounded-2xl bg-card p-3 text-center transition-shadow ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
@@ -216,6 +228,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
           </button>
         );
       })}
+      {moreBtn}
     </div>
     )}
     <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
@@ -248,8 +261,8 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
 
       <section>
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-temper-soft px-4 py-3 text-[14px] text-temper-deep">
-          <Ico d={I.wallet} className="h-5 w-5" />
-          Ціни і наявність з прайсу постачальника станом на {meta?.updated ?? priceDate}. Оновлюються автоматично.
+          <Ico d={I.truck} className="h-5 w-5" />
+          Ціни і наявність актуальні на {meta?.updated ?? priceDate}. Відправка Новою Поштою за 1–3 дні.
         </div>
         {!user && (
           <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-leaf-soft px-5 py-3.5">

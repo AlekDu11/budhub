@@ -1,4 +1,5 @@
 "use client";
+import { itemHref } from "@/lib/seo";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -35,8 +36,8 @@ export default function Page() {
                       <th key={d + it.c} className="min-w-[200px] p-4 text-left align-top font-normal">
                         <div className="relative">
                           <button onClick={() => toggleCmp(`${d}:${it.c}`)} aria-label="Прибрати з порівняння" className="absolute right-0 top-0 grid h-8 w-8 place-items-center rounded-full bg-paper text-graphite hover:text-ink"><Ico d={I.close} className="h-4 w-4" /></button>
-                          <Link href={`/item?d=${d}&c=${it.c}`} className="grid h-32 place-items-center">{md ? <img src={url(md.i[0])} alt="" className="max-h-32 object-contain" /> : <DirIcon id={d} className="h-12 w-12 text-temper/60" />}</Link>
-                          <Link href={`/item?d=${d}&c=${it.c}`} className="mt-2 line-clamp-2 block text-[14.5px] font-semibold hover:text-temper">{shortName(it.n)}</Link>
+                          <Link href={itemHref(d, it)} className="grid h-32 place-items-center">{md ? <img src={url(md.i[0])} alt="" className="max-h-32 object-contain" /> : <DirIcon id={d} className="h-12 w-12 text-temper/60" />}</Link>
+                          <Link href={itemHref(d, it)} className="mt-2 line-clamp-2 block text-[14.5px] font-semibold hover:text-temper">{shortName(it.n)}</Link>
                           <div className="mt-2"><RealPrice it={it} /></div>
                           <button onClick={() => addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined))} className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-temper text-[14px] font-semibold text-white hover:bg-temper-deep"><Ico d={I.cart} className="h-4 w-4" />В кошик</button>
                         </div>
