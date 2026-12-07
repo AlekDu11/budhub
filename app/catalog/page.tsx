@@ -115,7 +115,7 @@ function Catalog() {
         <p className="mt-3 max-w-[56ch] text-[16px] text-white/80">{tech ? `${tech.subs.map((x) => x.n.toLowerCase()).slice(0, 6).join(", ")} — з наявності, ціни щодня.` : dir ? dir.text : "Шість напрямків в одному кошику: метал, фасади, будматеріали, агро, мото і вело."}</p>
       </div>
 
-      <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 md:-mx-8 md:px-8">
+      <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:-mx-8 md:px-8">
         {[{ id: null as string | null, short: "Усі товари" }, ...directions.filter((x) => !["agro", "moto", "velo"].includes(x.id)), ...techCats.map((c) => ({ id: c.id as string, short: c.short }))].map((x) => {
           const on = (raw ?? null) === x.id;
           return (
