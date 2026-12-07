@@ -163,17 +163,18 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const [brands, setBrands] = useState<string[]>([]);
   const [onlyStock, setOnlyStock] = useState(true);
   const [onlySale, setOnlySale] = useState(false);
+  const [onlyPhoto, setOnlyPhoto] = useState(false);
   const [sort, setSort] = useState<Sort>("pop");
   const [view, setView] = useState<"grid" | "table">("grid");
   const [page, setPage] = useState(1);
   const [allSubs, setAllSubs] = useState(false);
   useEffect(() => { setSubs(sub0 ? [sub0] : []); setBrands([]); setPage(1); }, [d, sub0]);
-  useEffect(() => setPage(1), [q, subs, brands, onlyStock, onlySale, sort]);
+  useEffect(() => setPage(1), [q, subs, brands, onlyStock, onlySale, onlyPhoto, sort]);
 
   const list = useMemo(() => {
     if (!items) return [];
     const s = q.trim().toLowerCase();
-    const r = items.filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!s || (it.n + " " + it.d + " " + it.c).toLowerCase().includes(s)));
+    const r = items.filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!onlyPhoto || !!get(it.c)) && (!s || (it.n + " " + it.d + " " + it.c).toLowerCase().includes(s)));
     if (sort === "pop") r.sort((a, b) => Number(!!get(b.c)) - Number(!!get(a.c)) || b.w - a.w || b.q - a.q);
     if (sort === "cheap") r.sort((a, b) => (a.sp || a.p) - (b.sp || b.p));
     if (sort === "dear") r.sort((a, b) => (b.sp || b.p) - (a.sp || a.p));
@@ -181,7 +182,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     if (sort === "sale") r.sort((a, b) => (b.z ?? 0) - (a.z ?? 0));
     return r;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, q, subs, brands, onlyStock, onlySale, sort, ready]);
+  }, [items, q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, ready]);
   const count = (key: "s" | "b") => {
     const m = new Map<string, number>();
     (items ?? []).forEach((it) => m.set(it[key], (m.get(it[key]) ?? 0) + 1));
@@ -257,6 +258,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
           <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Показати</legend>
           <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки в наявності</label>
           <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlySale} onChange={(e) => setOnlySale(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки зі знижками</label>
+          <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlyPhoto} onChange={(e) => setOnlyPhoto(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки з фото</label>
         </fieldset>
       </aside>
 
