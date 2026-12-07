@@ -2,30 +2,60 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 type User = { name: string; phone: string; company?: string } | null;
-type Ctx = { user: User; signIn: (u: NonNullable<User>) => void; signOut: () => void; cart: number; addToCart: () => void };
+/** One cart line. `d` is the catalog section for supplier items (empty for demo items). */
+export type CartLine = { c: string; d: string; name: string; price: number; reg: number; qty: number; img?: string };
+type Ctx = {
+  user: User; signIn: (u: NonNullable<User>) => void; signOut: () => void;
+  cart: number; lines: CartLine[];
+  addToCart: (line?: Omit<CartLine, "qty"> & { qty?: number }) => void;
+  setQty: (c: string, qty: number) => void; removeLine: (c: string) => void; clearCart: () => void;
+  favs: string[]; toggleFav: (c: string) => void; cmp: string[]; toggleCmp: (c: string) => void;
+};
 
-const AuthCtx = createContext<Ctx>({ user: null, signIn: () => {}, signOut: () => {}, cart: 0, addToCart: () => {} });
+const AuthCtx = createContext<Ctx>({ user: null, signIn: () => {}, signOut: () => {}, cart: 0, lines: [], addToCart: () => {}, setQty: () => {}, removeLine: () => {}, clearCart: () => {}, favs: [], toggleFav: () => {}, cmp: [], toggleCmp: () => {} });
 const KEY = "budhub_demo_user";
+const CART = "budhub_cart";
+const FAV = "budhub_favs";
+const CMP = "budhub_cmp";
+const load = <T,>(k: string, d: T): T => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch { return d; } };
+const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User>(null);
-  const [cart, setCart] = useState(0);
+  const [lines, setLines] = useState<CartLine[]>([]);
+  const [favs, setFavs] = useState<string[]>([]);
+  const [cmp, setCmp] = useState<string[]>([]);
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setUser(JSON.parse(raw));
-    } catch {}
+    setUser(load(KEY, null));
+    setLines(load(CART, []));
+    setFavs(load(FAV, []));
+    setCmp(load(CMP, []));
+    setReady(true);
   }, []);
-  const signIn = (u: NonNullable<User>) => {
-    setUser(u);
-    try { localStorage.setItem(KEY, JSON.stringify(u)); } catch {}
+  useEffect(() => { if (ready) save(CART, lines); }, [lines, ready]);
+  useEffect(() => { if (ready) save(FAV, favs); }, [favs, ready]);
+  useEffect(() => { if (ready) save(CMP, cmp); }, [cmp, ready]);
+
+  const signIn = (u: NonNullable<User>) => { setUser(u); save(KEY, u); };
+  const signOut = () => { setUser(null); try { localStorage.removeItem(KEY); } catch {} };
+  const addToCart: Ctx["addToCart"] = (line) => {
+    const l = line ?? { c: `demo-${Date.now()}`, d: "", name: "Товар", price: 0, reg: 0 };
+    setLines((xs) => {
+      const i = xs.findIndex((x) => x.c === l.c);
+      if (i >= 0) return xs.map((x, k) => (k === i ? { ...x, qty: x.qty + (l.qty ?? 1) } : x));
+      return [...xs, { ...l, qty: l.qty ?? 1 }];
+    });
   };
-  const signOut = () => {
-    setUser(null);
-    setCart(0);
-    try { localStorage.removeItem(KEY); } catch {}
-  };
-  return <AuthCtx.Provider value={{ user, signIn, signOut, cart, addToCart: () => setCart((c) => c + 1) }}>{children}</AuthCtx.Provider>;
+  const setQty = (c: string, qty: number) => setLines((xs) => xs.map((x) => (x.c === c ? { ...x, qty: Math.max(1, qty) } : x)));
+  const removeLine = (c: string) => setLines((xs) => xs.filter((x) => x.c !== c));
+  const toggle = (set: React.Dispatch<React.SetStateAction<string[]>>) => (c: string) => set((xs) => (xs.includes(c) ? xs.filter((x) => x !== c) : [...xs, c]));
+  const cart = lines.reduce((s, x) => s + x.qty, 0);
+  return (
+    <AuthCtx.Provider value={{ user, signIn, signOut, cart, lines, addToCart, setQty, removeLine, clearCart: () => setLines([]), favs, toggleFav: toggle(setFavs), cmp, toggleCmp: toggle(setCmp) }}>
+      {children}
+    </AuthCtx.Provider>
+  );
 }
 
 export const useAuth = () => useContext(AuthCtx);

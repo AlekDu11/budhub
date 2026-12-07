@@ -6,18 +6,17 @@ import { ph, P } from "@/lib/photos";
 import { companies } from "@/lib/companies";
 import { products, minPrice, fmt, type Direction } from "@/lib/data";
 import { DirIcon, Ico, I } from "./Icons";
-import meta from "@/public/data/meta.json";
+import { techCats, techHref, techCount } from "@/lib/tech";
 
 type Slide = { chip: string; title: string; sub: string; img: string; href: string; cta: string; green?: boolean };
 const slides: Slide[] = [
-  { chip: "Для нових клієнтів", title: "−10% на все після реєстрації", sub: "Лише телефон та ім'я. Знижка діє на всі 6 напрямків і навіть на акційні товари.", img: P.warehouse, href: "/register", cta: "Отримати знижку", green: true },
-  { chip: "Металопрокат", title: "Метал з порізкою в розмір від 1 хлиста", sub: "Труба, арматура, балка, швелер, лист. Ціни щодня з 10+ прайсів постачальників.", img: P.coils, href: "/metal", cta: "До металопрокату" },
-  { chip: "Фасади та утеплення", title: "Повний комплект для фасаду", sub: "Мінвата, пінопласт, клеї, сітка, дюбелі. Порахуємо матеріали за площею.", img: P.scaffold, href: "/facade", cta: "До фасадів" },
-  { chip: "Будматеріали", title: "Покрівля і сендвіч-панелі на об'єкт", sub: "Профнастил, металочерепиця, метизи. Комплектуємо під кошторис одним рахунком.", img: P.roofGrey, href: "/build", cta: "До будматеріалів" },
-  { chip: "Агротехніка", title: "Готуйтесь до сезону заздалегідь", sub: "Мотоблоки, культиватори, мінітрактори, обприскувачі. Найкращі ціни до весни.", img: P.tractor, href: "/catalog?d=agro", cta: "До агротехніки" },
-  { chip: "Мототехніка", title: "Мотоцикли і квадроцикли з наявності", sub: "Дорожні, міські, ендуро та квадроцикли. Доставка по всій Україні.", img: P.atv, href: "/catalog?d=transport", cta: "До мототехніки" },
-  { chip: "Велотехніка", title: "Електровелосипеди та велосипеди", sub: "Гірські, міські, fat bike. Для магазинів — оптові ціни.", img: P.ebike, href: "/catalog?d=transport", cta: "До велотехніки" },
-  { chip: "Послуги", title: "Плазма, гідроріз, гнуття і токарка", sub: "Обробка металу за вашим кресленням. Надішліть файл — порахуємо вартість.", img: P.welding2, href: "/#services", cta: "Усі послуги" },
+  { chip: "Для нових клієнтів", title: "−10% на все після реєстрації", sub: "Лише телефон та ім'я. Знижка діє на весь каталог техніки, навіть на акційні товари.", img: P.warehouse, href: "/register", cta: "Отримати знижку", green: true },
+  { chip: "Мото Вело Електро транспорт", title: "Мотоцикли, квадроцикли і скутери з наявності", sub: "Понад 1 700 моделей Forte, BSE, Linhai, Yadea. Ціни щодня, доставка по всій Україні.", img: P.atv, href: "/catalog?d=transport", cta: "Обрати техніку" },
+  { chip: "Агротехніка", title: "Готуйтесь до сезону заздалегідь", sub: "Культиватори, мотоблоки, міні-трактори і навісне обладнання. Найкращі ціни до весни.", img: P.tractor, href: "/catalog?d=agro", cta: "До агротехніки" },
+  { chip: "Садова техніка", title: "Обприскувачі, мотокоси і пили", sub: "Усе для саду й городу: від тримера до газонокосарки. Бензинові, електричні, акумуляторні.", img: P.sprayer, href: "/catalog?d=garden", cta: "До садової техніки" },
+  { chip: "Водопостачання і полив", title: "Насоси, мотопомпи і шланги", sub: "Для свердловини, поливу і відкачування води. Підберемо модель під вашу задачу.", img: P.pump, href: "/catalog?d=water", cta: "Обрати насос" },
+  { chip: "Електротранспорт", title: "Електровелосипеди, скутери і самокати", sub: "Електроскутери, трицикли, самокати й велосипеди для міста і дачі.", img: P.ebike, href: "/catalog?d=transport&sub=%D0%95%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D1%81%D0%BA%D1%83%D1%82%D0%B5%D1%80%D0%B8", cta: "Дивитись електро" },
+  { chip: "Для магазинів і дилерів", title: "Оптові ціни і прайс-таблиця", sub: "Замовлення за хвилину в табличному режимі, рахунки й статуси в Telegram.", img: P.truck, href: "/catalog?d=transport", cta: "Стати клієнтом" },
 ];
 const MS = 6000;
 
@@ -59,10 +58,6 @@ function Slider() {
   );
 }
 
-const real = meta.counts as Record<string, number>;
-const realKey: Record<string, string> = { agro: "agro", moto: "transport", velo: "transport" };
-const count = (d: Direction) => real[realKey[d] ?? ""] ?? products.filter((p) => p.direction === d).length;
-const from = (d: Direction) => Math.min(...products.filter((p) => p.direction === d).map(minPrice));
 
 /** Banner bento: big slider + two side banners, then one banner per direction. */
 export function HeroSlider() {
@@ -73,11 +68,11 @@ export function HeroSlider() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
           <Link href="/promo" className="group relative isolate flex min-h-[200px] flex-col justify-end overflow-hidden rounded-[28px] bg-temper p-6 text-white">
             <Image src={ph(P.motoblock, 700)} alt="" fill sizes="340px" className="-z-10 object-cover opacity-35 mix-blend-luminosity transition-transform duration-700 group-hover:scale-105" />
-            <span className="font-display text-[54px] font-semibold leading-none tracking-[-0.05em]">−24%</span>
+            <span className="font-display text-[54px] font-semibold leading-none tracking-[-0.05em]">%</span>
             <span className="mt-2 font-display text-[20px] font-semibold leading-tight">Акції тижня</span>
             <span className="mt-1 text-[14px] text-white/80">Обприскувачі, мотоблоки, арматура</span>
           </Link>
-          <Link href="/catalog?view=table" className="group relative isolate flex min-h-[200px] flex-col justify-end overflow-hidden rounded-[28px] bg-[#161B22] p-6 text-white">
+          <Link href="/catalog?d=transport" className="group relative isolate flex min-h-[200px] flex-col justify-end overflow-hidden rounded-[28px] bg-[#161B22] p-6 text-white">
             <Image src={ph(P.truck, 700)} alt="" fill sizes="340px" className="-z-10 object-cover opacity-40 transition-transform duration-700 group-hover:scale-105" />
             <span className="w-fit rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-ink">Для магазинів і прорабів</span>
             <span className="mt-3 font-display text-[22px] font-semibold leading-tight">Оптовий прайс-таблицею: замовлення за хвилину</span>
@@ -85,16 +80,19 @@ export function HeroSlider() {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-        {companies.map((c) => (
-          <Link key={c.id} href={c.href} className="group relative isolate flex aspect-[4/5] flex-col overflow-hidden rounded-[22px] p-4 text-white sm:aspect-[5/6]">
-            <Image src={ph(c.hero, 500)} alt="" fill sizes="(min-width:1024px) 200px, 50vw" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-110" />
-            <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(14,17,22,.15)_0%,rgba(14,17,22,.85)_100%)]" />
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15 backdrop-blur"><DirIcon id={c.id} /></span>
-            <span className="mt-auto font-display text-[18px] font-semibold leading-tight">{c.label}</span>
-            <span className="tnum mt-1 text-[12.5px] text-white/75">{count(c.id)} товарів{real[realKey[c.id] ?? ""] ? "" : ` · від ${fmt(from(c.id))} грн`}</span>
-          </Link>
-        ))}
+      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+        {techCats.map((c) => {
+          const img = ({ agro: P.miniTractor, transport: P.motoNaked, garden: P.tiller, water: P.pump, gen: P.warehouse } as Record<string, string>)[c.id];
+          return (
+            <Link key={c.id} href={techHref(c.id)} className="group relative isolate flex aspect-[4/5] flex-col overflow-hidden rounded-[22px] p-4 text-white sm:aspect-[5/6]">
+              <Image src={ph(img, 500)} alt="" fill sizes="(min-width:1024px) 240px, 50vw" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-110" />
+              <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(14,17,22,.15)_0%,rgba(14,17,22,.88)_100%)]" />
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15 backdrop-blur"><DirIcon id={c.id} /></span>
+              <span className="mt-auto font-display text-[18px] font-semibold leading-tight">{c.name}</span>
+              <span className="tnum mt-1 text-[12.5px] text-white/75">{techCount(c.id)} товарів</span>
+            </Link>
+          );
+        })}
       </div>
 
       <div className="mt-4 grid gap-3 rounded-[22px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)] sm:grid-cols-2 lg:grid-cols-4">

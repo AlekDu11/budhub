@@ -2,13 +2,14 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useAuth } from "./auth";
 import { openCallback } from "@/lib/leadStore";
 import { companies } from "@/lib/companies";
 import { subcats } from "@/lib/data";
 import { ph } from "@/lib/photos";
 import { DirIcon, Ico, I } from "./Icons";
+import { SearchBox } from "./Search";
 import { techCats, techImg, techHref, subCount, techCount } from "@/lib/tech";
 
 type MenuCat = { id: string; name: string; short: string; href: string; tech: boolean; subs: { n: string; img?: string; href: string; count?: number }[]; hero?: string; tagline?: string };
@@ -74,7 +75,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
             </div>
           ))}
           <div className="mt-3 flex flex-wrap gap-2 border-t border-rule px-5 pt-4 md:px-7">
-            {[["/promo", "Акції", "promo"], ["/catalog?f=new", "Новинки", "new"], ["/#services", "Послуги", "service"]].map(([h, t, ic]) => (
+            {[["/promo", "Акції", "promo"], ["/new", "Новинки", "new"], ["/#services", "Послуги", "service"]].map(([h, t, ic]) => (
               <Link key={t} href={h} onClick={onClose} className="flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-temper">
                 <DirIcon id={ic as "promo"} className="h-4 w-4" /> {t}
               </Link>
@@ -120,17 +121,15 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
 
 const quick = [
   { href: "/promo", label: "Акції", tone: "text-[#7CE0A5]" },
-  { href: "/catalog?f=new", label: "Новинки", tone: "" },
+  { href: "/new", label: "Новинки", tone: "" },
   { href: "/#services", label: "Послуги", tone: "" },
   { href: "/#delivery", label: "Доставка й оплата", tone: "xl:hidden" },
   { href: "/#contact", label: "Контакти", tone: "xl:hidden" },
 ];
 
 export function Header() {
-  const { user, cart } = useAuth();
+  const { user, cart, favs } = useAuth();
   const [menu, setMenu] = useState(false);
-  const [q, setQ] = useState("");
-  const router = useRouter();
   const path = usePathname();
   useEffect(() => setMenu(false), [path]);
   return (
@@ -149,14 +148,7 @@ export function Header() {
       <header className="sticky top-0 z-40 bg-ink text-white shadow-[0_1px_0_rgba(255,255,255,.06)]">
         <div className="mx-auto flex max-w-[1280px] items-center gap-4 px-5 py-3 md:gap-6 md:px-8">
           <Logo light />
-          <form onSubmit={(e) => { e.preventDefault(); router.push(`/catalog?q=${encodeURIComponent(q)}`); }} className="hidden flex-1 md:flex" role="search">
-            <label htmlFor="hq" className="sr-only">Пошук товарів</label>
-            <div className="flex h-12 flex-1 items-center rounded-l-2xl bg-white pl-4 text-ink">
-              <Ico d={I.search} className="h-5 w-5 text-mist" />
-              <input id="hq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Труба профільна 40×40, мотоблок, профнастил…" className="h-full flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-mist" />
-            </div>
-            <button className="h-12 rounded-r-2xl bg-temper px-6 text-[15px] font-semibold hover:bg-temper-deep">Знайти</button>
-          </form>
+          <div className="hidden flex-1 md:flex"><SearchBox dark /></div>
           <div className="ml-auto flex items-center gap-1.5 md:ml-0">
             <div className="mr-2 hidden text-right xl:block">
               <a href="tel:+380000000000" className="tnum block font-display text-[17px] font-semibold">+38 (0__) ___-__-__</a>
@@ -166,17 +158,17 @@ export function Header() {
             <Link href={user ? "/cabinet" : "/register?login=1"} aria-label={user ? "Кабінет" : "Увійти"} className="flex h-11 items-center gap-2 rounded-full px-2.5 hover:bg-white/10">
               <Ico d={I.user} /><span className="hidden text-[14px] font-medium lg:inline">{user ? user.name.split(" ")[0] : "Увійти"}</span>
             </Link>
-            <Link href="/cabinet" aria-label={`Кошик, товарів: ${cart}`} className="relative grid h-11 w-11 place-items-center rounded-full hover:bg-white/10">
+            <Link href="/favorites" aria-label={`Обране: ${favs.length}`} className="relative hidden h-11 w-11 place-items-center rounded-full hover:bg-white/10 sm:grid">
+              <Ico d={I.heart} />
+              {favs.length > 0 && <span className="tnum absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-temper px-1 text-[11px] font-semibold">{favs.length}</span>}
+            </Link>
+            <Link href="/cart" aria-label={`Кошик, товарів: ${cart}`} className="relative grid h-11 w-11 place-items-center rounded-full hover:bg-white/10">
               <Ico d={I.cart} />
               <span className="tnum absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-leaf px-1 text-[11px] font-semibold">{cart}</span>
             </Link>
           </div>
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); router.push(`/catalog?q=${encodeURIComponent(q)}`); }} className="flex px-5 pb-3 md:hidden" role="search">
-          <label htmlFor="hqm" className="sr-only">Пошук товарів</label>
-          <input id="hqm" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Пошук товарів" className="h-11 min-w-0 flex-1 rounded-l-xl bg-white px-4 text-[15px] text-ink outline-none placeholder:text-mist" />
-          <button aria-label="Знайти" className="grid h-11 w-12 place-items-center rounded-r-xl bg-temper"><Ico d={I.search} /></button>
-        </form>
+        <div className="flex px-5 pb-3 md:hidden"><SearchBox dark id="hqm" /></div>
         <div className="border-t border-white/[.07] bg-[#161B22]">
           <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-5 py-2 md:px-8">
             <button onClick={() => setMenu(true)} className="flex h-10 flex-none items-center gap-2 rounded-xl bg-temper px-4 text-[15px] font-semibold hover:bg-temper-deep">

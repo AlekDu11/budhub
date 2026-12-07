@@ -3,12 +3,9 @@ import Image from "next/image";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { HeroSlider } from "@/components/HeroSlider";
-import { ProductRail, DirectionRail } from "@/components/ProductRail";
-import { RealRail } from "@/components/RealCatalog";
+import { HomeShop } from "@/components/HomeShop";
 import { PriceListForm } from "@/components/LeadForm";
-import { MetalCalc } from "@/components/MetalCalc";
 import { CallButton } from "@/components/CallButton";
-import { promoProducts, newProducts, topProducts } from "@/lib/data";
 import { ph, P } from "@/lib/photos";
 
 const H2 = ({ children, light = false }: { children: React.ReactNode; light?: boolean }) => (
@@ -25,9 +22,7 @@ export default function Home() {
       <main>
         <HeroSlider />
 
-        <RealRail />
-
-        <ProductRail title="Пропозиція тижня" note="Акційні ціни діють до неділі або поки є залишок" items={promoProducts()} href="/promo" />
+        <HomeShop part="top" />
 
         {/* REGISTRATION BANNER */}
         <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
@@ -42,14 +37,12 @@ export default function Home() {
           </div>
         </section>
 
-        <DirectionRail />
-
-        <ProductRail title="Хіти продажів" items={topProducts()} href="/catalog" />
+        <HomeShop part="bottom" />
 
         {/* SERVICES as banners */}
         <Sec id="services">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <H2>Послуги обробки і доставки</H2>
+            <H2>Послуги</H2>
             <CallButton topic="Послуги" className="text-[15px] font-semibold text-temper hover:underline">Замовити розрахунок</CallButton>
           </div>
           <div className="mt-6 grid auto-rows-[200px] gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -71,8 +64,6 @@ export default function Home() {
             ))}
           </div>
         </Sec>
-
-        <ProductRail title="Новинки" items={newProducts()} href="/catalog?f=new" />
 
         {/* CLIENTS */}
         <Sec id="clients">
@@ -145,13 +136,6 @@ export default function Home() {
             </ol>
           </div>
         </section>
-
-        {/* CALC */}
-        <Sec id="calc">
-          <H2>Калькулятор ваги металу</H2>
-          <p className="mt-4 max-w-[60ch] text-[17px] text-graphite">Метри в тонни за секунду, разом з вартістю за цінами складу.</p>
-          <div className="mt-8"><MetalCalc /></div>
-        </Sec>
 
         {/* CONTACT */}
         <Sec id="contact">

@@ -37,6 +37,9 @@ export function useMedia() {
   return { get, url, ready: "_base" in m };
 }
 
+/** Cart line for a supplier item. */
+export const lineOf = (it: Item, d: TechId, img?: string, qty = 1) => ({ c: `${d}:${it.c}`, d, name: it.n.replace(/\s*\([^()]*\)\s*$/, "").trim(), price: it.sp || it.p, reg: it.r, img, qty });
+
 export const shortName = (n: string) => n.replace(/\s*\([^()]*\)\s*$/, "").trim();
 export const isReal = isTechId;
 
@@ -66,9 +69,11 @@ function Stock({ it }: { it: Item }) {
 }
 
 export function Card({ it, d }: { it: Item; d: TechId }) {
-  const { user, addToCart } = useAuth();
+  const { user, addToCart, favs, toggleFav } = useAuth();
   const { get, url } = useMedia();
   const md = get(it.c);
+  const key = `${d}:${it.c}`;
+  const fav = favs.includes(key);
   const [added, setAdded] = useState(false);
   const href = `/item?d=${d}&c=${it.c}`;
   const off = it.sp ? Math.round((1 - it.sp / it.p) * 100) : 0;
@@ -80,6 +85,9 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
         {!md && <span className="absolute inset-x-0 bottom-0 hidden p-2 text-center text-[11px] text-mist group-hover:block">фото з'явиться після підключення</span>}
       </Link>
       {off > 0 && <span className="absolute left-5 top-5 rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Акція −{off}%</span>}
+      <button onClick={() => toggleFav(key)} aria-pressed={fav} aria-label="В обране" className={`absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-[0_1px_4px_rgba(0,0,0,.08)] ${fav ? "text-temper" : "text-graphite hover:text-ink"}`}>
+        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={I.heart} /></svg>
+      </button>
       <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
         <div className="flex items-center justify-between gap-2 text-[12px] text-mist"><span className="tnum">Код {it.c}</span><Stock it={it} /></div>
         <h3 className="mt-1.5 line-clamp-2 min-h-[42px] text-[15px] font-semibold leading-snug"><Link href={href} className="hover:text-temper">{shortName(it.n)}</Link></h3>
@@ -89,7 +97,7 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
             <RealPrice it={it} />
             {!user && <Link href="/register" className="tnum mt-1.5 inline-block rounded-md bg-leaf-soft px-1.5 py-0.5 text-[11.5px] font-semibold text-leaf">{fmt(it.r)} грн з реєстрацією</Link>}
           </div>
-          <button onClick={() => { addToCart(); setAdded(true); }} aria-label={added ? "Додано в кошик" : `Додати в кошик: ${shortName(it.n)}`} className={`grid h-11 w-11 flex-none place-items-center rounded-xl text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>
+          <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined)); setAdded(true); }} aria-label={added ? "Додано в кошик" : `Додати в кошик: ${shortName(it.n)}`} className={`grid h-11 w-11 flex-none place-items-center rounded-xl text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>
             <Ico d={added ? "M5 12l5 5 9-10" : I.cart} />
           </button>
         </div>
@@ -122,7 +130,7 @@ function Table({ list, d }: { list: Item[]; d: TechId }) {
                 <div className="flex items-center justify-end gap-1.5">
                   <label htmlFor={`q${it.c}`} className="sr-only">Кількість</label>
                   <input id={`q${it.c}`} type="number" min={1} placeholder="к-сть" className="tnum h-9 w-20 rounded-lg border border-rule px-2 text-[14px]" />
-                  <button onClick={() => { addToCart(); setDone({ ...done, [it.c]: true }); }} aria-label={`Додати: ${shortName(it.n)}`} className={`grid h-9 w-9 place-items-center rounded-lg text-white ${done[it.c] ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={done[it.c] ? "M5 12l5 5 9-10" : I.plus} className="h-4 w-4" /></button>
+                  <button onClick={() => { const el = document.getElementById(`q${it.c}`) as HTMLInputElement | null; addToCart(lineOf(it, d, undefined, Math.max(1, Number(el?.value) || 1))); setDone({ ...done, [it.c]: true }); }} aria-label={`Додати: ${shortName(it.n)}`} className={`grid h-9 w-9 place-items-center rounded-lg text-white ${done[it.c] ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={done[it.c] ? "M5 12l5 5 9-10" : I.plus} className="h-4 w-4" /></button>
                 </div>
               </td>
             </tr>
@@ -275,6 +283,50 @@ export function RealRail() {
       </div>
       <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:px-8">
         {list.map(({ it, d }) => <div key={it.c} className="w-[min(46vw,240px)] flex-none snap-start sm:w-[250px]"><Card it={it} d={d} /></div>)}
+      </div>
+    </section>
+  );
+}
+
+const ALL: TechId[] = ["transport", "garden", "water", "agro", "gen"];
+let allCache: Promise<{ it: Item; d: TechId }[]> | null = null;
+/** Every supplier item across all sections (loaded once). */
+export function useAllItems() {
+  const [all, setAll] = useState<{ it: Item; d: TechId }[] | null>(null);
+  useEffect(() => {
+    allCache ??= Promise.all(ALL.map((d) => fetch(`/data/${d}.json`).then((r) => r.json()).then((xs: Item[]) => xs.map((it) => ({ it, d }))).catch(() => []))).then((x) => x.flat());
+    allCache.then(setAll);
+  }, []);
+  return all;
+}
+
+/** Grid of supplier items with "show more". */
+export function ItemGrid({ list, empty }: { list: { it: Item; d: TechId }[] | null; empty?: React.ReactNode }) {
+  const [n, setN] = useState(24);
+  if (!list) return <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-rule-soft" />)}</div>;
+  if (!list.length) return <>{empty}</>;
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{list.slice(0, n).map(({ it, d }) => <Card key={d + it.c} it={it} d={d} />)}</div>
+      {n < list.length && <button onClick={() => setN(n + 24)} className="mx-auto mt-6 block rounded-xl bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-temper">Показати ще ({list.length - n})</button>}
+    </>
+  );
+}
+
+/** Home/landing rail built from any list of supplier items. */
+export function ItemRail({ title, note, href, list }: { title: string; note?: string; href?: string; list: { it: Item; d: TechId }[] }) {
+  if (!list.length) return null;
+  return (
+    <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">{title}</h2>
+          {note && <p className="mt-1 text-[14.5px] text-graphite">{note}</p>}
+        </div>
+        {href && <Link href={href} className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Дивитись усі <Ico d={I.chev} className="h-4 w-4" /></Link>}
+      </div>
+      <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:px-8">
+        {list.map(({ it, d }) => <div key={d + it.c} className="w-[min(46vw,240px)] flex-none snap-start sm:w-[250px]"><Card it={it} d={d} /></div>)}
       </div>
     </section>
   );

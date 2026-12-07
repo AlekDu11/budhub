@@ -1,0 +1,130 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { useAuth } from "@/components/auth";
+import { PhoneField, validPhone } from "@/components/LeadForm";
+import { Ico, I } from "@/components/Icons";
+import { saveLead } from "@/lib/leadStore";
+import { fmt } from "@/lib/data";
+
+const field = "h-12 w-full rounded-xl border border-rule bg-card px-4 text-[15px] outline-none focus:border-temper";
+
+export default function Cart() {
+  const { user, lines, setQty, removeLine, clearCart } = useAuth();
+  const [name, setName] = useState(user?.name ?? "");
+  const [phone, setPhone] = useState(user?.phone ?? "");
+  const [city, setCity] = useState("");
+  const [delivery, setDelivery] = useState("Нова Пошта, відділення");
+  const [pay, setPay] = useState("Безготівково з ПДВ (рахунок)");
+  const [note, setNote] = useState("");
+  const [err, setErr] = useState("");
+  const [done, setDone] = useState<number | null>(null);
+  const priceOf = (l: (typeof lines)[number]) => (user && l.reg ? l.reg : l.price);
+  const total = lines.reduce((s, l) => s + priceOf(l) * l.qty, 0);
+  const full = lines.reduce((s, l) => s + l.price * l.qty, 0);
+  const real = lines.filter((l) => l.price > 0);
+
+  return (
+    <>
+      <Header />
+      <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
+        <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / Кошик</nav>
+        <h1 className="mt-4 font-display text-[clamp(28px,3vw,40px)] font-semibold tracking-[-0.03em]">{done ? "Дякуємо за замовлення!" : "Кошик"}</h1>
+
+        {done ? (
+          <div className="mt-6 max-w-[640px] rounded-[24px] bg-card p-8 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+            <span className="grid h-14 w-14 place-items-center rounded-full bg-leaf-soft text-leaf"><Ico d="M5 12l5 5 9-10" className="h-7 w-7" /></span>
+            <p className="mt-5 font-display text-[22px] font-semibold">Замовлення №{done} прийнято</p>
+            <p className="mt-2 text-[15.5px] leading-relaxed text-graphite">Менеджер перевірить наявність і зателефонує на <span className="tnum">{phone}</span>. Рахунок і статуси прийдуть у Telegram після реєстрації.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/catalog?d=transport" className="rounded-xl bg-temper px-5 py-3 text-[15px] font-semibold text-white">Продовжити покупки</Link>
+              {!user && <Link href="/register" className="rounded-xl bg-leaf px-5 py-3 text-[15px] font-semibold text-white">Зареєструватися і отримати −10%</Link>}
+            </div>
+          </div>
+        ) : !real.length ? (
+          <div className="mt-6 rounded-[24px] bg-card p-10 text-center shadow-[inset_0_0_0_1px_var(--color-rule)]">
+            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-paper text-mist"><Ico d={I.cart} className="h-8 w-8" /></span>
+            <p className="mt-4 font-display text-[22px] font-semibold">Кошик порожній</p>
+            <p className="mt-2 text-[15px] text-graphite">Додайте товари з каталогу, і вони з'являться тут.</p>
+            <Link href="/catalog?d=transport" className="mt-6 inline-block rounded-xl bg-temper px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-temper-deep">Перейти до каталогу</Link>
+          </div>
+        ) : (
+          <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+            <section className="self-start rounded-[24px] bg-card p-2 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+              <ul className="divide-y divide-rule-soft">
+                {real.map((l) => {
+                  const [d, c] = l.c.split(":");
+                  return (
+                    <li key={l.c} className="flex flex-wrap items-center gap-4 p-4">
+                      <Link href={`/item?d=${d}&c=${c}`} className="grid h-20 w-20 flex-none place-items-center overflow-hidden rounded-xl bg-white shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">
+                        {l.img ? <img src={l.img} alt="" className="h-full w-full object-contain p-1" /> : <Ico d={I.cart} className="h-7 w-7 text-mist" />}
+                      </Link>
+                      <div className="min-w-[180px] flex-1">
+                        <Link href={`/item?d=${d}&c=${c}`} className="line-clamp-2 text-[15px] font-semibold leading-snug hover:text-temper">{l.name}</Link>
+                        <div className="tnum mt-1 text-[13px] text-mist">Код {c}</div>
+                      </div>
+                      <div className="flex items-center rounded-xl border border-rule">
+                        <button onClick={() => setQty(l.c, l.qty - 1)} aria-label="Менше" className="grid h-10 w-9 place-items-center"><Ico d={I.minus} className="h-4 w-4" /></button>
+                        <span className="tnum w-10 text-center text-[15px]">{l.qty}</span>
+                        <button onClick={() => setQty(l.c, l.qty + 1)} aria-label="Більше" className="grid h-10 w-9 place-items-center"><Ico d={I.plus} className="h-4 w-4" /></button>
+                      </div>
+                      <div className="tnum w-28 text-right">
+                        {user && l.reg < l.price && <div className="text-[12.5px] text-mist line-through">{fmt(l.price * l.qty)} грн</div>}
+                        <div className="text-[17px] font-semibold">{fmt(priceOf(l) * l.qty)} грн</div>
+                      </div>
+                      <button onClick={() => removeLine(l.c)} aria-label={`Видалити: ${l.name}`} className="grid h-10 w-10 place-items-center rounded-full text-mist hover:bg-paper hover:text-ink"><Ico d={I.close} className="h-4 w-4" /></button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="flex items-center justify-between px-4 pb-3 pt-1 text-[14px]">
+                <button onClick={clearCart} className="text-graphite hover:text-ink hover:underline">Очистити кошик</button>
+                <Link href="/catalog?d=transport" className="font-semibold text-temper hover:underline">Продовжити покупки</Link>
+              </div>
+            </section>
+
+            <form noValidate onSubmit={(e) => {
+              e.preventDefault();
+              if (!name.trim()) return setErr("Вкажіть ім'я");
+              if (!validPhone(phone)) return setErr("Введіть телефон повністю, наприклад +380 67 123 45 67");
+              const id = Math.floor(10000 + Math.random() * 89999);
+              saveLead({ name, phone, kind: `Замовлення з кошика №${id}`, note: `${real.map((l) => `${l.name} ×${l.qty}`).join("; ")} · ${fmt(total)} грн · ${delivery}${city ? `, ${city}` : ""} · ${pay}${note ? ` · ${note}` : ""}` });
+              clearCart(); setDone(id);
+            }} className="self-start rounded-[24px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
+              <h2 className="font-display text-[22px] font-semibold">Оформлення</h2>
+              <dl className="tnum mt-4 space-y-2 text-[15px]">
+                <div className="flex justify-between"><dt className="text-graphite">Товарів</dt><dd>{real.reduce((s, l) => s + l.qty, 0)} шт</dd></div>
+                {user && full > total && <div className="flex justify-between text-leaf"><dt>Ваша знижка</dt><dd>−{fmt(full - total)} грн</dd></div>}
+                <div className="flex justify-between border-t border-rule pt-3 text-[20px] font-semibold"><dt>Разом</dt><dd>{fmt(total)} грн</dd></div>
+              </dl>
+              {!user && <Link href="/register" className="mt-3 block rounded-xl bg-leaf-soft px-4 py-3 text-[14px] text-leaf">Зареєструйтесь — і заплатите <b className="tnum">{fmt(real.reduce((s, l) => s + (l.reg || l.price) * l.qty, 0))} грн</b></Link>}
+              <div className="mt-5 space-y-3">
+                <label className="sr-only" htmlFor="cn">Ім'я</label>
+                <input id="cn" value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} placeholder="Ім'я та прізвище" className={field} />
+                <PhoneField id="cp" value={phone} onChange={(v) => { setPhone(v); setErr(""); }} />
+                <label className="sr-only" htmlFor="cd">Доставка</label>
+                <select id="cd" value={delivery} onChange={(e) => setDelivery(e.target.value)} className={field}>
+                  {["Нова Пошта, відділення", "Нова Пошта, кур'єр", "САТ", "Самовивіз зі складу в регіоні", "Доставка по Києву"].map((x) => <option key={x}>{x}</option>)}
+                </select>
+                <label className="sr-only" htmlFor="cc">Місто</label>
+                <input id="cc" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Місто і номер відділення" className={field} />
+                <label className="sr-only" htmlFor="cy">Оплата</label>
+                <select id="cy" value={pay} onChange={(e) => setPay(e.target.value)} className={field}>
+                  {["Безготівково з ПДВ (рахунок)", "Онлайн карткою", "Накладений платіж", "Оплата частинами", "Готівкою при самовивозі"].map((x) => <option key={x}>{x}</option>)}
+                </select>
+                <label className="sr-only" htmlFor="ck">Коментар</label>
+                <textarea id="ck" value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Коментар: ЄДРПОУ для рахунку, зручний час дзвінка…" className="w-full rounded-xl border border-rule px-4 py-3 text-[15px] outline-none focus:border-temper" />
+              </div>
+              {err && <p role="alert" className="mt-3 text-[14px] text-[#B42318]">{err}</p>}
+              <button className="mt-5 h-13 w-full rounded-xl bg-temper py-4 text-[16px] font-semibold text-white hover:bg-temper-deep">Підтвердити замовлення</button>
+              <p className="mt-3 text-center text-[12.5px] text-mist">Менеджер підтвердить наявність і остаточну суму</p>
+            </form>
+          </div>
+        )}
+      </main>
+      <Footer />
+    </>
+  );
+}

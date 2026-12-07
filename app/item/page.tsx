@@ -6,7 +6,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/components/auth";
 import { DirIcon, Ico, I } from "@/components/Icons";
-import { useItems, useMedia, shortName, RealPrice, Card, type Item } from "@/components/RealCatalog";
+import { useItems, useMedia, shortName, RealPrice, Card, lineOf, type Item } from "@/components/RealCatalog";
 import { openCallback } from "@/lib/leadStore";
 import { fmt } from "@/lib/data";
 import { isTechId, techCat, techHref } from "@/lib/tech";
@@ -52,13 +52,11 @@ function View() {
   const d = isTechId(raw) ? raw : null;
   const code = Number(sp.get("c"));
   const { items } = useItems(d);
-  const { user, addToCart } = useAuth();
+  const { user, addToCart, favs, toggleFav, cmp: cmps, toggleCmp } = useAuth();
   const { get, url } = useMedia();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [ph, setPh] = useState(0);
-  const [fav, setFav] = useState(false);
-  const [cmp, setCmp] = useState(false);
   const [tab, setTab] = useState<"about" | "chars">("about");
   if (!d) return <main className="mx-auto max-w-[1280px] px-5 py-20 md:px-8">Товар не знайдено.</main>;
   const cat = techCat(d);
@@ -73,6 +71,9 @@ function View() {
   const cross = items.filter((x) => x.s !== it.s && x.q > 0).sort((a, b) => withPhoto(b) - withPhoto(a) || b.w - a.w).slice(0, 4);
   const off = it.sp ? Math.round((1 - it.sp / it.p) * 100) : 0;
   const name = shortName(it.n);
+  const key = `${d}:${it.c}`;
+  const fav = favs.includes(key);
+  const cmp = cmps.includes(key);
 
   return (
     <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
@@ -114,8 +115,8 @@ function View() {
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
             <RealPrice it={it} big />
             <div className="flex gap-1">
-              <button onClick={() => setCmp(!cmp)} aria-pressed={cmp} className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium ${cmp ? "bg-temper-soft text-temper" : "text-graphite hover:bg-paper"}`}><Ico d="M12 4v16M5 20h14M7 8l-3 6h6zM17 8l-3 6h6zM5 8h14" className="h-[18px] w-[18px]" />Порівняти</button>
-              <button onClick={() => setFav(!fav)} aria-pressed={fav} className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium ${fav ? "bg-temper-soft text-temper" : "text-graphite hover:bg-paper"}`}><svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={I.heart} /></svg>В обране</button>
+              <button onClick={() => toggleCmp(key)} aria-pressed={cmp} className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium ${cmp ? "bg-temper-soft text-temper" : "text-graphite hover:bg-paper"}`}><Ico d="M12 4v16M5 20h14M7 8l-3 6h6zM17 8l-3 6h6zM5 8h14" className="h-[18px] w-[18px]" />Порівняти</button>
+              <button onClick={() => toggleFav(key)} aria-pressed={fav} className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium ${fav ? "bg-temper-soft text-temper" : "text-graphite hover:bg-paper"}`}><svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={I.heart} /></svg>В обране</button>
             </div>
           </div>
 
@@ -126,7 +127,7 @@ function View() {
               <input id="iq" type="number" min={1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} className="tnum h-12 w-12 border-x border-rule text-center text-[16px]" />
               <button onClick={() => setQty(qty + 1)} aria-label="Більше" className="grid h-12 w-10 place-items-center"><Ico d={I.plus} className="h-4 w-4" /></button>
             </div>
-            <button onClick={() => { addToCart(); setAdded(true); }} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-semibold text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={added ? "M5 12l5 5 9-10" : I.cart} />{added ? "Додано" : "В кошик"}</button>
+            <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined, qty)); setAdded(true); }} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-semibold text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={added ? "M5 12l5 5 9-10" : I.cart} />{added ? "Додано" : "В кошик"}</button>
             <button onClick={() => openCallback(`Купити в 1 клік: ${name} (код ${it.c}), ${qty} шт`)} className="h-12 w-full rounded-xl border-2 border-temper text-[15.5px] font-semibold text-temper hover:bg-temper-soft">Купити в 1 клік</button>
           </div>
           {qty > 1 && <p className="tnum mt-2 text-[14px] text-graphite">Разом: <b className="text-ink">{fmt(price * qty)} грн</b></p>}

@@ -44,13 +44,17 @@ def main(path):
     stamp = re.sub(r"[^0-9_]", "", title).strip("_") or datetime.date.today().strftime("%d_%m_%Y")
     meta = {"source": title, "updated": stamp.replace("_", "."), "counts": {}}
     for f in os.listdir("public/data"):
-        if f.endswith(".json") and f not in ("media.json",): os.remove(os.path.join("public/data", f))
+        if f.endswith(".json") and f not in ("media.json", "search.json"): os.remove(os.path.join("public/data", f))
     meta["subs"] = {}
     for d, items in out.items():
         meta["subs"][d] = dict(collections.Counter(x["s"] for x in items))
         items.sort(key=lambda x: (x["s"], -x["q"], x["n"]))
         json.dump(items, open(f"public/data/{d}.json", "w"), ensure_ascii=False, separators=(",", ":"))
         meta["counts"][d] = len(items)
+    # компактний індекс для пошуку: [код, розділ, назва, підкатегорія, ціна, стара ціна, є в наявності]
+    idx = [[x["c"], d, re.sub(r"\s*\([^()]*\)\s*$", "", x["n"]), x["s"], x["sp"] or x["p"], x["p"] if x["sp"] else 0, 1 if x["q"] > 0 else 0]
+           for d, items in out.items() for x in items]
+    json.dump(idx, open("public/data/search.json", "w"), ensure_ascii=False, separators=(",", ":"))
     json.dump(meta, open("public/data/meta.json", "w"), ensure_ascii=False)
     print(meta)
 
