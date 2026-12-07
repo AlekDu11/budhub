@@ -87,7 +87,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
                 </button>
                 <span className="mr-5 hidden text-mist lg:block"><Ico d={I.chev} className="h-4 w-4" /></span>
               </div>
-              {open === i && (
+              {(open === i || dept !== "tech") && (
                 <ul className="grid grid-cols-2 gap-x-4 px-5 pb-4 pl-[74px] text-[15px] lg:hidden">
                   {x.subs.map((sb) => <li key={sb.n}><Link href={sb.href} onClick={onClose} className="block py-1.5 text-graphite hover:text-temper">{sb.n}</Link></li>)}
                 </ul>
