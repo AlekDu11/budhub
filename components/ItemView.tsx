@@ -8,7 +8,7 @@ import { openCallback } from "@/lib/leadStore";
 import { fmt } from "@/lib/data";
 import { techCat, techHref, type TechId } from "@/lib/tech";
 import { unitPrice, tierPrice, TIER_QTY, OPT_QTY } from "@/lib/pricing";
-import type { describe } from "@/lib/seo";
+import { withPrices, type describe } from "@/lib/seo";
 
 export type Seo = ReturnType<typeof describe>;
 
@@ -47,8 +47,10 @@ function Reviews({ name }: { name: string }) {
   );
 }
 
-export function ItemView({ d, it, md0, seo }: { d: TechId; it: Item; md0?: { i: string[]; ch?: [string, string][] }; seo: Seo }) {
+export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: { i: string[]; ch?: [string, string][] }; seo: Seo }) {
   const { items } = useItems(d);
+  /** Live price and stock: the category file is refreshed on every price import. */
+  const it = items?.find((x) => x.c === it0.c) ?? it0;
   const { user, addToCart, favs, toggleFav, cmp: cmps, toggleCmp } = useAuth();
   const { get, url } = useMedia();
   const [qty, setQty] = useState(1);
@@ -198,7 +200,7 @@ export function ItemView({ d, it, md0, seo }: { d: TechId; it: Item; md0?: { i: 
             <h2 className="font-display text-[22px] font-semibold text-ink">{name}: опис</h2>
             {seo.extra ? <p className="mt-3 whitespace-pre-line">{seo.extra}</p> : <p className="mt-3">{seo.lead}</p>}
             <h3 className="mt-6 text-[17px] font-semibold text-ink">Чому вигідно купити тут</h3>
-            <ul className="mt-2 space-y-1.5">{seo.why.map((x) => <li key={x} className="flex gap-2.5"><Ico d="M5 12l5 5 9-10" className="mt-1 h-4 w-4 flex-none text-leaf" />{x}</li>)}</ul>
+            <ul className="mt-2 space-y-1.5">{seo.why.map((x) => <li key={x} className="flex gap-2.5"><Ico d="M5 12l5 5 9-10" className="mt-1 h-4 w-4 flex-none text-leaf" />{withPrices(x, it.sp || it.p, it.r)}</li>)}</ul>
           </div>
           <h2 id="chars" className="mt-10 scroll-mt-36 font-display text-[22px] font-semibold">Характеристики</h2>
           <dl className="mt-4 divide-y divide-rule-soft rounded-2xl bg-card text-[14.5px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
@@ -211,7 +213,7 @@ export function ItemView({ d, it, md0, seo }: { d: TechId; it: Item; md0?: { i: 
             {seo.faq.map(([q, a], i) => (
               <details key={q} open={i === 0} className="group px-5 py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[15.5px] font-semibold">{q}<Ico d="M6 9l6 6 6-6" className="h-4 w-4 flex-none transition-transform group-open:rotate-180" /></summary>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-graphite">{a}</p>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-graphite">{withPrices(a, it.sp || it.p, it.r)}</p>
               </details>
             ))}
           </div>

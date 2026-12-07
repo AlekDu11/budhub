@@ -4,7 +4,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ItemView } from "@/components/ItemView";
 import { catItems, media, descs } from "@/lib/serverData";
-import { describe, itemSlug, itemHref } from "@/lib/seo";
+import { describe, itemSlug, itemHref, withPrices } from "@/lib/seo";
 import { isTechId, techCat, techHref } from "@/lib/tech";
 
 export const revalidate = 86400;
@@ -57,7 +57,7 @@ export default async function Page({ params }: P) {
       "@context": "https://schema.org", "@type": "BreadcrumbList",
       itemListElement: [["Головна", "/"], [cat.name, techHref(cat.id)], [it.s, techHref(cat.id, it.s)], [seo.name, itemHref(d, it)]].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + u })),
     },
-    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: seo.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: seo.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: withPrices(a, it.sp || it.p, it.r) } })) },
   ];
   return (
     <>
