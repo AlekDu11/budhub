@@ -58,7 +58,7 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
   const [ph, setPh] = useState(0);
   const [pop, setPop] = useState(false);
   const cat = techCat(d);
-  const md = get(it.c) ?? md0;
+  const md = md0 ?? get(it.c);
   const chars: [string, string][] = md?.ch ?? [["Бренд", it.b], ["Країна", it.co || "—"], ["Категорія", it.s]] ;
   const base = it.sp || it.p;
   const price = unitPrice(base, it.r, qty, !!user);

@@ -9,5 +9,5 @@ const load = <T,>(f: string): Promise<T> => {
   return cache.get(f) as Promise<T>;
 };
 export const catItems = (d: string) => load<Item[]>(`${d}.json`);
-export const media = () => load<Record<string, { i: string[]; ch?: [string, string][] }> & { _base?: string }>("media.json");
+export const media = () => load<Record<string, { i: string[]; ch?: [string, string][] }> & { _base?: string }>("media-full.json");
 export const descs = () => load<Record<string, string>>("desc.json");

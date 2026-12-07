@@ -1,0 +1,25 @@
+name: budpostach media
+on:
+  workflow_dispatch:
+    inputs:
+      target: { description: "Скільки товарів з фото має бути", default: "2000" }
+permissions:
+  contents: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests beautifulsoup4
+      - run: python scripts/bp_scrape.py "${{ inputs.target }}"
+      - run: python scripts/merge_media.py public/data/bp-raw.json
+      - run: |
+          git config user.name "budhub-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add public/data
+          git commit -m "Фото й описи з budpostach (автоматично)" || exit 0
+          git pull --rebase
+          git push
