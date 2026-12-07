@@ -108,7 +108,7 @@ function Cabinet() {
           <p className="text-[14px] text-graphite">Особистий кабінет</p>
           <h1 className="font-display text-[clamp(28px,3vw,40px)] font-semibold tracking-[-0.03em]">Вітаємо, {user.name}</h1>
         </div>
-        <span className="rounded-full bg-leaf-soft px-4 py-2 text-[14px] font-semibold text-leaf">Ваша знижка: до −10% на все</span>
+        <span className="rounded-2xl bg-leaf-soft px-4 py-2 text-[14px] text-leaf"><b>Ваша знижка: до −10% на все</b>{orders.length > 0 && <span className="block text-[13px]">Постійний клієнт: на повторне замовлення — індивідуальна знижка від менеджера</span>}</span>
       </div>
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[["Активні замовлення", String(active.length)], ["Усього замовлень", String(orders.length)], ["Сума покупок", `${fmt(spent)} грн`], ["В обраному / у кошику", `${favs.length} / ${lines.length}`]].map(([t, v]) => (

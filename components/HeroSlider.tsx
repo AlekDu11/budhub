@@ -123,7 +123,7 @@ export function HeroSlider() {
 
       <div className="mt-4 grid gap-3 rounded-[22px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)] sm:grid-cols-2 lg:grid-cols-4">
         {[
-          [I.wallet, "Купуй більше — плати менше", "знижка від кількості і для опту"],
+          [I.wallet, "Купуй більше — плати менше", "знижки постійним клієнтам"],
           [I.truck, "Доставка", "по Києву, області та Україні"],
           [I.shield, "Робота з ПДВ", "повний пакет документів"],
           [I.shield, "Гарантія і повернення", "офіційна гарантія, 14 днів на обмін"],

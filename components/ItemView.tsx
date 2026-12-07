@@ -141,10 +141,7 @@ export function ItemView({ d, it, md0, seo }: { d: TechId; it: Item; md0?: { i: 
             <li className="flex items-start gap-2.5"><Ico d={I.shield} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Офіційна гарантія · обмін і повернення 14 днів</span></li>
           </ul>
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button onClick={() => openCallback(`Оплата частинами: ${name} (арт. ${it.c})`)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-card text-[14px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"><Ico d={I.wallet} className="h-[18px] w-[18px] text-temper" />Оплата частинами</button>
-            <button onClick={() => openCallback(`Знайшли дешевше: ${name} (арт. ${it.c})`)} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-card text-[14px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"><Ico d={I.search} className="h-[18px] w-[18px] text-temper" />Знайшли дешевше?</button>
-          </div>
+          <button onClick={() => openCallback(`Оплата частинами: ${name} (арт. ${it.c})`)} className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-card text-[14px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"><Ico d={I.wallet} className="h-[18px] w-[18px] text-temper" />Оплата частинами</button>
 
           <div className="mt-4 rounded-[20px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)]">
             <div className="flex items-center gap-2 text-[15px] font-semibold"><Ico d={I.wallet} className="h-[18px] w-[18px] text-temper" />Купуй більше — плати менше</div>
@@ -154,15 +151,17 @@ export function ItemView({ d, it, md0, seo }: { d: TechId; it: Item; md0?: { i: 
                 [`від ${TIER_QTY} шт`, fmt(tierPrice(base, it.r)), !user && qty >= TIER_QTY],
                 ["з реєстрацією, будь-яка кількість", fmt(it.r), !!user],
                 [`опт від ${OPT_QTY} шт`, "персональна ціна", false],
+                ["повторне замовлення", "індивідуальна знижка", false],
               ] as [string, string, boolean][]).filter((x, i) => i !== 1 || tierPrice(base, it.r) < base).map(([t, v, on]) => (
                 <li key={t} className={`flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 ${on ? "bg-leaf-soft font-semibold text-leaf" : ""}`}><span>{t}</span><span className="tnum font-semibold">{v}{v.match(/^\d/) ? " грн/шт" : ""}</span></li>
               ))}
             </ul>
+            <p className="mt-3 flex items-start gap-2 rounded-xl bg-temper-soft px-3 py-2.5 text-[13.5px] leading-snug text-temper-deep"><Ico d={I.shield} className="mt-0.5 h-4 w-4 flex-none" />Ми цінуємо постійних клієнтів: на кожне повторне замовлення даємо індивідуальну знижку.</p>
             {!user ? (
               <div className="mt-3 rounded-xl bg-ink p-4 text-white">
                 <p className="text-[15px] font-semibold">Зареєструйтесь за 30 секунд{it.p - it.r > 0 && <> — і заощадите <span className="tnum text-[#7CE0A5]">{fmt((base - it.r) * qty)} грн</span></>}</p>
                 <ul className="mt-2 grid gap-1 text-[13.5px] text-white/80 sm:grid-cols-2">
-                  <li>✓ Ваші ціни на весь каталог</li><li>✓ Особистий кабінет і статуси</li><li>✓ Рахунки з ПДВ для бізнесу</li><li>✓ Оптові ціни від {OPT_QTY} шт</li>
+                  <li>✓ Ваші ціни на весь каталог</li><li>✓ Особистий кабінет і статуси</li><li>✓ Рахунки з ПДВ для бізнесу</li><li>✓ Знижки на повторні замовлення</li>
                 </ul>
                 <Link href="/register" className="mt-3 flex h-11 items-center justify-center rounded-xl bg-leaf text-[15px] font-semibold text-white hover:brightness-110">Отримати свою ціну</Link>
               </div>

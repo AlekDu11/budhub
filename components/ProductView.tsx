@@ -88,7 +88,6 @@ export function ProductView({ p }: { p: Product }) {
                 <button onClick={() => openCallback(`Купити в 1 клік: ${p.name}, ${size.label}, ${qty} ${p.unit}`)} className="h-12 rounded-xl border-2 border-temper text-[16px] font-semibold text-temper hover:bg-temper-soft">Купити в 1 клік</button>
               </div>
               <div className="flex w-full flex-wrap gap-x-5 gap-y-2 text-[14px]">
-                <button onClick={() => openCallback(`Знайшли дешевше: ${p.name}`)} className="font-medium text-temper hover:underline">Знайшли дешевше? Зробимо ціну</button>
                 <a href="#" className="font-medium text-temper hover:underline">Запитати в Telegram</a>
               </div>
             </div>
