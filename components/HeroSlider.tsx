@@ -70,7 +70,7 @@ export function HeroSlider() {
             <Image src={ph(P.motoblock, 700)} alt="" fill sizes="340px" className="-z-10 object-cover opacity-35 mix-blend-luminosity transition-transform duration-700 group-hover:scale-105" />
             <span className="font-display text-[54px] font-semibold leading-none tracking-[-0.05em]">%</span>
             <span className="mt-2 font-display text-[20px] font-semibold leading-tight">Акції тижня</span>
-            <span className="mt-1 text-[14px] text-white/80">Обприскувачі, мотоблоки, арматура</span>
+            <span className="mt-1 text-[14px] text-white/80">Знижки на техніку з наявності</span>
           </Link>
           <Link href="/catalog?d=transport" className="group relative isolate flex min-h-[200px] flex-col justify-end overflow-hidden rounded-[28px] bg-[#161B22] p-6 text-white">
             <Image src={ph(P.truck, 700)} alt="" fill sizes="340px" className="-z-10 object-cover opacity-40 transition-transform duration-700 group-hover:scale-105" />

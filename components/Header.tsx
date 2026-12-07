@@ -138,7 +138,7 @@ export function Header() {
       <div className="bg-leaf text-white">
         <div className="mx-auto flex max-w-[1280px] items-center gap-6 overflow-x-auto whitespace-nowrap px-5 py-2 text-[13.5px] [scrollbar-width:none] font-medium md:px-8">
           <Link href="/register" className="flex items-center gap-2 hover:underline"><span className="rounded bg-white px-1.5 font-semibold text-leaf">−10%</span> на все після реєстрації</Link>
-          <Link href="/promo" className="hover:underline">Акції тижня до −24%</Link>
+          <Link href="/promo" className="hover:underline">Акції та розпродаж</Link>
           <span className="hidden md:inline">Ціни оновлюються щодня</span>
           <span className="hidden lg:inline">Доставка по Києву й Україні</span>
           <span className="ml-auto hidden sm:inline">Пн–Пт 8:00–18:00</span>
