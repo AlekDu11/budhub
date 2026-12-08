@@ -47,8 +47,10 @@ function Slider() {
           <span className={`mt-3.5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[14px] md:mt-6 md:px-6 md:py-3.5 md:text-[15.5px] font-semibold ${s.dark ? "bg-white text-ink" : "bg-temper text-white"}`}><Ico d={I.cart} className="h-5 w-5" />{s.cta ?? "Купити зараз"}</span>
         </div>
         <div className="relative grid h-[150px] place-items-center md:h-[380px]">
-          <span className={`absolute h-[78%] w-[78%] rounded-full blur-2xl ${s.dark ? "bg-white/10" : "bg-white/70"}`} aria-hidden="true" />
-          {md ? <img src={url(md.i[0])} alt={s.title} className={`relative max-h-full max-w-full object-contain transition-transform duration-700 hover:scale-105 ${s.dark ? "drop-shadow-[0_30px_40px_rgba(0,0,0,.45)]" : "mix-blend-multiply"}`} /> : <DirIcon id={s.d} className="relative h-28 w-28 opacity-40" />}
+
+          {md ? (s.dark
+            ? <span className="grid aspect-square h-full max-h-full place-items-center rounded-3xl bg-white p-3 shadow-[0_24px_50px_rgba(0,0,0,.35)] md:p-6"><img src={url(md.i[0])} alt={s.title} className="max-h-full max-w-full object-contain transition-transform duration-700 hover:scale-105" /></span>
+            : <img src={url(md.i[0])} alt={s.title} className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-700 hover:scale-105" />) : <DirIcon id={s.d} className="relative h-28 w-28 opacity-40" />}
         </div>
       </Link>
       <div className="absolute bottom-3 left-5 right-3 flex items-center gap-3 md:bottom-5 md:left-12 md:right-5">
@@ -94,7 +96,7 @@ function CatTiles() {
         const c = techCat(id);
         const md = get(code);
         return (
-          <Link key={id} href={techHref(id)} className="group relative flex aspect-[5/4] w-[42%] flex-none snap-start flex-col overflow-hidden rounded-[18px] p-3.5 md:w-auto md:rounded-[22px] md:p-4" style={{ background: bg }}>
+          <Link key={id} href={techHref(id)} className="group relative flex aspect-[5/4] w-[42%] flex-none snap-start sm:w-[30%] flex-col overflow-hidden rounded-[18px] p-3.5 md:w-auto md:rounded-[22px] md:p-4" style={{ background: bg }}>
             <span className="relative z-10 font-display text-[14.5px] font-semibold leading-tight text-ink md:text-[17px]">{c.name}</span>
             <span className="tnum relative z-10 mt-0.5 text-[12.5px] text-graphite">{techCount(id)} товарів</span>
             <span className="absolute bottom-3 left-[30%] right-3 top-[44%] grid place-items-end">
