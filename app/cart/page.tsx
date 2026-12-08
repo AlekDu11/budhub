@@ -65,23 +65,23 @@ export default function Cart() {
                 {real.map((l) => {
                   const [d, c] = l.c.split(":");
                   return (
-                    <li key={l.c} className="flex flex-wrap items-center gap-4 p-4">
-                      <Link href={itemHref(d, { c: Number(c), n: l.name })} className="grid h-20 w-20 flex-none place-items-center overflow-hidden rounded-xl bg-white shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">
+                    <li key={l.c} className="grid grid-cols-[64px_1fr_auto] items-center gap-x-3 gap-y-2 p-3 md:flex md:flex-wrap md:gap-4 md:p-4">
+                      <Link href={itemHref(d, { c: Number(c), n: l.name })} className="row-span-2 grid h-16 w-16 flex-none place-items-center self-start overflow-hidden rounded-xl bg-white md:h-20 md:w-20 shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">
                         {l.img ? <img src={l.img} alt="" className="h-full w-full object-contain p-1" /> : <Ico d={I.cart} className="h-7 w-7 text-mist" />}
                       </Link>
-                      <div className="min-w-[180px] flex-1">
-                        <Link href={itemHref(d, { c: Number(c), n: l.name })} className="line-clamp-2 text-[15px] font-semibold leading-snug hover:text-temper">{l.name}</Link>
+                      <div className="col-start-2 row-start-1 min-w-0 md:min-w-[180px] md:flex-1">
+                        <Link href={itemHref(d, { c: Number(c), n: l.name })} className="line-clamp-2 text-[14.5px] md:text-[15px] font-semibold leading-snug hover:text-temper">{l.name}</Link>
                       </div>
-                      <div className="flex items-center rounded-xl border border-rule">
+                      <div className="col-start-2 row-start-2 flex w-fit items-center rounded-xl border border-rule">
                         <button onClick={() => setQty(l.c, l.qty - 1)} aria-label="Менше" className="grid h-10 w-9 place-items-center"><Ico d={I.minus} className="h-4 w-4" /></button>
                         <span className="tnum w-10 text-center text-[15px]">{l.qty}</span>
                         <button onClick={() => setQty(l.c, l.qty + 1)} aria-label="Більше" className="grid h-10 w-9 place-items-center"><Ico d={I.plus} className="h-4 w-4" /></button>
                       </div>
-                      <div className="tnum w-28 text-right">
+                      <div className="tnum col-start-3 row-start-2 text-right md:w-28">
                         {priceOf(l) < l.price && <div className="text-[12.5px] text-mist line-through">{fmt(l.price * l.qty)} грн</div>}
                         <div className="text-[17px] font-semibold">{fmt(priceOf(l) * l.qty)} грн</div>
                       </div>
-                      <button onClick={() => removeLine(l.c)} aria-label={`Видалити: ${l.name}`} className="grid h-10 w-10 place-items-center rounded-full text-mist hover:bg-paper hover:text-ink"><Ico d={I.close} className="h-4 w-4" /></button>
+                      <button onClick={() => removeLine(l.c)} aria-label={`Видалити: ${l.name}`} className="col-start-3 row-start-1 grid h-9 w-9 place-items-center self-start justify-self-end rounded-full text-mist hover:bg-paper hover:text-ink md:h-10 md:w-10"><Ico d={I.close} className="h-4 w-4" /></button>
                     </li>
                   );
                 })}
@@ -92,7 +92,7 @@ export default function Cart() {
               </div>
             </section>
 
-            <form noValidate onSubmit={(e) => {
+            <form id="checkout" noValidate onSubmit={(e) => {
               e.preventDefault();
               if (!name.trim()) return setErr("Вкажіть ім'я");
               if (!validPhone(phone)) return setErr("Введіть телефон повністю, наприклад +380 67 123 45 67");
@@ -100,7 +100,7 @@ export default function Cart() {
               saveLead({ name, phone, kind: `Замовлення з кошика №${id}`, note: `${real.map((l) => `${l.name} ×${l.qty}`).join("; ")} · ${fmt(total)} грн · ${delivery}${city ? `, ${city}` : ""} · ${pay}${note ? ` · ${note}` : ""}` });
               saveOrder({ id, at: Date.now(), lines: real.map((l) => ({ ...l, price: priceOf(l) })), total, name, phone, delivery, city, pay, note });
               clearCart(); setDone(id);
-            }} className="self-start rounded-[24px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
+            }} className="scroll-mt-24 self-start rounded-[24px] bg-card p-5 md:p-6 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
               <h2 className="font-display text-[22px] font-semibold">Оформлення</h2>
               <dl className="tnum mt-4 space-y-2 text-[15px]">
                 <div className="flex justify-between"><dt className="text-graphite">Товарів</dt><dd>{real.reduce((s, l) => s + l.qty, 0)} шт</dd></div>
@@ -130,6 +130,10 @@ export default function Cart() {
               <button className="mt-5 h-13 w-full rounded-xl bg-temper py-4 text-[16px] font-semibold text-white hover:bg-temper-deep">Підтвердити замовлення</button>
               <p className="mt-3 text-center text-[12.5px] text-mist">Менеджер підтвердить наявність і остаточну суму</p>
             </form>
+            <div className="fixed inset-x-0 bottom-[62px] z-30 flex items-center gap-3 border-t border-rule bg-card/95 px-4 py-2.5 backdrop-blur md:hidden">
+              <span className="tnum flex-1 font-display text-[20px] font-semibold">{fmt(total)} грн</span>
+              <a href="#checkout" onClick={(e) => { e.preventDefault(); document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth" }); }} className="flex h-11 items-center rounded-xl bg-temper px-5 text-[15px] font-semibold text-white">Оформити</a>
+            </div>
           </div>
         )}
       </main>
