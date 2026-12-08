@@ -106,8 +106,8 @@ function Catalog() {
   const heroImg = tech ? ({ agro: P.tractor, transport: P.atv, garden: P.sprayer, gen: P.warehouse, water: P.pump } as Record<string, string>)[tech.id] : co?.hero;
 
   if (!raw && !f && !sp.get("q")) return (
-    <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
-      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / Каталог</nav>
+    <main className="mx-auto max-w-[1280px] px-4 pt-4 md:px-8 md:pt-6">
+      <nav className="text-[13px] md:text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / Каталог</nav>
       <h1 className="mt-4 font-display text-[clamp(30px,3.4vw,46px)] font-semibold tracking-[-0.03em]">Каталог товарів</h1>
       <p className="tnum mt-2 text-[16px] text-graphite">{fmtN(totalCount)} товарів у {techCats.length} розділах</p>
       <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -126,14 +126,15 @@ function Catalog() {
     <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
       <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {tech ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {tech.name}</> : dir ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {dir.short}</> : "Каталог"}</nav>
 
-      <div className="relative isolate mt-4 overflow-hidden rounded-[24px] bg-ink px-6 py-8 text-white md:px-10 md:py-10">
+      <h1 className="mt-2 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] md:hidden">{title}</h1>
+      <div className="relative isolate mt-4 hidden overflow-hidden rounded-[24px] bg-ink px-6 py-8 text-white md:block md:px-10 md:py-10">
         <Image src={ph(heroImg ?? "1697698532634-ea59b636ccea", 1600)} alt="" fill priority sizes="1280px" className="-z-10 object-cover opacity-45" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(14,17,22,.9),rgba(14,17,22,.2))]" />
         <h1 className="font-display text-[clamp(30px,3.6vw,46px)] font-semibold leading-none tracking-[-0.03em]">{title}</h1>
         <p className="mt-3 max-w-[56ch] text-[16px] text-white/80">{tech ? `${tech.subs.map((x) => x.n.toLowerCase()).slice(0, 6).join(", ")} — з наявності, ціни щодня.` : dir ? dir.text : "Шість напрямків в одному кошику: метал, фасади, будматеріали, агро, мото і вело."}</p>
       </div>
 
-      <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:-mx-8 md:px-8">
+      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-8 md:mt-4 md:px-8">
         {[{ id: null as string | null, short: "Усі товари" }, ...techCats.map((c) => ({ id: c.id as string, short: c.short })), ...directions.filter((x) => !["agro", "moto", "velo"].includes(x.id))].map((x) => {
           const on = (raw ?? null) === x.id;
           return (

@@ -199,18 +199,18 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const visSubs = allSubs || subList.length <= LIM + 1 ? subList : subList.filter((sb, i) => i < LIM || subs.includes(sb.n));
   const more = subList.length - visSubs.length;
   const moreBtn = subList.length > LIM + 1 && (
-    <button onClick={() => setAllSubs(!allSubs)} aria-expanded={allSubs} className={`flex items-center justify-center gap-1.5 rounded-xl px-3.5 text-[14px] font-semibold text-temper hover:bg-temper-soft ${cat.auto ? "h-10" : "rounded-2xl p-3 shadow-[inset_0_0_0_1px_var(--color-rule)]"}`}>
+    <button onClick={() => setAllSubs(!allSubs)} aria-expanded={allSubs} className={`flex flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-[14px] font-semibold text-temper hover:bg-temper-soft ${cat.auto ? "h-10" : "rounded-2xl p-3 shadow-[inset_0_0_0_1px_var(--color-rule)]"}`}>
       {allSubs ? "Згорнути" : `Ще ${more}`}<Ico d={allSubs ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="h-4 w-4" />
     </button>
   );
   return (
     <>
     {cat.auto ? (
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className={`mt-4 flex gap-2 md:mt-6 md:flex-wrap ${allSubs ? "flex-wrap" : "-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0"}`}>
         {visSubs.map((sb) => {
           const on = subs.length === 1 && subs[0] === sb.n;
           return (
-            <button key={sb.n} onClick={() => setSubs(on ? [] : [sb.n])} aria-pressed={on} className={`flex h-10 items-center gap-2 rounded-xl px-3.5 text-[14px] font-semibold ${on ? "bg-temper text-white" : "bg-card shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
+            <button key={sb.n} onClick={() => setSubs(on ? [] : [sb.n])} aria-pressed={on} className={`flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-[14px] font-semibold ${on ? "bg-temper text-white" : "bg-card shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
               {sb.n}<span className={`tnum text-[12px] ${on ? "text-white/75" : "text-mist"}`}>{subCounts.get(sb.n)}</span>
             </button>
           );
@@ -218,7 +218,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
         {moreBtn}
       </div>
     ) : (
-    <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-7">
+    <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 md:mt-6 md:grid-cols-6 xl:grid-cols-7">
       {visSubs.map((sb) => {
         const on = subs.length === 1 && subs[0] === sb.n;
         return (
