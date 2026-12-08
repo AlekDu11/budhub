@@ -15,7 +15,7 @@ export const techCats: TechCat[] = (tax.cats as Raw[]).filter((c) => !c.hidden).
 });
 export const isTechId = (x: string | null | undefined): x is TechId => !!x && techCats.some((c) => c.id === x);
 export const techCat = (id: TechId) => techCats.find((c) => c.id === id)!;
-export const techImg = (p: string) => (p ? (p.startsWith("http") ? p : tax.base + p) : "");
+export const techImg = (p: string) => (p ? (p.startsWith("http") || p.startsWith("/") ? p : tax.base + p) : "");
 export const techCount = (id: string) => m.counts[id] ?? 0;
 export const totalCount = Object.values(m.counts).reduce((a, b) => a + b, 0);
 export const subCount = (id: string, sub: string) => m.subs?.[id]?.[sub] ?? 0;

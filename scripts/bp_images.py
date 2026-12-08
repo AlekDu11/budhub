@@ -23,6 +23,22 @@ def conv(code, k, src):
     except Exception:
         return None
 
+# subcategory pictures of the catalog menu (lib/taxonomy.json)
+TAX = "lib/taxonomy.json"; tax = json.load(open(TAX)); os.makedirs("public/img/cat", exist_ok=True)
+for cat in tax["cats"]:
+    for sb in cat.get("subs", []):
+        src = sb.get("img", "")
+        if not src or src.startswith("/"): continue
+        dst = "public/img/cat/" + os.path.basename(src).rsplit(".", 1)[0] + ".webp"
+        try:
+            if not os.path.exists(dst):
+                im = Image.open(io.BytesIO(S.get(src if src.startswith("http") else tax["base"] + src, timeout=30).content)).convert("RGBA")
+                im.save(dst, "WEBP", quality=80, method=6)
+            sb["img"] = "/" + dst.removeprefix("public/")
+        except Exception as e:
+            print("cat img failed", src, e)
+json.dump(tax, open(TAX, "w"), ensure_ascii=False, indent=1)
+
 jobs = [(c, k, s) for c, v in full.items() if c != "_base" for k, s in enumerate(v["i"][:MAXN])]
 res = {}
 with cf.ThreadPoolExecutor(12) as ex:
