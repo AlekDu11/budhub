@@ -266,24 +266,24 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
       </aside>
 
       <section>
-        <button onClick={() => setShowF(true)} className="mb-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-card text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] lg:hidden"><Ico d="M4 6h16M7 12h10M10 18h4" />Фільтри{subs.length + brands.length + (onlySale ? 1 : 0) + (onlyPhoto ? 1 : 0) > 0 && <span className="rounded-full bg-temper px-2 text-[12px] text-white">{subs.length + brands.length + (onlySale ? 1 : 0) + (onlyPhoto ? 1 : 0)}</span>}</button>
         <div className="mb-4 hidden flex-wrap items-center gap-2 rounded-2xl bg-temper-soft px-4 py-3 text-[14px] text-temper-deep md:flex">
           <Ico d={I.truck} className="h-5 w-5" />
           Ціни і наявність актуальні на {meta?.updated ?? priceDate}. Відправка Новою Поштою за 1–3 дні.
         </div>
         {!user && (
-          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-leaf-soft px-5 py-3.5">
-            <p className="min-w-[240px] flex-1 text-[14.5px] text-leaf">Після реєстрації — до −10% на кожен товар, рахунки і статуси в Telegram.</p>
+          <div className="mb-4 flex items-center gap-3 rounded-2xl bg-leaf-soft px-4 py-2.5 md:flex-wrap md:px-5 md:py-3.5">
+            <p className="flex-1 text-[13.5px] text-leaf md:min-w-[240px] md:text-[14.5px]">Після реєстрації — до −10% на кожен товар, рахунки і статуси в Telegram.</p>
             <Link href="/register" className="rounded-xl bg-leaf px-4 py-2 text-[14px] font-semibold text-white hover:brightness-110">Отримати знижку</Link>
           </div>
         )}
-        <div className="mb-4 flex flex-wrap items-center gap-3">
-          <span className="tnum text-[14px] text-graphite">{items ? `${list.length} товарів` : "Завантажуємо каталог…"}</span>
-          <label htmlFor="rsort" className="ml-auto text-[14px] text-graphite">Сортування</label>
-          <select id="rsort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 rounded-xl border border-rule bg-card px-3 text-[14px]">
+        <div className="mb-4 flex flex-wrap items-center gap-2 md:gap-3">
+          <button onClick={() => setShowF(true)} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-card text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] lg:hidden"><Ico d="M4 6h16M7 12h10M10 18h4" />Фільтри{subs.length + brands.length + (onlySale ? 1 : 0) + (onlyPhoto ? 1 : 0) > 0 && <span className="rounded-full bg-temper px-2 text-[12px] text-white">{subs.length + brands.length + (onlySale ? 1 : 0) + (onlyPhoto ? 1 : 0)}</span>}</button>
+          <span className="tnum hidden text-[14px] text-graphite lg:inline">{items ? `${list.length} товарів` : "Завантажуємо каталог…"}</span>
+          <label htmlFor="rsort" className="ml-auto hidden text-[14px] text-graphite lg:inline">Сортування</label>
+          <select id="rsort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 flex-1 rounded-xl border border-rule bg-card px-3 text-[14px] lg:flex-none">
             <option value="pop">Популярні</option><option value="cheap">Спочатку дешевші</option><option value="dear">Спочатку дорожчі</option><option value="new">Новинки</option><option value="sale">Спочатку розпродаж</option>
           </select>
-          <div className="flex rounded-xl bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)]" role="group" aria-label="Вигляд каталогу">
+          <div className="hidden rounded-xl bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)] md:flex" role="group" aria-label="Вигляд каталогу">
             <button onClick={() => setView("grid")} aria-pressed={view === "grid"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "grid" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.grid} className="h-4 w-4" />Картки</button>
             <button onClick={() => setView("table")} aria-pressed={view === "table"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "table" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.rows} className="h-4 w-4" />Таблиця (опт)</button>
           </div>
