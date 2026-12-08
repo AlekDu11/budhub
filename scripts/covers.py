@@ -4,6 +4,8 @@ import json, glob, os
 D = "public/data"
 SKIP = {"meta.json", "media.json", "media-full.json", "search.json", "promo.json", "new.json", "hits.json", "desc.json", "bp-raw.json", "covers.json"}
 media = json.load(open(f"{D}/media.json"))
+# hand-picked covers where the most popular product is not typical for the section
+PICK = {"gen": 44907, "climate": 131290, "transport": 146827, "tools": 138116}
 out = {}
 for f in sorted(glob.glob(f"{D}/*.json")):
     if os.path.basename(f) in SKIP: continue
@@ -14,6 +16,7 @@ for f in sorted(glob.glob(f"{D}/*.json")):
         img = media[str(x["c"])]["i"][0]
         c.setdefault("_", img)
         c.setdefault(x["s"], img)
+    if d in PICK and str(PICK[d]) in media: c["_"] = media[str(PICK[d])]["i"][0]
     out[d] = c
 json.dump(out, open(f"{D}/covers.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print({k: len(v) for k, v in out.items()})
