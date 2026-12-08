@@ -81,7 +81,7 @@ function SideBanner({ href, code, bg, chip, title, sub, dark }: { href: string; 
         <span className={`mt-1.5 hidden text-[13.5px] md:block ${dark ? "text-white/75" : "text-graphite"}`}>{sub}</span>
       </span>
       <span className={`absolute bottom-3 right-3 grid aspect-square h-[46%] place-items-center overflow-hidden rounded-2xl md:top-1/2 md:h-[72%] md:max-h-[150px] md:-translate-y-1/2 ${dark ? "bg-white p-2 shadow-[0_12px_30px_rgba(0,0,0,.25)]" : ""}`}>
-        {md && <img src={url(md.i[0])} alt="" className={`max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105 ${dark ? "" : "mix-blend-multiply"}`} />}
+        {md && <img src={url(md.i[0])} alt="" className={`h-full w-full object-contain transition-transform duration-500 group-hover:scale-105 ${dark ? "" : "mix-blend-multiply"}`} />}
       </span>
     </Link>
   );
@@ -99,8 +99,8 @@ function CatTiles() {
           <Link key={id} href={techHref(id)} className="group relative flex aspect-[5/4] w-[42%] flex-none snap-start sm:w-[30%] flex-col overflow-hidden rounded-[18px] p-3.5 md:w-auto md:rounded-[22px] md:p-4" style={{ background: bg }}>
             <span className="relative z-10 font-display text-[14.5px] font-semibold leading-tight text-ink md:text-[17px]">{c.name}</span>
             <span className="tnum relative z-10 mt-0.5 text-[12.5px] text-graphite">{techCount(id)} товарів</span>
-            <span className="absolute bottom-3 left-[30%] right-3 top-[44%] grid place-items-end">
-              {md ? <img src={url(md.i[0])} alt="" className="max-h-full max-w-full object-contain object-right-bottom mix-blend-multiply transition-transform duration-500 group-hover:scale-110" /> : <DirIcon id={id} className="h-14 w-14 text-temper/50" />}
+            <span className="absolute bottom-3 left-[28%] right-3 top-[46%]">
+              {md ? <img src={url(md.i[0])} alt="" className="h-full w-full object-contain object-right-bottom mix-blend-multiply transition-transform duration-500 group-hover:scale-110" /> : <DirIcon id={id} className="h-14 w-14 text-temper/50" />}
             </span>
           </Link>
         );
