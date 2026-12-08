@@ -73,13 +73,13 @@ function SideBanner({ href, code, bg, chip, title, sub, dark }: { href: string; 
   const md = get(code);
   return (
     <Link href={href} className={`group relative isolate flex min-h-[132px] overflow-hidden rounded-[20px] p-4 md:min-h-[200px] md:rounded-[28px] md:p-6 ${dark ? "text-white" : "text-ink"}`} style={{ background: bg }}>
-      <span className="relative z-10 flex max-w-[62%] flex-col md:max-w-[58%]">
+      <span className="relative z-10 flex max-w-full flex-col md:max-w-[58%]">
         <span className={`w-fit rounded-full px-2 py-0.5 text-[11px] md:px-3 md:py-1 md:text-[12.5px] font-semibold ${dark ? "bg-white/15" : "bg-white/80"}`}>{chip}</span>
         <span className="mt-2 font-display text-[15px] font-semibold leading-tight md:mt-3 md:text-[22px]">{title}</span>
         <span className={`mt-1.5 hidden text-[13.5px] md:block ${dark ? "text-white/75" : "text-graphite"}`}>{sub}</span>
       </span>
-      <span className="absolute bottom-3 right-3 top-3 grid w-[45%] place-items-center">
-        {md && <img src={url(md.i[0])} alt="" className={`max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-110 ${dark ? "drop-shadow-[0_20px_30px_rgba(0,0,0,.4)]" : "mix-blend-multiply"}`} />}
+      <span className="absolute bottom-2 right-2 grid h-[46%] w-[34%] place-items-center md:bottom-3 md:right-3 md:top-3 md:h-auto md:w-[45%]">
+        {md && <img src={url(md.i[0])} alt="" className={`max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-110 ${dark ? "rounded-lg drop-shadow-[0_20px_30px_rgba(0,0,0,.4)]" : "mix-blend-multiply"}`} />}
       </span>
     </Link>
   );
