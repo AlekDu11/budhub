@@ -159,6 +159,25 @@ const quick = [
   { href: "/contacts", label: "Контакти", tone: "" },
 ];
 
+/** Phone navigation: five fixed tabs at the bottom, where the thumb reaches. */
+function TabBar({ path, onCatalog, cart, user }: { path: string; onCatalog: () => void; cart: number; user: boolean }) {
+  const cls = (on: boolean) => `flex flex-1 flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium ${on ? "text-temper" : "text-graphite"}`;
+  return (
+    <nav aria-label="Навігація" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-rule bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <Link href="/" className={cls(path === "/")}><Ico d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5" className="h-6 w-6" />Головна</Link>
+      <button onClick={onCatalog} className={cls(path.startsWith("/catalog"))}><Ico d={I.menu} className="h-6 w-6" />Каталог</button>
+      <button onClick={() => window.dispatchEvent(new Event("budhub:assistant"))} className={cls(false)}>
+        <span className="-mt-5 grid h-12 w-12 place-items-center rounded-full bg-temper text-white shadow-[0_8px_20px_rgba(35,67,196,.35)]"><Ico d={I.sparkle} className="h-6 w-6" /></span>Помічник
+      </button>
+      <Link href="/cart" className={`relative ${cls(path === "/cart")}`}>
+        <Ico d={I.cart} className="h-6 w-6" />Кошик
+        {cart > 0 && <span className="tnum absolute left-1/2 top-1 ml-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-leaf px-1 text-[10.5px] font-semibold text-white">{cart}</span>}
+      </Link>
+      <Link href={user ? "/cabinet" : "/register?login=1"} className={cls(path === "/cabinet" || path === "/register")}><Ico d={I.user} className="h-6 w-6" />{user ? "Кабінет" : "Увійти"}</Link>
+    </nav>
+  );
+}
+
 export function Header() {
   const { user, cart, favs, cmp } = useAuth();
   const [menu, setMenu] = useState(false);
@@ -167,7 +186,7 @@ export function Header() {
   return (
     <>
       {/* promo strip */}
-      <div className="bg-leaf text-white">
+      <div className="hidden bg-leaf text-white md:block">
         <div className="mx-auto flex max-w-[1280px] items-center gap-6 overflow-x-auto whitespace-nowrap px-5 py-2 text-[13.5px] [scrollbar-width:none] font-medium md:px-8">
           <Link href="/register" className="flex items-center gap-2 hover:underline"><span className="rounded bg-white px-1.5 font-semibold text-leaf">−10%</span> на все після реєстрації</Link>
           <Link href="/promo" className="hover:underline">Акції та розпродаж</Link>
@@ -178,7 +197,7 @@ export function Header() {
       </div>
 
       <header className="sticky top-0 z-40 bg-ink text-white shadow-[0_1px_0_rgba(255,255,255,.06)]">
-        <div className="mx-auto flex max-w-[1280px] items-center gap-4 px-5 py-3 md:gap-6 md:px-8">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-4 px-4 py-2 md:gap-6 md:px-8 md:py-3">
           <Logo light />
           <div className="hidden flex-1 md:flex"><SearchBox dark /></div>
           <div className="ml-auto flex items-center gap-1.5 md:ml-0">
@@ -186,8 +205,9 @@ export function Header() {
               <a href="tel:+380000000000" className="tnum block font-display text-[17px] font-semibold">+38 (0__) ___-__-__</a>
               <button onClick={() => openCallback()} className="text-[13px] text-[#9DB4FF] hover:underline">Зворотний дзвінок</button>
             </div>
-            <a href="#" aria-label="Написати в Telegram" className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10"><Ico d={I.tg} /></a>
-            <Link href={user ? "/cabinet" : "/register?login=1"} aria-label={user ? "Кабінет" : "Увійти"} className="flex h-11 items-center gap-2 rounded-full px-2.5 hover:bg-white/10">
+            <a href="tel:+380000000000" aria-label="Подзвонити" className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10 md:hidden"><Ico d={I.phone} /></a>
+            <a href="#" aria-label="Написати в Telegram" className="hidden h-11 w-11 md:grid place-items-center rounded-full hover:bg-white/10"><Ico d={I.tg} /></a>
+            <Link href={user ? "/cabinet" : "/register?login=1"} aria-label={user ? "Кабінет" : "Увійти"} className="hidden h-11 md:flex items-center gap-2 rounded-full px-2.5 hover:bg-white/10">
               <Ico d={I.user} /><span className="hidden text-[14px] font-medium lg:inline">{user ? user.name.split(" ")[0] : "Увійти"}</span>
             </Link>
             <Link href="/compare" aria-label={`Порівняння: ${cmp.length}`} className="relative hidden h-11 w-11 place-items-center rounded-full hover:bg-white/10 sm:grid">
@@ -198,14 +218,14 @@ export function Header() {
               <Ico d={I.heart} />
               {favs.length > 0 && <span className="tnum absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-temper px-1 text-[11px] font-semibold">{favs.length}</span>}
             </Link>
-            <Link href="/cart" aria-label={`Кошик, товарів: ${cart}`} className="relative grid h-11 w-11 place-items-center rounded-full hover:bg-white/10">
+            <Link href="/cart" aria-label={`Кошик, товарів: ${cart}`} className="relative hidden h-11 md:grid w-11 place-items-center rounded-full hover:bg-white/10">
               <Ico d={I.cart} />
               <span className="tnum absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-leaf px-1 text-[11px] font-semibold">{cart}</span>
             </Link>
           </div>
         </div>
-        <div className="flex px-5 pb-3 md:hidden"><SearchBox dark id="hqm" /></div>
-        <div className="border-t border-white/[.07] bg-[#161B22]">
+        <div className="flex px-4 pb-2.5 md:hidden"><SearchBox dark id="hqm" /></div>
+        <div className="hidden border-t border-white/[.07] bg-[#161B22] md:block">
           <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-5 py-2 md:px-8">
             <button onClick={() => setMenu(true)} className="flex h-10 flex-none items-center gap-2 rounded-xl bg-temper px-4 text-[15px] font-semibold hover:bg-temper-deep">
               <Ico d={I.menu} /> Каталог товарів
@@ -221,6 +241,7 @@ export function Header() {
         </div>
       </header>
       {menu && <MegaMenu onClose={() => setMenu(false)} />}
+      <TabBar path={path} onCatalog={() => setMenu(true)} cart={cart} user={!!user} />
     </>
   );
 }

@@ -25,10 +25,10 @@ export default function Home() {
         <HomeShop part="top" />
 
         {/* REGISTRATION BANNER */}
-        <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
-          <div className="relative isolate grid items-center gap-6 overflow-hidden rounded-[28px] bg-leaf p-7 text-white md:grid-cols-[auto_1fr_auto] md:gap-10 md:p-10">
+        <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14">
+          <div className="relative isolate grid items-center gap-4 overflow-hidden rounded-[22px] bg-leaf p-5 md:gap-6 md:rounded-[28px] md:p-7 text-white md:grid-cols-[auto_1fr_auto] md:gap-10 md:p-10">
             <Image src={ph(P.warehouse, 1400)} alt="" fill sizes="1280px" className="-z-10 object-cover opacity-20 mix-blend-luminosity" />
-            <div className="font-display text-[clamp(56px,7vw,96px)] font-semibold leading-none tracking-[-0.05em]">−10%</div>
+            <div className="font-display text-[clamp(44px,7vw,96px)] font-semibold leading-none tracking-[-0.05em]">−10%</div>
             <div>
               <p className="font-display text-[clamp(22px,2.2vw,28px)] font-semibold leading-tight tracking-[-0.02em]">Зареєструйтесь, і всі ціни для вас стануть на 10% нижчими</p>
               <p className="mt-2 text-[16px] text-white/85">Телефон та ім'я, 30 секунд. Особистий кабінет, рахунки й статуси замовлень у Telegram.</p>
@@ -40,7 +40,7 @@ export default function Home() {
         <HomeShop part="bottom" />
 
         {/* SERVICES as banners */}
-        <Sec id="services">
+        <Sec id="services" className="hidden md:block">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <H2>Послуги</H2>
             <CallButton topic="Послуги" className="text-[15px] font-semibold text-temper hover:underline">Замовити розрахунок</CallButton>
@@ -66,7 +66,7 @@ export default function Home() {
         </Sec>
 
         {/* CLIENTS */}
-        <Sec id="clients">
+        <Sec id="clients" className="hidden md:block">
           <H2>Для кого ми працюємо</H2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {[
@@ -88,7 +88,7 @@ export default function Home() {
         </Sec>
 
         {/* TELEGRAM */}
-        <Sec>
+        <Sec className="hidden md:block">
           <div className="grid items-center gap-10 overflow-hidden rounded-[28px] bg-ink p-7 text-white md:p-12 lg:grid-cols-[1.1fr_1fr]">
             <div>
               <span className="rounded-full bg-[#229ED9] px-3 py-1 text-[13px] font-semibold">Telegram-бот</span>
@@ -116,7 +116,7 @@ export default function Home() {
         </Sec>
 
         {/* HOW WE WORK */}
-        <section id="delivery" className="mt-16 scroll-mt-28 bg-ink py-20 text-white">
+        <section id="delivery" className="mt-16 hidden scroll-mt-28 bg-ink py-20 text-white md:block">
           <div className="mx-auto max-w-[1280px] px-5 md:px-8">
             <H2 light>Як ми працюємо</H2>
             <ol className="mt-12 grid gap-10 md:grid-cols-4">

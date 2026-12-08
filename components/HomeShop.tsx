@@ -22,10 +22,10 @@ function TrendTile({ x }: { x: Trend }) {
   const { get, url } = useMedia();
   const md = get(x.code);
   return (
-    <Link href={x.href} className={`group relative isolate flex overflow-hidden rounded-[24px] p-6 ${x.big ? "min-h-[320px] flex-col justify-between md:row-span-2" : "min-h-[150px] items-center"}`} style={{ background: x.bg }}>
+    <Link href={x.href} className={`group relative isolate flex w-[78%] flex-none snap-start overflow-hidden rounded-[20px] p-5 md:w-auto md:rounded-[24px] md:p-6 ${x.big ? "min-h-[180px] flex-col justify-between md:min-h-[320px] md:row-span-2" : "min-h-[180px] items-center md:min-h-[150px]"}`} style={{ background: x.bg }}>
       <div className={`relative z-10 ${x.big ? "max-w-[60%]" : "max-w-[58%]"}`}>
-        {x.big && <span className="rounded-full bg-white/80 px-3 py-1 text-[12.5px] font-semibold text-ink">Зараз у тренді</span>}
-        <h3 className={`font-display font-semibold leading-[1.05] tracking-[-0.02em] text-ink ${x.big ? "mt-4 text-[clamp(26px,2.6vw,36px)]" : "text-[20px]"}`}>{x.t}</h3>
+        {x.big && <span className="hidden rounded-full bg-white/80 md:inline px-3 py-1 text-[12.5px] font-semibold text-ink">Зараз у тренді</span>}
+        <h3 className={`font-display font-semibold leading-[1.05] tracking-[-0.02em] text-ink ${x.big ? "text-[20px] md:mt-4 md:text-[clamp(26px,2.6vw,36px)]" : "text-[20px]"}`}>{x.t}</h3>
         <p className="mt-1.5 text-[14px] text-graphite">{x.s}</p>
         <span className="mt-3 inline-flex items-center gap-1 rounded-xl bg-ink px-3.5 py-2 text-[13.5px] font-semibold text-white group-hover:bg-temper">{x.from}<Ico d={I.chev} className="h-4 w-4" /></span>
       </div>
@@ -51,28 +51,28 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
     const pop = (items ?? []).filter((x) => x.q > 0).sort((a, b) => photo(b) - photo(a) || b.w - a.w).slice(0, 12).map((it) => ({ it, d: tabs[tab].id }));
     return (
       <>
-        <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
+        <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Зимовий сезон: що зараз шукають</h2>
               <p className="mt-1 text-[14.5px] text-graphite">Тепло, світло і свято — з наявності на складах</p>
             </div>
           </div>
-          <div className="grid gap-3 md:grid-cols-3 md:grid-rows-2" key={String(ready)}>
+          <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:grid-rows-2 md:gap-3 md:overflow-visible md:px-0" key={String(ready)}>
             {trends.map((x) => <TrendTile key={x.t} x={x} />)}
           </div>
         </section>
 
         <ItemRail title="Розпродаж" note={`Товари з розпродажу в наявності · ціни на ${priceDate}`} href="/promo" list={byPhoto(promo, 12, 500)} />
 
-        <section id="directions" className="mx-auto max-w-[1280px] scroll-mt-36 px-5 pt-14 md:px-8">
+        <section id="directions" className="mx-auto max-w-[1280px] scroll-mt-36 px-4 pt-10 md:px-8 md:pt-14">
           <div className="mb-5">
             <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Наші напрямки</h2>
             <p className="mt-1 text-[14.5px] text-graphite">Скоро на сайті: металопрокат, фасадні системи і будматеріали з доставкою на об'єкт</p>
           </div>
-          <div className="grid gap-3 md:grid-cols-3">
+          <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-3 md:overflow-visible md:px-0">
             {companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => (
-              <Link key={c.id} href={c.href} className="group relative isolate flex min-h-[220px] flex-col justify-end overflow-hidden rounded-[24px] p-6 text-white">
+              <Link key={c.id} href={c.href} className="group relative isolate flex min-h-[190px] w-[78%] flex-none snap-start flex-col justify-end overflow-hidden rounded-[20px] p-5 text-white md:min-h-[220px] md:w-auto md:rounded-[24px] md:p-6">
                 <img src={ph(c.hero, 800)} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(14,17,22,.05),rgba(14,17,22,.8))]" />
                 <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-[12.5px] font-semibold text-ink">Скоро</span>
@@ -84,7 +84,7 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
           </div>
         </section>
 
-        <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8" key={`pop${ready}`}>
+        <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14" key={`pop${ready}`}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Популярне за розділами</h2>
             <Link href={techHref(tabs[tab].id)} className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Увесь розділ <Ico d={I.chev} className="h-4 w-4" /></Link>
@@ -107,7 +107,7 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
   }
   return (
     <>
-      <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
+      <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Каталог товарів</h2>

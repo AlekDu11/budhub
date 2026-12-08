@@ -168,6 +168,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const [view, setView] = useState<"grid" | "table">("grid");
   const [page, setPage] = useState(1);
   const [allSubs, setAllSubs] = useState(false);
+  const [showF, setShowF] = useState(false);
   useEffect(() => { setSubs(sub0 ? [sub0] : []); setBrands([]); setPage(1); }, [d, sub0]);
   useEffect(() => setPage(1), [q, subs, brands, onlyStock, onlySale, onlyPhoto, sort]);
 
@@ -234,11 +235,13 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     </div>
     )}
     <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
-      <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto">
+      <aside className={`${showF ? "fixed inset-0 z-[60] overflow-y-auto pb-24" : "hidden"} self-start bg-card p-5 lg:block lg:rounded-2xl lg:shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto`}>
         <div className="flex items-center justify-between">
           <span className="font-display text-[18px] font-semibold">Фільтр</span>
-          <button onClick={() => { setSubs([]); setBrands([]); setQ(""); setOnlySale(false); }} className="text-[13.5px] text-temper hover:underline">Скинути</button>
+          <button onClick={() => { setSubs([]); setBrands([]); setQ(""); setOnlySale(false); setOnlyPhoto(false); }} className="ml-auto text-[13.5px] text-temper hover:underline lg:ml-0">Скинути</button>
+          <button onClick={() => setShowF(false)} aria-label="Закрити фільтр" className="ml-3 grid h-10 w-10 place-items-center rounded-full bg-paper lg:hidden"><Ico d={I.close} /></button>
         </div>
+        {showF && <button onClick={() => setShowF(false)} className="fixed inset-x-4 bottom-4 z-[61] h-12 rounded-xl bg-temper text-[15px] font-semibold text-white lg:hidden">Показати {list.length} товарів</button>}
         <label htmlFor="rq" className="mt-4 block text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Пошук</label>
         <input id="rq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Назва або модель" className="mt-2 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
         {[["Категорія", "s", subs, setSubs], ["Бренд", "b", brands, setBrands]].map(([t, key, arr, set]) => (
@@ -263,7 +266,8 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
       </aside>
 
       <section>
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl bg-temper-soft px-4 py-3 text-[14px] text-temper-deep">
+        <button onClick={() => setShowF(true)} className="mb-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-card text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] lg:hidden"><Ico d="M4 6h16M7 12h10M10 18h4" />Фільтри{subs.length + brands.length + (onlySale ? 1 : 0) + (onlyPhoto ? 1 : 0) > 0 && <span className="rounded-full bg-temper px-2 text-[12px] text-white">{subs.length + brands.length + (onlySale ? 1 : 0) + (onlyPhoto ? 1 : 0)}</span>}</button>
+        <div className="mb-4 hidden flex-wrap items-center gap-2 rounded-2xl bg-temper-soft px-4 py-3 text-[14px] text-temper-deep md:flex">
           <Ico d={I.truck} className="h-5 w-5" />
           Ціни і наявність актуальні на {meta?.updated ?? priceDate}. Відправка Новою Поштою за 1–3 дні.
         </div>

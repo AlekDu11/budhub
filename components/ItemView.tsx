@@ -253,7 +253,7 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
         </div>
       )}
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-card/95 px-5 py-3 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-[62px] z-40 border-t border-rule bg-card/95 px-4 py-2.5 backdrop-blur md:bottom-0 lg:hidden">
         <div className="flex items-center gap-3">
           <span className="tnum flex-1 font-display text-[22px] font-semibold">{fmt(price)} грн{!user && <Link href="/register" className="block font-sans text-[12.5px] font-semibold text-leaf">{fmt(it.r)} грн з реєстрацією</Link>}</span>
           <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined, qty)); setAdded(true); setPop(true); }} className="flex h-12 items-center gap-2 rounded-xl bg-temper px-6 text-[15px] font-semibold text-white"><Ico d={I.cart} className="h-5 w-5" />В кошик</button>

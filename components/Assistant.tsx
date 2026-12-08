@@ -46,6 +46,7 @@ function answer(q: string, idx: Hit[] | null): Msg {
 /** AI consultant: instant answers to popular questions and product picks from the catalog. */
 export function Assistant() {
   const [open, setOpen] = useState(false);
+  useEffect(() => { const o = () => setOpen(true); window.addEventListener("budhub:assistant", o); return () => window.removeEventListener("budhub:assistant", o); }, []);
   const [msgs, setMsgs] = useState<Msg[]>([{ text: "Вітаю! Я консультант 3Д БудТорг. Допоможу підібрати техніку, розповім про доставку, оплату і знижки. Що вас цікавить?" }]);
   const [q, setQ] = useState("");
   const [typing, setTyping] = useState(false);
@@ -71,7 +72,7 @@ export function Assistant() {
   };
 
   return (
-    <div className="fixed bottom-24 right-5 lg:bottom-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-20 right-3 z-50 flex flex-col items-end gap-3 md:bottom-5 md:right-5">
       {open && (
         <div role="dialog" aria-label="Особистий помічник" className="flex h-[min(600px,calc(100vh-120px))] w-[min(380px,calc(100vw-40px))] flex-col overflow-hidden rounded-[24px] bg-card shadow-[0_30px_70px_-15px_rgba(14,17,22,.45)] ring-1 ring-rule">
           <div className="flex items-center gap-3 bg-ink px-4 py-3.5 text-white">
@@ -119,7 +120,7 @@ export function Assistant() {
           </div>
         </div>
       )}
-      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Особистий помічник: допоможе підібрати товар і заощадити" className="flex h-14 items-center gap-2.5 rounded-full bg-[linear-gradient(135deg,#2343C4,#18308F)] pl-2 pr-5 text-[15px] font-semibold text-white shadow-[0_12px_32px_-8px_rgba(35,67,196,.6)] hover:brightness-110">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Особистий помічник: допоможе підібрати товар і заощадити" className="max-md:hidden flex h-14 items-center gap-2.5 rounded-full bg-[linear-gradient(135deg,#2343C4,#18308F)] pl-2 pr-5 text-[15px] font-semibold text-white shadow-[0_12px_32px_-8px_rgba(35,67,196,.6)] hover:brightness-110">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-white/15"><Ico d={open ? I.close : I.sparkle} /></span>
         {open ? "Закрити" : <span className="text-left leading-tight"><span className="block">Особистий помічник</span><span className="block text-[11.5px] font-medium text-white/75">підбере і допоможе заощадити</span></span>}
       </button>
