@@ -8,21 +8,21 @@
    "subs": [
     {
      "n": "Культиватори та мотоблоки",
-     "img": "category/img00044-152x129.webp",
+     "img": "/img/cat/img00044-152x129.webp",
      "g": [
       "АГРО (КУЛЬТИВАТОРИ"
      ]
     },
     {
      "n": "Міні-трактори",
-     "img": "category/img00056-152x129.webp",
+     "img": "/img/cat/img00056-152x129.webp",
      "g": [
       "АГРО (ТРАКТОРИ"
      ]
     },
     {
      "n": "Двигуни",
-     "img": "category/img01583-152x129.webp",
+     "img": "/img/cat/img01583-152x129.webp",
      "g": [
       "АГРО (ПРИЛАДДЯ, ДВИГУНИ",
       "ГЕНЕРАТОРИ (ДВИГУНИ"
@@ -30,7 +30,7 @@
     },
     {
      "n": "Навісне обладнання",
-     "img": "category/img07145-152x129.webp",
+     "img": "/img/cat/img07145-152x129.webp",
      "g": [
       "АГРО (ПРИЛАДДЯ, НАВІСКА",
       "АГРО (ПРИЛАДДЯ, ШИНИ"
@@ -38,7 +38,7 @@
     },
     {
      "n": "Кормоподрібнювачі",
-     "img": "category/850_kormoizmelchitel-mlin-ok-mlin-1_98859-152x129.webp",
+     "img": "/img/cat/850_kormoizmelchitel-mlin-ok-mlin-1_98859-152x129.webp",
      "g": [
       "КОРМОПОДРІБНЮВАЧІ"
      ]
@@ -52,14 +52,14 @@
    "subs": [
     {
      "n": "Бензинові генератори",
-     "img": "easyphoto/1281/benzogenerator-forte-fg3800-1-1200x1200.webp",
+     "img": "/img/cat/benzogenerator-forte-fg3800-1-1200x1200.webp",
      "g": [
       "ГЕНЕРАТОРИ (БЕНЗИНОВІ"
      ]
     },
     {
      "n": "Інверторні генератори",
-     "img": "product/3/invertornyj_generator_FG2000i_forte-1200x1200.webp",
+     "img": "/img/cat/invertornyj_generator_FG2000i_forte-1200x1200.webp",
      "g": [
       "ГЕНЕРАТОРИ (ІНВЕРТОРНІ"
      ]
@@ -94,28 +94,28 @@
    "subs": [
     {
      "n": "Газонокосарки",
-     "img": "category/img00049-152x129.webp",
+     "img": "/img/cat/img00049-152x129.webp",
      "g": [
       "ГАЗОНОКОСАРКИ"
      ]
     },
     {
      "n": "Мотокоси",
-     "img": "category/Motokosi-152x129.webp",
+     "img": "/img/cat/Motokosi-152x129.webp",
      "g": [
       "МОТОКОСИ І ТРИМЕРИ (КОСИ"
      ]
     },
     {
      "n": "Електрокоси і тримери",
-     "img": "category/img00889-152x129.webp",
+     "img": "/img/cat/img00889-152x129.webp",
      "g": [
       "МОТОКОСИ І ТРИМЕРИ (ТРИМЕРИ"
      ]
     },
     {
      "n": "Ланцюгові пили",
-     "img": "category/img00149-152x129.webp",
+     "img": "/img/cat/img00149-152x129.webp",
      "g": [
       "ПИЛИ ЛАНЦЮГОВІ (АКУМУЛЯТОРНІ",
       "ПИЛИ ЛАНЦЮГОВІ (БЕНЗИНОВІ",
@@ -131,14 +131,14 @@
     },
     {
      "n": "Кущорізи, висоторізи",
-     "img": "category/img00026-152x129.webp",
+     "img": "/img/cat/img00026-152x129.webp",
      "g": [
       "КУЩОРІЗИ"
      ]
     },
     {
      "n": "Обприскувачі",
-     "img": "category/img00045-152x129.webp",
+     "img": "/img/cat/img00045-152x129.webp",
      "g": [
       "ОБПРИСКУВАЧІ (АКУМУЛЯТОРНІ",
       "ОБПРИСКУВАЧІ (БЕНЗИНОВІ",
@@ -148,35 +148,35 @@
     },
     {
      "n": "Лійки садові",
-     "img": "category/118668_1-152x129.webp",
+     "img": "/img/cat/118668_1-152x129.webp",
      "g": [
       "ОБПРИСКУВАЧІ (ЛІЙКИ"
      ]
     },
     {
      "n": "Повітродувки, садові пилососи",
-     "img": "category/img00046-152x129.webp",
+     "img": "/img/cat/img00046-152x129.webp",
      "g": [
       "САДОВІ ПИЛОСОСИ"
      ]
     },
     {
      "n": "Подрібнювачі садові",
-     "img": "category/img02328-152x129.webp",
+     "img": "/img/cat/img02328-152x129.webp",
      "g": [
       "ПОДРІБНЮВАЧІ"
      ]
     },
     {
      "n": "Приладдя для мотокос",
-     "img": "category/img00049(1)-152x129.webp",
+     "img": "/img/cat/img00049(1)-152x129.webp",
      "g": [
       "МОТОКОСИ І ТРИМЕРИ"
      ]
     },
     {
      "n": "Снігоприбирачі",
-     "img": "category/img00058-152x129.webp",
+     "img": "/img/cat/img00058-152x129.webp",
      "g": [
       "СНІГОПРИБИРАЧІ"
      ]
@@ -197,21 +197,21 @@
    "subs": [
     {
      "n": "Мотопомпи",
-     "img": "category/img00297-152x129.webp",
+     "img": "/img/cat/img00297-152x129.webp",
      "g": [
       "МОТОПОМПИ"
      ]
     },
     {
      "n": "Вібраційні насоси",
-     "img": "category/img00816-152x129.webp",
+     "img": "/img/cat/img00816-152x129.webp",
      "g": [
       "НАСОСИ (ВІБРАЦІЙНІ"
      ]
     },
     {
      "n": "Відцентрові насоси",
-     "img": "category/img00813-152x129.webp",
+     "img": "/img/cat/img00813-152x129.webp",
      "g": [
       "НАСОСИ (ЦЕНТРОБІЖНІ",
       "НАСОСИ (ВИХРОВІ"
@@ -219,7 +219,7 @@
     },
     {
      "n": "Дренажні насоси",
-     "img": "category/img00814-152x129.webp",
+     "img": "/img/cat/img00814-152x129.webp",
      "g": [
       "НАСОСИ (ЗАНУРЮВАЛЬНІ",
       "НАСОСИ (ФЕКАЛЬНІ"
@@ -227,7 +227,7 @@
     },
     {
      "n": "Насосні станції",
-     "img": "category/img00212-152x129.webp",
+     "img": "/img/cat/img00212-152x129.webp",
      "g": [
       "НАСОСИ (СТАНЦІЇ",
       "НАСОСИ (ПРИЛАДДЯ"
@@ -235,7 +235,7 @@
     },
     {
      "n": "Полив і зрошення",
-     "img": "category/img07184-152x129.webp",
+     "img": "/img/cat/img07184-152x129.webp",
      "g": [
       "ШЛАНГИ (КРАПЕЛЬНА",
       "ШЛАНГИ КРАПЕЛЬНІ",
@@ -244,7 +244,7 @@
     },
     {
      "n": "Шланги",
-     "img": "category/69_forte_shlang_vsasyvajushtij_25_mm_25_m_72677-152x129.webp",
+     "img": "/img/cat/69_forte_shlang_vsasyvajushtij_25_mm_25_m_72677-152x129.webp",
      "g": [
       "ШЛАНГИ"
      ]
@@ -332,28 +332,28 @@
    "subs": [
     {
      "n": "Мотоцикли",
-     "img": "category/img00400-100x100.webp",
+     "img": "/img/cat/img00400-100x100.webp",
      "g": [
       "МОТОТЕХНІКА (МОТОЦИКЛИ БЕНЗИНОВІ"
      ]
     },
     {
      "n": "Квадроцикли",
-     "img": "category/img00399-100x100.webp",
+     "img": "/img/cat/img00399-100x100.webp",
      "g": [
       "МОТОТЕХНІКА (КВАДРОЦИКЛИ БЕНЗИНОВІ"
      ]
     },
     {
      "n": "Скутери",
-     "img": "category/img00431-100x100.webp",
+     "img": "/img/cat/img00431-100x100.webp",
      "g": [
       "МОТОТЕХНІКА (СКУТЕРИ БЕНЗИНОВІ"
      ]
     },
     {
      "n": "Електроскутери",
-     "img": "photo_skuter-100x100.webp",
+     "img": "/img/cat/photo_skuter-100x100.webp",
      "g": [
       "МОТОТЕХНІКА (СКУТЕРИ АКУМУЛЯТОРНІ",
       "МОТОТЕХНІКА (ВЕЛОСКУТЕРИ"
@@ -361,49 +361,49 @@
     },
     {
      "n": "Електроквадроцикли",
-     "img": "category/forte-atv1000qb-100x100.webp",
+     "img": "/img/cat/forte-atv1000qb-100x100.webp",
      "g": [
       "МОТОТЕХНІКА (КВАДРОЦИКЛИ АКУМУЛЯТОРНІ"
      ]
     },
     {
      "n": "Електромотоцикли",
-     "img": "category/pitbayk-akkumulyatornyy-forte-pb800e-krasnyy-1-1200x1200-100x100.webp",
+     "img": "/img/cat/pitbayk-akkumulyatornyy-forte-pb800e-krasnyy-1-1200x1200-100x100.webp",
      "g": [
       "МОТОТЕХНІКА (МОТОЦИКЛИ АКУМУЛЯТОРНІ"
      ]
     },
     {
      "n": "Електротрицикли",
-     "img": "easyphoto/17014/tritsikl-akumulyatorniy-forte-sonic-wn800s-s-riy-1-1200x1200.webp",
+     "img": "/img/cat/tritsikl-akumulyatorniy-forte-sonic-wn800s-s-riy-1-1200x1200.webp",
      "g": [
       "МОТОТЕХНІКА (ТРИЦИКЛИ"
      ]
     },
     {
      "n": "Електровелосипеди",
-     "img": "product/velosipedy/ForteGalaxy250Wt17-26/2-100x100.webp",
+     "img": "/img/cat/2-100x100.webp",
      "g": [
       "ВЕЛОСИПЕДИ (АКУМУЛЯТОРНІ"
      ]
     },
     {
      "n": "Електросамокати",
-     "img": "category/img00432-100x100.webp",
+     "img": "/img/cat/img00432-100x100.webp",
      "g": [
       "САМОКАТИ (АКУМУЛЯТОРНІ"
      ]
     },
     {
      "n": "Велосипеди",
-     "img": "category/img02040-100x100.webp",
+     "img": "/img/cat/img02040-100x100.webp",
      "g": [
       "ВЕЛОСИПЕДИ (ЗВИЧАЙНІ"
      ]
     },
     {
      "n": "Самокати",
-     "img": "easyphoto/10982/dityachiy-samokat-x-treme-ks-281-sin-y-8-1200x1200.webp",
+     "img": "/img/cat/dityachiy-samokat-x-treme-ks-281-sin-y-8-1200x1200.webp",
      "g": [
       "САМОКАТИ (ДИТЯЧІ",
       "САМОКАТИ (ДОРОСЛІ"
@@ -411,7 +411,7 @@
     },
     {
      "n": "Мотошоломи і захист",
-     "img": "category/img01076-100x100.webp",
+     "img": "/img/cat/img01076-100x100.webp",
      "g": [
       "МОТОТЕХНІКА (ЕКІПІРУВАННЯ",
       "САМОКАТИ (ЕКІПІРУВАННЯ"
@@ -419,7 +419,7 @@
     },
     {
      "n": "Велокамери та аксесуари",
-     "img": "category/134559-100x100.webp",
+     "img": "/img/cat/134559-100x100.webp",
      "g": [
       "ВЕЛОСИПЕДИ (ПРИЛАДДЯ",
       "МОТОТЕХНІКА (ПРИЛАДДЯ"
