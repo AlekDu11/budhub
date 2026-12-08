@@ -24,6 +24,7 @@ def auto_sub(group, cid):
         return nice(m.group(1).split(",")[0])
     return nice(top.split(".")[-1])
 
+SKIP_FILES = {"media.json", "media-full.json", "desc.json", "bp-raw.json", "covers.json", "search.json", "promo.json", "new.json", "hits.json", "meta.json"}
 HIDDEN = {c["id"] for c in TAX["cats"] if c.get("hidden")}  # розділи, які поки не показуємо
 
 def classify(group):
@@ -33,18 +34,34 @@ def classify(group):
     if a: return a[1], auto_sub(group, a[1])
     return None
 BRAND_FIX = {"ФОРТЕ": "FORTE", "Х-TREME": "X-TREME", "GH": "GRUNHELM"}
-DISCOUNT, MIN_MARKUP = 0.10, 1.05  # −10% для зареєстрованих, але не нижче ОПТ +5%
+DISCOUNT, MIN_MARKUP = 0.10, 1.15  # −10% для зареєстрованих, але не нижче ОПТ +15% (наша маржа) і не вище РРЦ
 
 def num(v): return v if isinstance(v, (int, float)) else None
 
 def main(path):
+    """Import the supplier's «Остатки» xlsx file."""
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     ws = wb.worksheets[0]
     title = next(ws.iter_rows(min_row=2, max_row=2, values_only=True))[0] or ""
     hdr = next(ws.iter_rows(min_row=4, max_row=4, values_only=True))
     stock_cols = [i for i, h in enumerate(hdr) if i >= 15 and h]
+    build(ws.iter_rows(min_row=6, values_only=True), stock_cols, title)
+
+def prev_popularity():
+    """Warehouse counts from the last import: the online catalog gives stock totals only, not per warehouse."""
+    w = {}
+    for f in os.listdir("public/data"):
+        if not f.endswith(".json") or f in SKIP_FILES: continue
+        try:
+            for x in json.load(open(os.path.join("public/data", f))): w[x["c"]] = (x.get("w", 1), x.get("d", ""))
+        except Exception: pass
+    return w
+
+def build(rows, stock_cols, title, keep_w=False):
+    """rows: tuples laid out as the xlsx columns (group, -, -, manager, code, name, full name, country, pack, torg, sale flag, RRC, OPT, sale price, total stock, warehouses…)."""
+    old_w = prev_popularity() if keep_w else {}
     groups = collections.defaultdict(list)
-    for r in ws.iter_rows(min_row=6, values_only=True):
+    for r in rows:
         if r[4] is None or not r[0] or "НЕ ПРОДАЖА" in r[0]: continue
         k = classify(r[0])
         if not k or k[0] in HIDDEN: continue
@@ -57,19 +74,20 @@ def main(path):
         if not rrc: continue
         qty = sum(num(x[14]) or 0 for x, _ in rows)
         wh = len({i for x, _ in rows for i in stock_cols if (num(x[i]) or 0) > 0})
+        if keep_w: wh = old_w.get(main_r[4], (1 if qty > 0 else 0, ""))[0]
         price = sale if sale and sale < rrc else rrc
         reg = round(price * (1 - DISCOUNT))
         if opt: reg = max(reg, math.ceil(opt * MIN_MARKUP))
         reg = min(reg, round(price))
         brand = rows[0][0][0].rsplit(" - ", 1)[-1].strip() if " - " in rows[0][0][0] else ""
         brand = BRAND_FIX.get(brand, brand)
-        out[d].append({"c": main_r[4], "n": name, "d": (main_r[6] or "").strip(), "s": sub, "b": brand.title() if brand.isupper() and len(brand) > 3 else brand,
+        out[d].append({"c": main_r[4], "n": name, "d": (old_w.get(main_r[4], (0, ""))[1] if keep_w else "") or (main_r[6] or "").strip(), "s": sub, "b": brand.title() if brand.isupper() and len(brand) > 3 else brand,
                        "p": round(rrc), "sp": round(sale) if sale and sale < rrc else 0, "r": reg, "q": int(qty), "w": wh, "co": (main_r[7] or "").strip(), **({"z": 1} if any(x[10] == "+" for x, _ in rows) else {})})
     os.makedirs("public/data", exist_ok=True)
     stamp = re.sub(r"[^0-9_]", "", title).strip("_") or datetime.date.today().strftime("%d_%m_%Y")
     meta = {"source": title, "updated": stamp.replace("_", "."), "counts": {}}
     for f in os.listdir("public/data"):
-        if f.endswith(".json") and f not in ("media.json", "media-full.json", "desc.json", "bp-raw.json", "covers.json", "search.json", "promo.json", "new.json", "hits.json"): os.remove(os.path.join("public/data", f))
+        if f.endswith(".json") and f not in SKIP_FILES: os.remove(os.path.join("public/data", f))
     # дрібні підкатегорії (менше 3 товарів) у розділах з автоматичним деревом зводимо в «Інше»
     autos = {c["id"] for c in TAX["cats"] if c.get("auto")}
     for d, items in out.items():
@@ -97,4 +115,8 @@ def main(path):
     print(meta)
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--rows":  # rows prepared by fetch_opt.py from the online catalog
+        data = json.load(open(sys.argv[2]))
+        build(data["rows"], [15, 16, 17], data["title"], keep_w=True)
+    else:
+        main(sys.argv[1])

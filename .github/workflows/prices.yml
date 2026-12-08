@@ -1,0 +1,31 @@
+name: prices from optbudtorg
+on:
+  schedule:
+    - cron: "0 5 * * *"   # щодня о 7:00 за Києвом (зимовий час, UTC+2)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: data-update, cancel-in-progress: false }
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests openpyxl
+      - name: Забрати каталог з optbudtorg
+        env:
+          OPT_LOGIN: ${{ secrets.OPT_LOGIN }}
+          OPT_PASSWORD: ${{ secrets.OPT_PASSWORD }}
+        run: python scripts/fetch_opt.py /tmp/opt_rows.json
+      - run: python scripts/import_stock.py --rows /tmp/opt_rows.json
+      - run: python scripts/covers.py
+      - run: |
+          git config user.name "budhub-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add public/data
+          git commit -m "Ціни й залишки з optbudtorg ($(date -u +%d.%m.%Y))" || exit 0
+          git pull --rebase
+          git push
