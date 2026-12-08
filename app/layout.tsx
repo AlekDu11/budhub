@@ -6,7 +6,7 @@ import { AuthProvider } from "@/components/auth";
 import { SiteChrome } from "@/components/SiteChrome";
 
 export const metadata: Metadata = {
-  title: "3Д БудТорг — металопрокат, будматеріали, агро, мото і вело техніка",
+  title: "Ваша назва — техніка, інструмент і товари для дому з доставкою по Україні",
   description: "Металопрокат, фасадні та будівельні матеріали, агро, мото і вело техніка. Ціни оновлюються щодня, −10% після реєстрації.",
 };
 

@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 BASE = "https://budpostach.ua"
 D = "public/data"
 RAW = f"{D}/bp-raw.json"
-SKIP = {"meta.json", "media.json", "media-full.json", "search.json", "promo.json", "new.json", "hits.json", "desc.json", "bp-raw.json"}
+SKIP = {"meta.json", "media.json", "media-full.json", "search.json", "promo.json", "new.json", "hits.json", "desc.json", "bp-raw.json", "covers.json"}
 target = int(sys.argv[1]) if len(sys.argv) > 1 else 2000
 S = requests.Session()
 S.headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36"

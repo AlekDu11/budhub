@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useList, useItems, useMedia, ItemRail, Card, type Item } from "./RealCatalog";
+import { useList, useItems, useMedia, ItemRail, Card, CatCard, type Item } from "./RealCatalog";
 import { techCats, techHref, techCount, totalCount, priceDate, type TechId } from "@/lib/tech";
 import { fmt } from "@/lib/data";
 import { DirIcon, Ico, I } from "./Icons";
@@ -114,13 +114,8 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
             <p className="tnum mt-1 text-[14.5px] text-graphite">{fmt(totalCount)} товарів у {techCats.length} розділах</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {techCats.map((c) => (
-            <Link key={c.id} href={techHref(c.id)} className="group flex items-center gap-3 rounded-2xl bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-temper)]">
-              <span className="grid h-12 w-12 flex-none place-items-center rounded-xl bg-temper-soft text-temper group-hover:bg-temper group-hover:text-white"><DirIcon id={c.id} /></span>
-              <span className="min-w-0"><span className="block text-[15px] font-semibold leading-tight">{c.name}</span><span className="tnum text-[12.5px] text-mist">{fmt(techCount(c.id))} товарів</span></span>
-            </Link>
-          ))}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3 lg:grid-cols-4 xl:grid-cols-5">
+          {techCats.map((c) => <CatCard key={c.id} id={c.id} name={c.name} count={techCount(c.id)} href={techHref(c.id)} />)}
         </div>
       </section>
       <ItemRail title="Новинки" note="Нові надходження, які вже є на складах" href="/new" list={byPhoto(fresh, 12)} />

@@ -19,39 +19,12 @@ const Side = ({ d, t, children }: { d: string; t: string; children: React.ReactN
   </div>
 );
 
-function Reviews({ name }: { name: string }) {
-  const [sent, setSent] = useState(false);
-  return (
-    <div className="rounded-[22px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-display text-[20px] font-semibold">Відгуки покупців</h2>
-        <span className="text-[13px] text-mist">0 відгуків</span>
-      </div>
-      <p className="mt-2 text-[14px] text-graphite">Відгуків про цей товар ще не було. Будьте першим!</p>
-      {sent ? (
-        <p className="mt-5 rounded-xl bg-leaf-soft px-4 py-3 text-[14.5px] text-leaf">Дякуємо! Відгук з'явиться після перевірки модератором.</p>
-      ) : (
-        <form className="mt-5 space-y-3" onSubmit={(e) => { e.preventDefault(); setSent(true); }}>
-          <label className="sr-only" htmlFor="rn">Ім'я</label>
-          <input id="rn" required placeholder="Ваше ім'я" className="h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
-          <label className="sr-only" htmlFor="rp">Переваги</label>
-          <input id="rp" placeholder="Переваги" className="h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
-          <label className="sr-only" htmlFor="rm">Недоліки</label>
-          <input id="rm" placeholder="Недоліки" className="h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
-          <label className="sr-only" htmlFor="rt">Відгук</label>
-          <textarea id="rt" required rows={3} placeholder="Ваш відгук" className="w-full rounded-xl border border-rule px-3.5 py-2.5 text-[15px] outline-none focus:border-temper" />
-          <button className="h-11 w-full rounded-xl border-2 border-temper text-[15px] font-semibold text-temper hover:bg-temper-soft">Додати відгук до товару</button>
-        </form>
-      )}
-    </div>
-  );
-}
 
 export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: { i: string[]; ch?: [string, string][] }; seo: Seo }) {
   const { items } = useItems(d);
   /** Live price and stock: the category file is refreshed on every price import. */
   const it = items?.find((x) => x.c === it0.c) ?? it0;
-  const { user, addToCart, favs, toggleFav, cmp: cmps, toggleCmp } = useAuth();
+  const { user, addToCart, favs, toggleFav } = useAuth();
   const { get, url } = useMedia();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -71,7 +44,6 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
   const delivery = it.q > 0 ? `${dd(1)} – ${dd(3)}` : "після підтвердження менеджером";
   const key = `${d}:${it.c}`;
   const fav = favs.includes(key);
-  const cmp = cmps.includes(key);
 
   return (
     <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
@@ -82,7 +54,6 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
       </nav>
       <h1 className="mt-4 font-display text-[clamp(26px,2.8vw,36px)] font-semibold leading-tight tracking-[-0.025em]">{name}</h1>
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13.5px] text-graphite">
-        <span className="flex items-center gap-1 text-rule">★★★★★<a href="#reviews" className="ml-1.5 text-graphite hover:text-temper">0 відгуків</a></span>
         <span>{it.b}{it.co ? ` · ${it.co}` : ""}</span>
       </div>
 
@@ -119,7 +90,6 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
               <span className={`tnum block font-display text-[34px] font-semibold leading-none tracking-[-0.02em] ${price < it.p ? "text-leaf" : ""}`}>{fmt(price)} <span className="text-[14px] font-normal text-graphite">грн{qty >= TIER_QTY || user ? "/шт" : ""}</span></span>
             </span>
             <div className="flex gap-1">
-              <button onClick={() => toggleCmp(key)} aria-pressed={cmp} className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium ${cmp ? "bg-temper-soft text-temper" : "text-graphite hover:bg-paper"}`}><Ico d="M12 4v16M5 20h14M7 8l-3 6h6zM17 8l-3 6h6zM5 8h14" className="h-[18px] w-[18px]" />Порівняти</button>
               <button onClick={() => toggleFav(key)} aria-pressed={fav} className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium ${fav ? "bg-temper-soft text-temper" : "text-graphite hover:bg-paper"}`}><svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={I.heart} /></svg>В обране</button>
             </div>
           </div>
@@ -194,7 +164,7 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
       <div id="about" className="mt-10 grid scroll-mt-36 gap-6 md:mt-12 lg:grid-cols-[1.6fr_1fr]">
         <section className="min-w-0">
           <nav className="flex gap-1 overflow-x-auto border-b border-rule [scrollbar-width:none]" aria-label="Розділи товару">
-            {[["#about", "Опис"], ["#chars", "Характеристики"], ["#faq", "Питання"], ["#reviews", "Відгуки (0)"]].map(([h, t]) => <a key={h} href={h} className="-mb-px flex-none whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-[15px] md:px-4 font-semibold text-graphite first:border-temper first:text-temper hover:text-ink">{t}</a>)}
+            {[["#about", "Опис"], ["#chars", "Характеристики"], ["#faq", "Питання"]].map(([h, t]) => <a key={h} href={h} className="-mb-px flex-none whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-[15px] md:px-4 font-semibold text-graphite first:border-temper first:text-temper hover:text-ink">{t}</a>)}
           </nav>
           <div className="max-w-[72ch] pt-6 text-[15.5px] leading-relaxed text-graphite">
             <h2 className="font-display text-[22px] font-semibold text-ink">{name}: опис</h2>
@@ -218,7 +188,6 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
             ))}
           </div>
         </section>
-        <div id="reviews" className="scroll-mt-36"><Reviews name={name} /></div>
       </div>
 
       {cross.length > 0 && (

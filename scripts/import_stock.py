@@ -69,7 +69,7 @@ def main(path):
     stamp = re.sub(r"[^0-9_]", "", title).strip("_") or datetime.date.today().strftime("%d_%m_%Y")
     meta = {"source": title, "updated": stamp.replace("_", "."), "counts": {}}
     for f in os.listdir("public/data"):
-        if f.endswith(".json") and f not in ("media.json", "media-full.json", "desc.json", "bp-raw.json", "search.json", "promo.json", "new.json", "hits.json"): os.remove(os.path.join("public/data", f))
+        if f.endswith(".json") and f not in ("media.json", "media-full.json", "desc.json", "bp-raw.json", "covers.json", "search.json", "promo.json", "new.json", "hits.json"): os.remove(os.path.join("public/data", f))
     # дрібні підкатегорії (менше 3 товарів) у розділах з автоматичним деревом зводимо в «Інше»
     autos = {c["id"] for c in TAX["cats"] if c.get("auto")}
     for d, items in out.items():

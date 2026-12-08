@@ -18,7 +18,7 @@ export const menuCats: MenuCat[] = [
   ...companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => ({ id: c.id as string, name: c.name, short: c.label, href: c.href, tech: false, hero: c.hero, tagline: c.tagline, subs: subcats[c.id].map((n) => ({ n, href: `/catalog?d=${c.id}` })) })),
 ];
 
-export const BRAND = "3Д БудТорг";
+export const BRAND = "Ваша назва";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
@@ -179,7 +179,7 @@ function TabBar({ path, onCatalog, cart, user }: { path: string; onCatalog: () =
 }
 
 export function Header() {
-  const { user, cart, favs, cmp } = useAuth();
+  const { user, cart, favs } = useAuth();
   const [menu, setMenu] = useState(false);
   const path = usePathname();
   useEffect(() => setMenu(false), [path]);
@@ -209,10 +209,6 @@ export function Header() {
             <a href="#" aria-label="Написати в Telegram" className="hidden h-11 w-11 md:grid place-items-center rounded-full hover:bg-white/10"><Ico d={I.tg} /></a>
             <Link href={user ? "/cabinet" : "/register?login=1"} aria-label={user ? "Кабінет" : "Увійти"} className="hidden h-11 md:flex items-center gap-2 rounded-full px-2.5 hover:bg-white/10">
               <Ico d={I.user} /><span className="hidden text-[14px] font-medium lg:inline">{user ? user.name.split(" ")[0] : "Увійти"}</span>
-            </Link>
-            <Link href="/compare" aria-label={`Порівняння: ${cmp.length}`} className="relative hidden h-11 w-11 place-items-center rounded-full hover:bg-white/10 sm:grid">
-              <Ico d="M12 4v16M5 20h14M7 8l-3 6h6zM17 8l-3 6h6zM5 8h14" />
-              {cmp.length > 0 && <span className="tnum absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-temper px-1 text-[11px] font-semibold">{cmp.length}</span>}
             </Link>
             <Link href="/favorites" aria-label={`Обране: ${favs.length}`} className="relative hidden h-11 w-11 place-items-center rounded-full hover:bg-white/10 sm:grid">
               <Ico d={I.heart} />

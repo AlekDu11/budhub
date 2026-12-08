@@ -47,7 +47,7 @@ function answer(q: string, idx: Hit[] | null): Msg {
 export function Assistant() {
   const [open, setOpen] = useState(false);
   useEffect(() => { const o = () => setOpen(true); window.addEventListener("budhub:assistant", o); return () => window.removeEventListener("budhub:assistant", o); }, []);
-  const [msgs, setMsgs] = useState<Msg[]>([{ text: "Вітаю! Я консультант 3Д БудТорг. Допоможу підібрати техніку, розповім про доставку, оплату і знижки. Що вас цікавить?" }]);
+  const [msgs, setMsgs] = useState<Msg[]>([{ text: "Вітаю! Я ваш особистий помічник. Допоможу підібрати техніку, розповім про доставку, оплату і знижки. Що вас цікавить?" }]);
   const [q, setQ] = useState("");
   const [typing, setTyping] = useState(false);
   const idx = useSearchIndex(open);

@@ -19,6 +19,7 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
       - run: python scripts/bp_scrape.py "${{ inputs.target }}"
       - run: python scripts/merge_media.py public/data/bp-raw.json
+      - run: python scripts/covers.py
       - run: |
           git config user.name "budhub-bot"
           git config user.email "bot@users.noreply.github.com"

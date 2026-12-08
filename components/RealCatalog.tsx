@@ -43,6 +43,32 @@ export function useMedia() {
   return { get, url, ready: "_base" in m };
 }
 
+let coversCache: Promise<Record<string, Record<string, string>>> | null = null;
+/** Cover photo of every section and subcategory: its most popular product that has a photo. */
+export function useCovers() {
+  const [c, setC] = useState<Record<string, Record<string, string>>>({});
+  useEffect(() => {
+    coversCache ??= fetch("/data/covers.json").then((r) => r.json()).catch(() => ({}));
+    coversCache.then(setC);
+  }, []);
+  return (d: string, sub = "_") => c[d]?.[sub] ?? "";
+}
+
+/** A catalog section as a card with the photo of its most popular product. */
+export function CatCard({ id, name, count, href }: { id: TechId; name: string; count: number; href: string }) {
+  const cover = useCovers();
+  const img = cover(id);
+  return (
+    <Link href={href} className="group flex flex-col rounded-2xl bg-card p-2.5 shadow-[inset_0_0_0_1px_var(--color-rule)] transition-shadow hover:shadow-[inset_0_0_0_1.5px_var(--color-temper)] md:p-3">
+      <span className="grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-white">
+        {img ? <img src={img} alt="" loading="lazy" className="h-[78%] w-[78%] object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={id} className="h-10 w-10 text-temper/60" />}
+      </span>
+      <span className="mt-2.5 px-1 text-[14.5px] font-semibold leading-tight md:text-[15.5px]">{name}</span>
+      <span className="tnum px-1 pb-1 pt-0.5 text-[12.5px] text-mist">{count.toLocaleString("uk-UA")} товарів</span>
+    </Link>
+  );
+}
+
 /** Cart line for a supplier item. */
 export const lineOf = (it: Item, d: TechId, img?: string, qty = 1) => ({ c: `${d}:${it.c}`, d, name: it.n.replace(/\s*\([^()]*\)\s*$/, "").trim(), price: it.sp || it.p, reg: it.r, img, qty });
 
@@ -85,8 +111,8 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
   const off = it.sp ? Math.round((1 - it.sp / it.p) * 100) : 0;
   return (
     <article className="group relative flex flex-col rounded-2xl bg-card p-3 shadow-[inset_0_0_0_1px_var(--color-rule)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--color-rule),0_18px_40px_-22px_rgba(14,17,22,.45)]">
-      <Link href={href} tabIndex={-1} aria-hidden="true" className={`relative grid aspect-square place-items-center overflow-hidden rounded-xl ${md ? "bg-white" : "bg-[linear-gradient(160deg,#EEF1F6,#E2E7EF)] text-temper/70"}`}>
-        {md ? <img src={url(md.i[0])} alt="" loading="lazy" className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.05]" /> : <DirIcon id={d} className="h-16 w-16" />}
+      <Link href={href} tabIndex={-1} aria-hidden="true" className={`relative grid aspect-square place-items-center overflow-hidden rounded-xl ${md ? "bg-white" : "bg-paper text-mist"}`}>
+        {md ? <img src={url(md.i[0])} alt="" loading="lazy" className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.05]" /> : <span className="flex flex-col items-center gap-1.5"><DirIcon id={d} className="h-9 w-9 opacity-60" /><span className="text-[12px]">Фото незабаром</span></span>}
         <span className="absolute bottom-2 right-2 rounded-md bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-graphite">{it.b}</span>
         {!md && <span className="absolute inset-x-0 bottom-0 hidden p-2 text-center text-[11px] text-mist group-hover:block">фото з'явиться після підключення</span>}
       </Link>
@@ -169,6 +195,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const [page, setPage] = useState(1);
   const [allSubs, setAllSubs] = useState(false);
   const [showF, setShowF] = useState(false);
+  const cover = useCovers();
   useEffect(() => { setSubs(sub0 ? [sub0] : []); setBrands([]); setPage(1); }, [d, sub0]);
   useEffect(() => setPage(1), [q, subs, brands, onlyStock, onlySale, onlyPhoto, sort]);
 
@@ -195,36 +222,25 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const cat = techCat(d);
   const subCounts = new Map(count("s"));
   const subList = cat.subs.filter((sb) => subCounts.get(sb.n));
-  const LIM = cat.auto ? 11 : 13;
+  const LIM = 13;
   const visSubs = allSubs || subList.length <= LIM + 1 ? subList : subList.filter((sb, i) => i < LIM || subs.includes(sb.n));
   const more = subList.length - visSubs.length;
   const moreBtn = subList.length > LIM + 1 && (
-    <button onClick={() => setAllSubs(!allSubs)} aria-expanded={allSubs} className={`flex flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-[14px] font-semibold text-temper hover:bg-temper-soft ${cat.auto ? "h-10" : "rounded-2xl p-3 shadow-[inset_0_0_0_1px_var(--color-rule)]"}`}>
+    <button onClick={() => setAllSubs(!allSubs)} aria-expanded={allSubs} className={`flex flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-[14px] font-semibold text-temper hover:bg-temper-soft w-[104px] rounded-2xl p-3 shadow-[inset_0_0_0_1px_var(--color-rule)] md:w-auto`}>
       {allSubs ? "Згорнути" : `Ще ${more}`}<Ico d={allSubs ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="h-4 w-4" />
     </button>
   );
   return (
     <>
-    {cat.auto ? (
-      <div className={`mt-4 flex gap-2 md:mt-6 md:flex-wrap ${allSubs ? "flex-wrap" : "-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0"}`}>
-        {visSubs.map((sb) => {
-          const on = subs.length === 1 && subs[0] === sb.n;
-          return (
-            <button key={sb.n} onClick={() => setSubs(on ? [] : [sb.n])} aria-pressed={on} className={`flex h-10 flex-none items-center gap-2 whitespace-nowrap rounded-xl px-3.5 text-[14px] font-semibold ${on ? "bg-temper text-white" : "bg-card shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
-              {sb.n}<span className={`tnum text-[12px] ${on ? "text-white/75" : "text-mist"}`}>{subCounts.get(sb.n)}</span>
-            </button>
-          );
-        })}
-        {moreBtn}
-      </div>
-    ) : (
-    <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 md:mt-6 md:grid-cols-6 xl:grid-cols-7">
+    {(
+    <div className={`mt-4 gap-2 md:mt-6 md:grid md:grid-cols-6 xl:grid-cols-7 ${allSubs ? "grid grid-cols-3 sm:grid-cols-4" : "-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0"}`}>
       {visSubs.map((sb) => {
+        const img = sb.img ? techImg(sb.img) : cover(d, sb.n);
         const on = subs.length === 1 && subs[0] === sb.n;
         return (
-          <button key={sb.n} onClick={() => setSubs(on ? [] : [sb.n])} aria-pressed={on} className={`group flex flex-col items-center rounded-2xl bg-card p-3 text-center transition-shadow ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
-            <span className="grid h-20 w-full place-items-center">
-              {sb.img ? <img src={techImg(sb.img)} alt="" loading="lazy" className="max-h-20 max-w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={d} className="h-10 w-10 text-temper/70" />}
+          <button key={sb.n} onClick={() => setSubs(on ? [] : [sb.n])} aria-pressed={on} className={`group flex w-[104px] flex-none flex-col items-center rounded-2xl bg-card p-2.5 text-center transition-shadow md:w-auto md:p-3 ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
+            <span className="grid h-16 w-full place-items-center md:h-20">
+              {img ? <img src={img} alt="" loading="lazy" className="max-h-16 max-w-full object-contain transition-transform duration-300 group-hover:scale-105 md:max-h-20" /> : <DirIcon id={d} className="h-10 w-10 text-temper/70" />}
             </span>
             <span className={`mt-2 text-[13px] font-semibold leading-tight ${on ? "text-temper" : ""}`}>{sb.n}</span>
             <span className="tnum mt-0.5 text-[12px] text-mist">{subCounts.get(sb.n)}</span>

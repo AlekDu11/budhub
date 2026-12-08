@@ -5,7 +5,7 @@ src = json.load(open(sys.argv[1]))
 D = "public/data"
 active = set()
 for f in glob.glob(f"{D}/*.json"):
-    if os.path.basename(f) in {"meta.json", "media.json", "search.json", "promo.json", "new.json", "hits.json", "desc.json", "media-full.json", "bp-raw.json"}: continue
+    if os.path.basename(f) in {"meta.json", "media.json", "search.json", "promo.json", "new.json", "hits.json", "desc.json", "media-full.json", "bp-raw.json", "covers.json"}: continue
     active |= {str(it["c"]) for it in json.load(open(f))}
 media = json.load(open(f"{D}/media-full.json" if os.path.exists(f"{D}/media-full.json") else f"{D}/media.json"))
 desc = json.load(open(f"{D}/desc.json")) if os.path.exists(f"{D}/desc.json") else {}

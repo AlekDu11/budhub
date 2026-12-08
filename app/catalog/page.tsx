@@ -11,7 +11,7 @@ import { DirIcon, Ico, I } from "@/components/Icons";
 import { directions, products, minPrice, saleOf, badgesOf, codeOf, fmt, withDiscount, type Direction, type Product } from "@/lib/data";
 import { companies } from "@/lib/companies";
 import { ph } from "@/lib/photos";
-import { RealCatalog } from "@/components/RealCatalog";
+import { RealCatalog, CatCard } from "@/components/RealCatalog";
 import { techCats, techCat, isTechId, techHref, techCount, totalCount } from "@/lib/tech";
 import { fmt as fmtN } from "@/lib/data";
 import { P } from "@/lib/photos";
@@ -110,15 +110,8 @@ function Catalog() {
       <nav className="text-[13px] md:text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / Каталог</nav>
       <h1 className="mt-4 font-display text-[clamp(30px,3.4vw,46px)] font-semibold tracking-[-0.03em]">Каталог товарів</h1>
       <p className="tnum mt-2 text-[16px] text-graphite">{fmtN(totalCount)} товарів у {techCats.length} розділах</p>
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {techCats.map((c) => (
-          <Link key={c.id} href={techHref(c.id)} className="group rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-temper)]">
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-temper-soft text-temper group-hover:bg-temper group-hover:text-white"><DirIcon id={c.id} /></span>
-            <span className="mt-3 block text-[16px] font-semibold leading-tight">{c.name}</span>
-            <span className="tnum mt-1 block text-[13px] text-mist">{fmtN(techCount(c.id))} товарів</span>
-            <span className="mt-3 block text-[13px] leading-relaxed text-graphite">{c.subs.slice(0, 4).map((x) => x.n).join(" · ")}</span>
-          </Link>
-        ))}
+      <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3 lg:grid-cols-4 xl:grid-cols-5">
+        {techCats.map((c) => <CatCard key={c.id} id={c.id} name={c.name} count={techCount(c.id)} href={techHref(c.id)} />)}
       </div>
     </main>
   );
