@@ -191,10 +191,10 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
         </aside>
       </div>
 
-      <div id="about" className="mt-12 grid scroll-mt-36 gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <section>
-          <nav className="flex gap-1 border-b border-rule" aria-label="Розділи товару">
-            {[["#about", "Опис"], ["#chars", "Характеристики"], ["#faq", "Питання"], ["#reviews", "Відгуки (0)"]].map(([h, t]) => <a key={h} href={h} className="-mb-px border-b-2 border-transparent px-4 py-3 text-[15px] font-semibold text-graphite first:border-temper first:text-temper hover:text-ink">{t}</a>)}
+      <div id="about" className="mt-10 grid scroll-mt-36 gap-6 md:mt-12 lg:grid-cols-[1.6fr_1fr]">
+        <section className="min-w-0">
+          <nav className="flex gap-1 overflow-x-auto border-b border-rule [scrollbar-width:none]" aria-label="Розділи товару">
+            {[["#about", "Опис"], ["#chars", "Характеристики"], ["#faq", "Питання"], ["#reviews", "Відгуки (0)"]].map(([h, t]) => <a key={h} href={h} className="-mb-px flex-none whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-[15px] md:px-4 font-semibold text-graphite first:border-temper first:text-temper hover:text-ink">{t}</a>)}
           </nav>
           <div className="max-w-[72ch] pt-6 text-[15.5px] leading-relaxed text-graphite">
             <h2 className="font-display text-[22px] font-semibold text-ink">{name}: опис</h2>
