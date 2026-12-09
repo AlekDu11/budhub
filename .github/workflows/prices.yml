@@ -1,7 +1,7 @@
 name: prices from optbudtorg
 on:
   schedule:
-    - cron: "0 5 * * *"   # щодня о 7:00 за Києвом (зимовий час, UTC+2)
+    - cron: "15 7 * * *"  # 9:15 за Києвом взимку (10:15 влітку)
   workflow_dispatch:
 permissions:
   contents: write
