@@ -225,16 +225,16 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const pick = (n: string, on: boolean) => { setSubs(on ? [] : [n]); setAllSubs(false); setTimeout(() => document.getElementById("rc-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
   return (
     <>
-    <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:mt-5 md:grid md:grid-cols-8 md:overflow-visible md:px-0 xl:grid-cols-10">
+    <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:mt-5 md:grid md:grid-cols-7 md:overflow-visible md:px-0 xl:grid-cols-9">
       {subList.map((sb) => {
         const img = sb.img ? techImg(sb.img) : cover(d, sb.n);
         const on = subs.length === 1 && subs[0] === sb.n;
         return (
-          <button key={sb.n} onClick={() => pick(sb.n, on)} aria-pressed={on} className={`group flex w-[92px] flex-none flex-col items-center rounded-xl bg-card px-1.5 pb-2 pt-2 text-center transition-shadow md:w-auto ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
+          <button key={sb.n} onClick={() => pick(sb.n, on)} aria-pressed={on} className={`group flex w-[112px] flex-none flex-col items-center rounded-xl bg-card px-1.5 pb-2 pt-2 text-center transition-shadow md:w-auto ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
             <span className="grid h-12 w-full place-items-center">
               {img ? <img src={img} alt="" loading="lazy" className="max-h-12 max-w-full object-contain" /> : <DirIcon id={d} className="h-8 w-8 text-temper/70" />}
             </span>
-            <span lang="uk" className={`mt-1.5 text-[12px] font-semibold leading-[1.15] [hyphens:auto] [overflow-wrap:anywhere] ${on ? "text-temper" : ""}`}>{sb.n}</span>
+            <span lang="uk" className={`mt-1.5 text-[12px] font-semibold leading-[1.15] break-words ${on ? "text-temper" : ""}`}>{sb.n}</span>
             <span className="tnum text-[11px] text-mist">{subCounts.get(sb.n)}</span>
           </button>
         );
