@@ -1,6 +1,6 @@
 import { InfoPage } from "@/components/InfoPage";
 import { I } from "@/components/Icons";
-export const metadata = { title: "Доставка і оплата | ДІЯ БудТорг Хаб" };
+export const metadata = { title: "Доставка і оплата | Ваша назва" };
 export default function Page() {
   return <InfoPage title="Доставка і оплата" lead="Відправляємо по всій Україні зі складів у різних містах, тож більшість замовлень приходять за 1–3 дні."
     note="Умови в дужках [ ] — заготовка. Остаточні суми й строки погоджуємо з вами."

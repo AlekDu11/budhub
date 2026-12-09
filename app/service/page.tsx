@@ -1,6 +1,6 @@
 import { InfoPage } from "@/components/InfoPage";
 import { I } from "@/components/Icons";
-export const metadata = { title: "Сервіс і гарантія | ДІЯ БудТорг Хаб" };
+export const metadata = { title: "Сервіс і гарантія | Ваша назва" };
 export default function Page() {
   return <InfoPage title="Сервіс і гарантія" lead="Уся техніка — з офіційною гарантією виробника. Допомагаємо із запуском, обслуговуванням і запчастинами."
     blocks={[

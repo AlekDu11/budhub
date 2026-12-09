@@ -1,6 +1,6 @@
 import { InfoPage } from "@/components/InfoPage";
 import { I } from "@/components/Icons";
-export const metadata = { title: "Контакти | ДІЯ БудТорг Хаб" };
+export const metadata = { title: "Контакти | Ваша назва" };
 export default function Page() {
   return <InfoPage title="Контакти" lead="Пишіть і телефонуйте — менеджери кожного напрямку на зв'язку в робочий час, а Telegram-бот приймає заявки цілодобово."
     note="Телефон, пошта й адреса — заготовка. Підставимо ваші дані."

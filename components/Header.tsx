@@ -19,18 +19,19 @@ export const menuCats: MenuCat[] = [
   ...companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => ({ id: c.id as string, name: c.name, short: c.label, href: c.href, tech: false, hero: c.hero, tagline: c.tagline, subs: subcats[c.id].map((n) => ({ n, href: `/catalog?d=${c.id}` })) })),
 ];
 
-export const BRAND = "ДІЯ";
+export const BRAND = "Ваша назва";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="flex flex-none items-center gap-2.5" aria-label={`${BRAND}, на головну`}>
-      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-        <rect width="40" height="40" rx="11" fill="var(--color-temper)" />
-        <text x="20" y="26.5" textAnchor="middle" fill="white" fontFamily="Geologica, sans-serif" fontWeight="700" fontSize="15.5" letterSpacing="-0.4">Д<tspan fill="#7CE0A5">І</tspan>Я</text>
+      <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" rx="9" fill="var(--color-temper)" />
+        <path d="M17 7l9 5v10l-9 5-9-5V12z" fill="none" stroke="white" strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M8 12l9 5 9-5M17 17v10" fill="none" stroke="var(--color-leaf-soft)" strokeWidth="2.2" strokeLinejoin="round" />
       </svg>
-      <span className={`font-display text-[22px] font-bold leading-none tracking-[-0.03em] ${light ? "text-white" : "text-ink"}`}>
+      <span className={`font-display text-[19px] font-semibold leading-none tracking-[-0.02em] ${light ? "text-white" : "text-ink"}`}>
         {BRAND}
-        <span className={`mt-1 block text-[11px] font-medium tracking-[0.01em] ${light ? "text-white/60" : "text-graphite"}`}>БудТорг Хаб</span>
+        <span className={`mt-0.5 hidden text-[11px] font-normal tracking-normal sm:block ${light ? "text-white/55" : "text-graphite"}`}>оптово-роздрібний постачальник</span>
       </span>
     </Link>
   );
