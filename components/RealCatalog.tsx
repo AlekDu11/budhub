@@ -240,7 +240,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "", landing = false }: 
             return (
               <Link key={sb.n} href={techHref(d, sb.n)} className="group flex flex-col items-center rounded-2xl bg-card px-3 pb-4 pt-4 text-center shadow-[0_2px_14px_rgba(14,17,22,.07)] transition-shadow hover:shadow-[0_6px_24px_rgba(14,17,22,.13)]">
                 <span className="grid h-[110px] w-full place-items-center md:h-[120px]">
-                  {img ? <img src={img} alt="" loading="lazy" className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={d} className="h-12 w-12 text-temper/60" />}
+                  {img ? <img src={img} alt="" loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={d} className="h-12 w-12 text-temper/60" />}
                 </span>
                 <span lang="uk" className="mt-3 w-full text-[14px] font-semibold leading-tight [hyphens:auto] [overflow-wrap:anywhere] group-hover:text-temper">{sb.n}</span>
                 <span className="tnum mt-1 text-[12px] text-mist">{subCounts.get(sb.n)} товарів</span>
