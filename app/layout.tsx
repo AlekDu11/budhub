@@ -6,8 +6,10 @@ import { AuthProvider } from "@/components/auth";
 import { SiteChrome } from "@/components/SiteChrome";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.diyatorg.com"),
   title: "DIYA shop — техніка, інструмент і товари для дому з доставкою по Україні",
-  description: "Металопрокат, фасадні та будівельні матеріали, агро, мото і вело техніка. Ціни оновлюються щодня, −10% після реєстрації.",
+  description: "Інтернет-магазин DIYA shop: понад 16 000 товарів — генератори, садова й агротехніка, мото і вело, інструмент, сантехніка, побутова техніка, посуд. Ціни від імпортера щодня, доставка по Україні, оптові ціни для підприємців.",
+  openGraph: { siteName: "DIYA shop", locale: "uk_UA", type: "website" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
