@@ -46,6 +46,20 @@ const SYSTEM = `Ти — особистий помічник інтернет-м
 - Не обговорюй теми, не пов'язані з покупками в магазині.
 Поверни JSON: {"text": "відповідь покупцю", "codes": [коди 0–5 товарів, які варто показати, у порядку рекомендації]}.`;
 
+/** Groq retires models from time to time, so pick the best chat model the key can see (cached per server instance). */
+let groqModel: Promise<string> | null = null;
+function pickGroqModel(key: string) {
+  return (groqModel ??= fetch("https://api.groq.com/openai/v1/models", { headers: { authorization: `Bearer ${key}` } })
+    .then((r) => r.json())
+    .then((j: { data?: { id: string }[] }) => {
+      const ids = (j.data ?? []).map((m) => m.id).filter((id) => !/whisper|guard|tts|playai|orpheus|compound|prompt/i.test(id));
+      const pref = [/gpt-oss-120b/, /llama-4-maverick/, /kimi-k2/, /qwen3-32b/, /llama-4-scout/, /70b/, /gpt-oss-20b/];
+      for (const re of pref) { const m = ids.find((id) => re.test(id)); if (m) return m; }
+      return ids[0] ?? "llama-3.1-8b-instant";
+    })
+    .catch(() => { groqModel = null; return "llama-3.1-8b-instant"; }));
+}
+
 const hits = new Map<string, number[]>();
 function limited(ip: string) {
   const now = Date.now(), xs = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
@@ -95,7 +109,7 @@ export async function POST(req: Request) {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${groq}` },
       body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        model: process.env.GROQ_MODEL || (await pickGroqModel(groq)),
         temperature: 0.4,
         max_tokens: 700,
         response_format: { type: "json_object" },
