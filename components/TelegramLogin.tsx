@@ -1,14 +1,30 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-/** Official Telegram login button. After the user confirms in Telegram, the browser goes to /api/auth/telegram. */
+const TgIcon = () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m21 4-18 7 6 2 2 6 3-4 5 4z" /></svg>;
+
+/**
+ * Login through our Telegram bot: opens Telegram, the user taps «Поділитися номером», and this page logs in by itself.
+ * On a computer without the Telegram app, the official login window is offered as well.
+ */
 export function TelegramLogin({ onNoBot }: { onNoBot?: () => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [bot, setBot] = useState<string | null>(null);
+  const [wait, setWait] = useState<{ t: string; url: string } | null>(null);
+  const [alt, setAlt] = useState(false);
   useEffect(() => { fetch("/api/auth/config").then((r) => r.json()).then((j) => setBot(j.bot || "")).catch(() => setBot("")); }, []);
+  useEffect(() => { if (bot === "") onNoBot?.(); }, [bot, onNoBot]);
+
+  // once Telegram is opened, check every 2 s whether the bot confirmed the login
   useEffect(() => {
-    if (bot === "") onNoBot?.();
-    if (!bot || !box.current) return;
+    if (!wait) return;
+    const iv = setInterval(() => fetch(`/api/auth/tg-poll?t=${wait.t}`).then((r) => r.json()).then((j) => { if (j.ok) { clearInterval(iv); window.location.href = "/cabinet"; } }).catch(() => {}), 2000);
+    const stop = setTimeout(() => clearInterval(iv), 15 * 60 * 1000);
+    return () => { clearInterval(iv); clearTimeout(stop); };
+  }, [wait]);
+
+  useEffect(() => {
+    if (!alt || !bot || !box.current) return;
     box.current.innerHTML = "";
     const s = document.createElement("script");
     s.src = "https://telegram.org/js/telegram-widget.js?22";
@@ -17,9 +33,35 @@ export function TelegramLogin({ onNoBot }: { onNoBot?: () => void }) {
     s.setAttribute("data-size", "large");
     s.setAttribute("data-radius", "12");
     s.setAttribute("data-auth-url", "/api/auth/telegram");
-    s.setAttribute("data-request-access", "write");
     box.current.appendChild(s);
-  }, [bot, onNoBot]);
+  }, [alt, bot]);
+
+  const start = async () => {
+    const tab = window.open("", "_blank");
+    const j = await fetch("/api/auth/tg-start", { method: "POST" }).then((r) => r.json()).catch(() => null);
+    if (!j?.url) { tab?.close(); return; }
+    setWait(j);
+    if (tab) tab.location.href = j.url; else window.location.href = j.url;
+  };
+
   if (bot === null) return <div className="h-12 animate-pulse rounded-xl bg-rule-soft" />;
-  return <div ref={box} className="flex min-h-12 justify-center" />;
+  if (!bot) return null;
+  return (
+    <div className="space-y-3">
+      <button onClick={start} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#229ED9] text-[16px] font-semibold text-white hover:bg-[#1C8BC0]"><TgIcon />Увійти через Telegram</button>
+      {wait ? (
+        <p className="text-[14px] leading-relaxed text-graphite">
+          У Telegram натисніть <b>«Старт»</b>, потім <b>«Поділитися номером»</b> — і ця сторінка сама перейде в кабінет.{" "}
+          <a href={wait.url} target="_blank" rel="noreferrer" className="font-semibold text-temper underline">Telegram не відкрився?</a>
+        </p>
+      ) : (
+        <p className="text-[13.5px] text-graphite">Без паролів і SMS: бот попросить поділитися номером — одна кнопка.</p>
+      )}
+      {!alt ? (
+        <button onClick={() => setAlt(true)} className="text-[13.5px] font-semibold text-graphite underline-offset-2 hover:text-ink hover:underline">Немає Telegram на цьому пристрої? Увійти через вікно Telegram</button>
+      ) : (
+        <div ref={box} className="flex min-h-12 justify-center" />
+      )}
+    </div>
+  );
 }
