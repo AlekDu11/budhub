@@ -6,6 +6,7 @@ on:
 permissions:
   contents: write
   actions: write
+concurrency: { group: data-update, cancel-in-progress: false }
 jobs:
   scrape:
     runs-on: ubuntu-latest

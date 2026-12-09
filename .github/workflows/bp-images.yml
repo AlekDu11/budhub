@@ -5,6 +5,7 @@ on:
       per_item: { description: "Скільки фото на товар", default: "3" }
 permissions:
   contents: write
+concurrency: { group: data-update, cancel-in-progress: false }
 jobs:
   images:
     runs-on: ubuntu-latest
