@@ -179,7 +179,7 @@ function Table({ list, d }: { list: Item[]; d: TechId }) {
 const PAGE = 48;
 type Sort = "pop" | "cheap" | "dear" | "sale" | "new";
 
-export function RealCatalog({ d, q: q0 = "", sub: sub0 = "", landing = false }: { d: TechId; q?: string; sub?: string; landing?: boolean }) {
+export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: string; sub?: string }) {
   const { user } = useAuth();
   const { items, meta } = useItems(d);
   const { get, ready } = useMedia();
@@ -223,42 +223,23 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "", landing = false }: 
   const subList = cat.subs.filter((sb) => subCounts.get(sb.n));
   const LIM = 6;
   const pick = (n: string, on: boolean) => { setSubs(on ? [] : [n]); setAllSubs(false); setTimeout(() => document.getElementById("rc-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
-  const visSubs = allSubs || subList.length <= LIM + 1 ? subList : subList.filter((sb, i) => i < LIM || subs.includes(sb.n));
-  const more = subList.length - visSubs.length;
-  const moreBtn = subList.length > LIM + 1 && (
-    <button onClick={() => setAllSubs(!allSubs)} aria-expanded={allSubs} className={`flex flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-[14px] font-semibold text-temper hover:bg-temper-soft w-[104px] rounded-2xl p-3 shadow-[inset_0_0_0_1px_var(--color-rule)] md:w-auto`}>
-      {allSubs ? "Згорнути" : `Ще ${more}`}<Ico d={allSubs ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="h-4 w-4" />
-    </button>
-  );
-  if (landing) {
-    const popular = (items ?? []).filter((x) => x.q > 0 && get(x.c)).sort((a, b) => b.w - a.w || b.q - a.q).slice(0, 12).map((it) => ({ it, d }));
-    return (
-      <>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:mt-7 md:grid-cols-4 md:gap-4 lg:grid-cols-6">
-          {subList.map((sb) => {
-            const img = sb.img ? techImg(sb.img) : cover(d, sb.n);
-            return (
-              <Link key={sb.n} href={techHref(d, sb.n)} className="group flex flex-col items-center rounded-2xl bg-card px-3 pb-4 pt-4 text-center shadow-[0_2px_14px_rgba(14,17,22,.07)] transition-shadow hover:shadow-[0_6px_24px_rgba(14,17,22,.13)]">
-                <span className="grid h-[110px] w-full place-items-center md:h-[120px]">
-                  {img ? <img src={img} alt="" loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={d} className="h-12 w-12 text-temper/60" />}
-                </span>
-                <span lang="uk" className="mt-3 w-full text-[14px] font-semibold leading-tight [hyphens:auto] [overflow-wrap:anywhere] group-hover:text-temper">{sb.n}</span>
-                <span className="tnum mt-1 text-[12px] text-mist">{subCounts.get(sb.n)} товарів</span>
-              </Link>
-            );
-          })}
-        </div>
-        <div className="mt-6 flex justify-center">
-          <Link href={`${techHref(d)}&all=1`} className="rounded-xl border-2 border-ink px-6 py-3 text-[15px] font-semibold hover:bg-ink hover:text-white">Усі товари розділу · {(items?.length ?? 0).toLocaleString("uk-UA")}</Link>
-        </div>
-        {popular.length > 0 && (
-          <div className="-mx-5 md:-mx-8"><ItemRail title="Популярні товари в розділі" href={`${techHref(d)}&all=1`} list={popular} /></div>
-        )}
-      </>
-    );
-  }
   return (
     <>
+    <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:mt-5 md:grid md:grid-cols-8 md:overflow-visible md:px-0 xl:grid-cols-10">
+      {subList.map((sb) => {
+        const img = sb.img ? techImg(sb.img) : cover(d, sb.n);
+        const on = subs.length === 1 && subs[0] === sb.n;
+        return (
+          <button key={sb.n} onClick={() => pick(sb.n, on)} aria-pressed={on} className={`group flex w-[92px] flex-none flex-col items-center rounded-xl bg-card px-1.5 pb-2 pt-2 text-center transition-shadow md:w-auto ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
+            <span className="grid h-12 w-full place-items-center">
+              {img ? <img src={img} alt="" loading="lazy" className="max-h-12 max-w-full object-contain" /> : <DirIcon id={d} className="h-8 w-8 text-temper/70" />}
+            </span>
+            <span lang="uk" className={`mt-1.5 text-[12px] font-semibold leading-[1.15] [hyphens:auto] [overflow-wrap:anywhere] ${on ? "text-temper" : ""}`}>{sb.n}</span>
+            <span className="tnum text-[11px] text-mist">{subCounts.get(sb.n)}</span>
+          </button>
+        );
+      })}
+    </div>
     <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
       <aside className={`${showF ? "fixed inset-0 z-[60] overflow-y-auto pb-24" : "hidden"} self-start bg-card p-5 lg:block lg:rounded-2xl lg:shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto`}>
         <div className="flex items-center justify-between">

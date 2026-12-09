@@ -139,7 +139,7 @@ function Catalog() {
         })}
       </div>
 
-      {tech ? <RealCatalog key={tech.id + (sp.get("sub") ?? "") + (sp.get("all") ?? "")} d={tech.id} q={sp.get("q") ?? ""} sub={sp.get("sub") ?? ""} landing={!sp.get("sub") && !sp.get("q") && sp.get("all") !== "1"} /> : (
+      {tech ? <RealCatalog key={tech.id + (sp.get("sub") ?? "") + (sp.get("all") ?? "")} d={tech.id} q={sp.get("q") ?? ""} sub={sp.get("sub") ?? ""} /> : (
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
           <div className="flex items-center justify-between">
