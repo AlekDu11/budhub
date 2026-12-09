@@ -3,7 +3,7 @@ import { itemHref } from "@/lib/seo";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { fmt } from "@/lib/data";
-import { techCat, techImg, isTechId, priceDate, type TechId } from "@/lib/tech";
+import { techCat, techImg, isTechId, priceDate, type TechId, techHref } from "@/lib/tech";
 import { useAuth } from "./auth";
 import { DirIcon, Ico, I } from "./Icons";
 
@@ -179,7 +179,7 @@ function Table({ list, d }: { list: Item[]; d: TechId }) {
 const PAGE = 48;
 type Sort = "pop" | "cheap" | "dear" | "sale" | "new";
 
-export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: string; sub?: string }) {
+export function RealCatalog({ d, q: q0 = "", sub: sub0 = "", landing = false }: { d: TechId; q?: string; sub?: string; landing?: boolean }) {
   const { user } = useAuth();
   const { items, meta } = useItems(d);
   const { get, ready } = useMedia();
@@ -230,26 +230,35 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
       {allSubs ? "Згорнути" : `Ще ${more}`}<Ico d={allSubs ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="h-4 w-4" />
     </button>
   );
+  if (landing) {
+    const popular = (items ?? []).filter((x) => x.q > 0 && get(x.c)).sort((a, b) => b.w - a.w || b.q - a.q).slice(0, 12).map((it) => ({ it, d }));
+    return (
+      <>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:mt-7 md:grid-cols-4 md:gap-4 lg:grid-cols-6">
+          {subList.map((sb) => {
+            const img = sb.img ? techImg(sb.img) : cover(d, sb.n);
+            return (
+              <Link key={sb.n} href={techHref(d, sb.n)} className="group flex flex-col items-center rounded-2xl bg-card px-3 pb-4 pt-4 text-center shadow-[0_2px_14px_rgba(14,17,22,.07)] transition-shadow hover:shadow-[0_6px_24px_rgba(14,17,22,.13)]">
+                <span className="grid h-[110px] w-full place-items-center md:h-[120px]">
+                  {img ? <img src={img} alt="" loading="lazy" className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={d} className="h-12 w-12 text-temper/60" />}
+                </span>
+                <span lang="uk" className="mt-3 w-full text-[14px] font-semibold leading-tight [hyphens:auto] [overflow-wrap:anywhere] group-hover:text-temper">{sb.n}</span>
+                <span className="tnum mt-1 text-[12px] text-mist">{subCounts.get(sb.n)} товарів</span>
+              </Link>
+            );
+          })}
+        </div>
+        <div className="mt-6 flex justify-center">
+          <Link href={`${techHref(d)}&all=1`} className="rounded-xl border-2 border-ink px-6 py-3 text-[15px] font-semibold hover:bg-ink hover:text-white">Усі товари розділу · {(items?.length ?? 0).toLocaleString("uk-UA")}</Link>
+        </div>
+        {popular.length > 0 && (
+          <div className="-mx-5 md:-mx-8"><ItemRail title="Популярні товари в розділі" href={`${techHref(d)}&all=1`} list={popular} /></div>
+        )}
+      </>
+    );
+  }
   return (
     <>
-    {(
-    <div className={`mt-4 gap-2 md:mt-6 md:grid md:grid-cols-7 ${allSubs ? "grid grid-cols-3 sm:grid-cols-4" : "-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0"}`}>
-      {visSubs.map((sb) => {
-        const img = sb.img ? techImg(sb.img) : cover(d, sb.n);
-        const on = subs.length === 1 && subs[0] === sb.n;
-        return (
-          <button key={sb.n} onClick={() => pick(sb.n, on)} aria-pressed={on} className={`group flex w-[104px] flex-none flex-col items-center rounded-2xl bg-card p-2.5 text-center transition-shadow md:w-auto md:p-2.5 ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
-            <span className="grid h-16 w-full place-items-center md:h-16">
-              {img ? <img src={img} alt="" loading="lazy" className="max-h-16 max-w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={d} className="h-10 w-10 text-temper/70" />}
-            </span>
-            <span lang="uk" className={`mt-2 w-full text-[12.5px] font-semibold leading-tight [overflow-wrap:anywhere] [hyphens:auto] ${on ? "text-temper" : ""}`}>{sb.n}</span>
-            <span className="tnum mt-0.5 text-[12px] text-mist">{subCounts.get(sb.n)}</span>
-          </button>
-        );
-      })}
-      {moreBtn}
-    </div>
-    )}
     <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
       <aside className={`${showF ? "fixed inset-0 z-[60] overflow-y-auto pb-24" : "hidden"} self-start bg-card p-5 lg:block lg:rounded-2xl lg:shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto`}>
         <div className="flex items-center justify-between">

@@ -102,7 +102,7 @@ function Catalog() {
   const catCounts = Array.from(new Set(base.map((p) => p.category))).map((c) => [c, base.filter((p) => p.category === c).length] as const);
   const toggle = (c: string) => setCats(cats.includes(c) ? cats.filter((x) => x !== c) : [...cats, c]);
   const reset = () => { setCats([]); setOnlyStock(false); setOnlySale(false); setOnlyNew(false); setQ(""); };
-  const title = tech ? tech.name : onlyNew && !d ? "Новинки" : dir ? dir.title : "Каталог товарів";
+  const title = tech ? (sp.get("sub") || tech.name) : onlyNew && !d ? "Новинки" : dir ? dir.title : "Каталог товарів";
   const heroImg = tech ? ({ agro: P.tractor, transport: P.atv, garden: P.sprayer, gen: P.warehouse, water: P.pump } as Record<string, string>)[tech.id] : co?.hero;
 
   if (!raw && !f && !sp.get("q")) return (
@@ -117,7 +117,7 @@ function Catalog() {
   );
   return (
     <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
-      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {tech ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {tech.name}</> : dir ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {dir.short}</> : "Каталог"}</nav>
+      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {tech ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {sp.get("sub") || sp.get("all") ? <><Link href={techHref(tech.id)} className="hover:text-ink">{tech.name}</Link> / {sp.get("sub") || "Усі товари"}</> : tech.name}</> : dir ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {dir.short}</> : "Каталог"}</nav>
 
       <h1 className="mt-2 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] md:hidden">{title}</h1>
       <div className="relative isolate mt-4 hidden overflow-hidden rounded-[24px] bg-ink px-6 py-8 text-white md:block md:px-10 md:py-10">
@@ -139,7 +139,7 @@ function Catalog() {
         })}
       </div>
 
-      {tech ? <RealCatalog key={tech.id + (sp.get("sub") ?? "")} d={tech.id} q={sp.get("q") ?? ""} sub={sp.get("sub") ?? ""} /> : (
+      {tech ? <RealCatalog key={tech.id + (sp.get("sub") ?? "") + (sp.get("all") ?? "")} d={tech.id} q={sp.get("q") ?? ""} sub={sp.get("sub") ?? ""} landing={!sp.get("sub") && !sp.get("q") && sp.get("all") !== "1"} /> : (
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
           <div className="flex items-center justify-between">
