@@ -1,5 +1,5 @@
 /**
- * Prices on the site already include our margin (supplier price +15%).
+ * Prices on the site equal the optbudtorg price (no margin, partners decided 09.12).
  * Volume and wholesale discounts are not automatic: a manager quotes them personally.
  */
 export const OPT_QTY = 10;

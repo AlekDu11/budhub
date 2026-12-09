@@ -34,7 +34,7 @@ def classify(group):
     if a: return a[1], auto_sub(group, a[1])
     return None
 BRAND_FIX = {"ФОРТЕ": "FORTE", "Х-TREME": "X-TREME", "GH": "GRUNHELM"}
-MARKUP = 1.15  # ціна для покупця = ОПТ +15%; оптовикам — індивідуальні ціни від менеджера
+MARKUP = 1.0  # ціна на сайті = ціна optbudtorg, без націнки (рішення партнерів 09.12)
 
 def num(v): return v if isinstance(v, (int, float)) else None
 
@@ -71,7 +71,7 @@ def build(rows, stock_cols, title, keep_w=False):
         main_r = next((x for x, _ in rows if x[9] != "+"), rows[0][0])
         sub = rows[0][1][2]
         rrc, opt, sale = num(main_r[11]), num(main_r[12]), num(main_r[13])
-        if not rrc: continue
+        if not rrc and not opt: continue
         qty = sum(num(x[14]) or 0 for x, _ in rows)
         wh = len({i for x, _ in rows for i in stock_cols if (num(x[i]) or 0) > 0})
         if keep_w: wh = old_w.get(main_r[4], (1 if qty > 0 else 0, ""))[0]

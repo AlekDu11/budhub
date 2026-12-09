@@ -19,19 +19,19 @@ export const menuCats: MenuCat[] = [
   ...companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => ({ id: c.id as string, name: c.name, short: c.label, href: c.href, tech: false, hero: c.hero, tagline: c.tagline, subs: subcats[c.id].map((n) => ({ n, href: `/catalog?d=${c.id}` })) })),
 ];
 
-export const BRAND = "Ваша назва";
+export const BRAND = "DIYA shop";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="flex flex-none items-center gap-2.5" aria-label={`${BRAND}, на головну`}>
-      <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true">
-        <rect width="34" height="34" rx="9" fill="var(--color-temper)" />
-        <path d="M17 7l9 5v10l-9 5-9-5V12z" fill="none" stroke="white" strokeWidth="2.2" strokeLinejoin="round" />
-        <path d="M8 12l9 5 9-5M17 17v10" fill="none" stroke="var(--color-leaf-soft)" strokeWidth="2.2" strokeLinejoin="round" />
-      </svg>
-      <span className={`font-display text-[19px] font-semibold leading-none tracking-[-0.02em] ${light ? "text-white" : "text-ink"}`}>
-        {BRAND}
-        <span className={`mt-0.5 hidden text-[11px] font-normal tracking-normal sm:block ${light ? "text-white/55" : "text-graphite"}`}>оптово-роздрібний постачальник</span>
+      <span aria-hidden="true" className="flex gap-[3px] font-display text-[17px] font-extrabold leading-none">
+        {["D", "I", "Y", "A"].map((ch, i) => (
+          <span key={ch} className={`grid h-[30px] w-[24px] place-items-center rounded-[6px] ${i % 2 ? "bg-temper text-white" : light ? "bg-white text-ink" : "bg-ink text-white"}`}>{ch}</span>
+        ))}
+      </span>
+      <span className={`hidden text-[11px] leading-[1.25] sm:block ${light ? "text-white/60" : "text-graphite"}`}>
+        <b className={`block text-[13px] font-semibold tracking-[0.01em] ${light ? "text-white" : "text-ink"}`}>shop</b>
+        оптово-роздрібний постачальник
       </span>
     </Link>
   );

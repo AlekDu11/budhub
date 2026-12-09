@@ -1,6 +1,6 @@
 import { InfoPage } from "@/components/InfoPage";
 import { I } from "@/components/Icons";
-export const metadata = { title: "Повернення товару | Ваша назва" };
+export const metadata = { title: "Повернення товару | DIYA shop" };
 export default function Page() {
   return <InfoPage title="Повернення і обмін" lead="Повернути або обміняти товар належної якості можна протягом 14 днів, якщо він не був у використанні — згідно із законом «Про захист прав споживачів»."
     note="Текст — заготовка за загальними правилами. Остаточні умови погоджуємо з вашим юристом."

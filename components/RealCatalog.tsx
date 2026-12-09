@@ -76,15 +76,8 @@ export const shortName = (n: string) => n.replace(/\s*\([^()]*\)\s*$/, "").trim(
 export const isReal = isTechId;
 
 export function RealPrice({ it, big = false }: { it: Item; big?: boolean }) {
-  const { user } = useAuth();
   const now = it.sp || it.p;
   const cls = big ? "text-[34px]" : "text-[21px]";
-  return (
-      <span className="block">
-        <span className="tnum block text-[12.5px] text-mist line-through">{fmt(now)} грн</span>
-        <span className={`tnum block font-display font-semibold leading-none tracking-[-0.02em] text-leaf ${cls}`}>{fmt(it.r)} <span className="text-[13px] font-normal text-graphite">грн</span></span>
-      </span>
-    );
   return (
     <span className="block">
       {it.sp ? <span className="tnum block text-[12.5px] text-mist line-through">{fmt(it.p)} грн</span> : <span className="block h-[18px]" />}
@@ -126,7 +119,7 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
       </button>
       <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
         <div className="flex items-center gap-2 text-[12px] text-mist"><Stock it={it} /></div>
-        <h3 className="mt-1.5 line-clamp-2 min-h-[42px] text-[15px] font-semibold leading-snug"><Link href={href} className="hover:text-temper">{shortName(it.n)}</Link></h3>
+        <h3 className="mt-1.5 line-clamp-2 min-h-[42px] text-[15px] font-semibold leading-snug [hyphens:manual] max-sm:text-[14px]"><Link href={href} className="hover:text-temper">{hyph(shortName(it.n))}</Link></h3>
         <p className="mt-1 text-[12.5px] text-graphite">{it.s}</p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div className="min-w-0">
@@ -230,12 +223,12 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
         const img = sb.img ? techImg(sb.img) : cover(d, sb.n);
         const on = subs.length === 1 && subs[0] === sb.n;
         return (
-          <button key={sb.n} onClick={() => pick(sb.n, on)} aria-pressed={on} className={`group flex w-[104px] flex-none snap-start flex-col items-center rounded-xl bg-card px-1.5 pb-2 pt-1.5 text-center transition-shadow md:w-[124px] ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
-            <span className="grid h-[72px] w-[72px] place-items-center md:h-20 md:w-20">
-              {img ? <img src={img} alt="" loading="lazy" width={80} height={80} className="h-full w-full object-contain" /> : <DirIcon id={d} className="h-9 w-9 text-temper/70" />}
+          <button key={sb.n} onClick={() => pick(sb.n, on)} aria-pressed={on} className={`flex h-[140px] w-[116px] flex-none snap-start flex-col items-center rounded-2xl bg-card px-2 pb-2.5 pt-2 text-center transition-shadow md:w-[128px] ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-graphite)]"}`}>
+            <span className="grid h-[72px] w-[84px] flex-none place-items-center">
+              {img ? <img src={img} alt="" loading="lazy" width={84} height={72} className="h-full w-full object-contain" /> : <DirIcon id={d} className="h-9 w-9 text-temper/70" />}
             </span>
-            <span className={`mt-1 text-[12px] font-semibold leading-[1.15] break-words md:text-[12.5px] ${on ? "text-temper" : ""}`}>{sb.n}</span>
-            <span className="tnum text-[11px] text-mist">{subCounts.get(sb.n)}</span>
+            <span className="mt-1.5 flex h-[29px] w-full items-center justify-center"><span className={`line-clamp-2 text-[12px] font-semibold leading-[1.2] [hyphens:manual] ${on ? "text-temper" : "text-ink"}`}>{hyph(sb.n)}</span></span>
+            <span className="tnum mt-1 text-[11.5px] text-mist">{subCounts.get(sb.n)}</span>
           </button>
         );
       })}
@@ -295,14 +288,14 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
           </div>
         </div>
         {!items ? (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-rule-soft" />)}</div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-rule-soft" />)}</div>
         ) : !list.length ? (
           <div className="rounded-2xl bg-card p-10 text-center shadow-[inset_0_0_0_1px_var(--color-rule)]">
             <p className="font-display text-[20px] font-medium">Нічого не знайшли</p>
             <p className="mt-2 text-[15px] text-graphite">Змініть фільтри або напишіть менеджеру: знайдемо під замовлення.</p>
           </div>
         ) : view === "table" ? <Table list={shown} d={d} /> : (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{shown.map((it) => <Card key={it.c} it={it} d={d} />)}</div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{shown.map((it) => <Card key={it.c} it={it} d={d} />)}</div>
         )}
         {items && shown.length < list.length && (
           <button onClick={() => setPage(page + 1)} className="mx-auto mt-6 block rounded-xl bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-temper">Показати ще {Math.min(PAGE, list.length - shown.length)} з {list.length - shown.length}</button>
@@ -362,11 +355,11 @@ export function useItemsFor(cats: string[]) {
 /** Grid of supplier items with "show more". */
 export function ItemGrid({ list, empty }: { list: { it: Item; d: TechId }[] | null; empty?: React.ReactNode }) {
   const [n, setN] = useState(24);
-  if (!list) return <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-rule-soft" />)}</div>;
+  if (!list) return <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-rule-soft" />)}</div>;
   if (!list.length) return <>{empty}</>;
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{list.slice(0, n).map(({ it, d }) => <Card key={d + it.c} it={it} d={d} />)}</div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{list.slice(0, n).map(({ it, d }) => <Card key={d + it.c} it={it} d={d} />)}</div>
       {n < list.length && <button onClick={() => setN(n + 24)} className="mx-auto mt-6 block rounded-xl bg-ink px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-temper">Показати ще ({list.length - n})</button>}
     </>
   );
@@ -395,17 +388,31 @@ export function ItemRail({ title, note, href, list }: { title: string; note?: st
 function TileRow({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ l: false, r: false });
-  const upd = () => { const el = ref.current; if (el) setEdge({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 }); };
+  const upd = () => { const el = ref.current; if (el) setEdge({ l: el.scrollLeft > 24, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 }); };
   useEffect(() => { upd(); const el = ref.current; if (!el) return; const ro = new ResizeObserver(upd); ro.observe(el); return () => ro.disconnect(); }, [children]);
   const go = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: "smooth" });
   const btn = "absolute top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-card text-ink shadow-[0_2px_10px_rgba(14,17,22,.18)] hover:text-temper";
   return (
     <div className="relative -mx-4 mt-4 md:mx-0 md:mt-5">
-      <div ref={ref} onScroll={upd} className="flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:px-0 [&::-webkit-scrollbar]:hidden">{children}</div>
+      <div ref={ref} onScroll={upd} className="flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden">{children}</div>
       {edge.l && <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-paper to-transparent" />}
       {edge.r && <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-paper to-transparent" />}
       {edge.l && <button onClick={() => go(-1)} aria-label="Прокрутити ліворуч" className={`${btn} left-1 md:-left-3`}><Ico d="M15 6l-6 6 6 6" className="h-5 w-5" /></button>}
       {edge.r && <button onClick={() => go(1)} aria-label="Прокрутити праворуч" className={`${btn} right-1 md:-right-3`}><Ico d="M9 6l6 6-6 6" className="h-5 w-5" /></button>}
     </div>
   );
+}
+
+/** Soft hyphens between syllables of long words, so names like «Електроквадроцикли» wrap neatly in narrow tiles. */
+function hyph(s: string) {
+  const V = "аеєиіїоуюяАЕЄИІЇОУЮЯ";
+  return s.split(" ").map((w) => {
+    if (w.length < 11) return w;
+    let out = "";
+    for (let i = 0; i < w.length; i++) {
+      out += w[i];
+      if (i >= 2 && i < w.length - 3 && V.includes(w[i]) && !V.includes(w[i + 1]) && V.includes(w[i + 2])) out += "\u00AD";
+    }
+    return out;
+  }).join(" ");
 }

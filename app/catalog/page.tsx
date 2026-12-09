@@ -127,6 +127,7 @@ function Catalog() {
         <p className="mt-3 max-w-[56ch] text-[16px] text-white/80">{tech ? `${tech.subs.map((x) => x.n.toLowerCase()).slice(0, 6).join(", ")} — з наявності, ціни щодня.` : dir ? dir.text : "Шість напрямків в одному кошику: метал, фасади, будматеріали, агро, мото і вело."}</p>
       </div>
 
+      {!tech && (
       <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-8 md:mt-4 md:px-8">
         {[{ id: null as string | null, short: "Усі товари" }, ...techCats.map((c) => ({ id: c.id as string, short: c.short })), ...directions.filter((x) => !["agro", "moto", "velo"].includes(x.id))].map((x) => {
           const on = (raw ?? null) === x.id;
@@ -138,6 +139,7 @@ function Catalog() {
           );
         })}
       </div>
+      )}
 
       {tech ? <RealCatalog key={tech.id + (sp.get("sub") ?? "") + (sp.get("all") ?? "")} d={tech.id} q={sp.get("q") ?? ""} sub={sp.get("sub") ?? ""} /> : (
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
