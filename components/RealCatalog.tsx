@@ -1,7 +1,7 @@
 "use client";
 import { itemHref } from "@/lib/seo";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fmt } from "@/lib/data";
 import { techCat, techImg, isTechId, priceDate, type TechId, techHref } from "@/lib/tech";
 import { useAuth } from "./auth";
@@ -225,21 +225,21 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const pick = (n: string, on: boolean) => { setSubs(on ? [] : [n]); setAllSubs(false); setTimeout(() => document.getElementById("rc-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
   return (
     <>
-    <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:mt-5 md:grid md:grid-cols-7 md:overflow-visible md:px-0 xl:grid-cols-9">
+    <TileRow>
       {subList.map((sb) => {
         const img = sb.img ? techImg(sb.img) : cover(d, sb.n);
         const on = subs.length === 1 && subs[0] === sb.n;
         return (
-          <button key={sb.n} onClick={() => pick(sb.n, on)} aria-pressed={on} className={`group flex w-[112px] flex-none flex-col items-center rounded-xl bg-card px-1.5 pb-2 pt-2 text-center transition-shadow md:w-auto ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
-            <span className="grid h-12 w-full place-items-center">
-              {img ? <img src={img} alt="" loading="lazy" className="max-h-12 max-w-full object-contain" /> : <DirIcon id={d} className="h-8 w-8 text-temper/70" />}
+          <button key={sb.n} onClick={() => pick(sb.n, on)} aria-pressed={on} className={`group flex w-[104px] flex-none snap-start flex-col items-center rounded-xl bg-card px-1.5 pb-2 pt-1.5 text-center transition-shadow md:w-[124px] ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
+            <span className="grid h-[72px] w-[72px] place-items-center md:h-20 md:w-20">
+              {img ? <img src={img} alt="" loading="lazy" width={80} height={80} className="h-full w-full object-contain" /> : <DirIcon id={d} className="h-9 w-9 text-temper/70" />}
             </span>
-            <span lang="uk" className={`mt-1.5 text-[12px] font-semibold leading-[1.15] break-words ${on ? "text-temper" : ""}`}>{sb.n}</span>
+            <span className={`mt-1 text-[12px] font-semibold leading-[1.15] break-words md:text-[12.5px] ${on ? "text-temper" : ""}`}>{sb.n}</span>
             <span className="tnum text-[11px] text-mist">{subCounts.get(sb.n)}</span>
           </button>
         );
       })}
-    </div>
+    </TileRow>
     <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
       <aside className={`${showF ? "fixed inset-0 z-[60] overflow-y-auto pb-24" : "hidden"} self-start bg-card p-5 lg:block lg:rounded-2xl lg:shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto`}>
         <div className="flex items-center justify-between">
@@ -388,5 +388,24 @@ export function ItemRail({ title, note, href, list }: { title: string; note?: st
         {list.map(({ it, d }) => <div key={d + it.c} className="w-[min(46vw,240px)] flex-none snap-start sm:w-[250px]"><Card it={it} d={d} /></div>)}
       </div>
     </section>
+  );
+}
+
+/** Horizontal row of tiles with arrow buttons and edge fades when it overflows. */
+function TileRow({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ l: false, r: false });
+  const upd = () => { const el = ref.current; if (el) setEdge({ l: el.scrollLeft > 4, r: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 }); };
+  useEffect(() => { upd(); const el = ref.current; if (!el) return; const ro = new ResizeObserver(upd); ro.observe(el); return () => ro.disconnect(); }, [children]);
+  const go = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: "smooth" });
+  const btn = "absolute top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-card text-ink shadow-[0_2px_10px_rgba(14,17,22,.18)] hover:text-temper";
+  return (
+    <div className="relative -mx-4 mt-4 md:mx-0 md:mt-5">
+      <div ref={ref} onScroll={upd} className="flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:px-0 [&::-webkit-scrollbar]:hidden">{children}</div>
+      {edge.l && <div className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-paper to-transparent" />}
+      {edge.r && <div className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-paper to-transparent" />}
+      {edge.l && <button onClick={() => go(-1)} aria-label="Прокрутити ліворуч" className={`${btn} left-1 md:-left-3`}><Ico d="M15 6l-6 6 6 6" className="h-5 w-5" /></button>}
+      {edge.r && <button onClick={() => go(1)} aria-label="Прокрутити праворуч" className={`${btn} right-1 md:-right-3`}><Ico d="M9 6l6 6-6 6" className="h-5 w-5" /></button>}
+    </div>
   );
 }

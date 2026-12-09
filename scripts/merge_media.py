@@ -12,6 +12,7 @@ desc = json.load(open(f"{D}/desc.json")) if os.path.exists(f"{D}/desc.json") els
 n = 0
 for k, v in src.items():
     if k not in active or v.get("miss") or not v.get("i"): continue
+    if k in media and media[k]["i"] and media[k]["i"][0].startswith("/"): continue  # already hosted on our site
     media[k] = {"i": v["i"][:5], "ch": [x for x in v.get("ch", []) if len(x) == 2][:14]}
     if len(v.get("d", "")) > 60: desc[k] = v["d"]
     n += 1

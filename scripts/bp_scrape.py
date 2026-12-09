@@ -31,13 +31,16 @@ def links(q):
         if h and h not in out: out.append(h)
     return out[:4]
 
-def parse(url, code, mdl):
+def parse(url, code, mdl, name=""):
     s = BeautifulSoup(get(url), "html.parser")
     text = s.get_text("\n")
     found = (re.search(r"Код товару:\s*(\d+)", text) or [None, None])[1]
     h1 = (s.h1.get_text(" ", strip=True) if s.h1 else "").upper()
     if mdl:
         if mdl.upper() not in h1: return None
+        # the model alone is not enough (a bike XB-10 vs binoculars XB-10): the product type must match too
+        kind = re.findall(r"[А-ЯІЇЄҐа-яіїєґ]{4,}", name)[:1]
+        if kind and kind[0].upper()[:5] not in h1: return None
     elif found != str(code): return None
     imgs = []
     for e in s.find_all(["img", "a"]):
@@ -66,7 +69,7 @@ def one(code, name):
         m = model(name)
         if m:
             for l in links(m):
-                r = parse(l if l.startswith("http") else BASE + l, code, m)
+                r = parse(l if l.startswith("http") else BASE + l, code, m, name)
                 if r: return code, r
         return code, {"miss": 1}
     except Exception as e:
