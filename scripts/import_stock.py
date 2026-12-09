@@ -64,6 +64,8 @@ def build(rows, stock_cols, title, keep_w=False):
     for r in rows:
         if r[4] is None or not r[0]: continue
         k = classify(r[0].replace("НЕ ПРОДАЖА", "").strip(" -")) or classify(r[0])
+        if not k and "НЕ ПРОДАЖА" in r[0]:  # spare parts lists: АГРО / МОТОТЕХНІКА (НЕ ПРОДАЖА, КОМПЛЕКТАЦІЯ)
+            k = {"АГРО": ("agro", ""), "МОТОТЕХНІКА": ("transport", "")}.get(r[0].split(" (")[0].strip())
         if not k or k[0] in HIDDEN: continue
         groups[(k[0], (r[5] or "").strip())].append((r, (None, k[0], k[1])))
     out = collections.defaultdict(list)
