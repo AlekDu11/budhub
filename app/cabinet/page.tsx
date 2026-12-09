@@ -11,7 +11,7 @@ import { readOrders, stepOf, ttnOf, STEPS, type Order } from "@/lib/orders";
 import { fmt } from "@/lib/data";
 
 type Tab = "orders" | "docs" | "profile" | "tg";
-const tabs: [Tab, string, string][] = [["orders", "Мої замовлення", I.cart], ["docs", "Рахунки і документи", I.wallet], ["profile", "Профіль і доставка", I.user], ["tg", "Telegram-сповіщення", I.tg]];
+const tabs: [Tab, string, string][] = [["orders", "Мої замовлення", I.cart], ["docs", "Рахунки і документи", I.wallet], ["profile", "Профіль і доставка", I.user]];
 const tone = (st: number) => (st >= 5 ? "bg-ok-soft text-ok" : st >= 4 ? "bg-temper-soft text-temper-deep" : st >= 2 ? "bg-warn-soft text-warn" : "bg-rule-soft text-ink");
 const date = (t: number) => new Date(t).toLocaleString("uk-UA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
@@ -45,7 +45,7 @@ function OrderCard({ o, now, open, onToggle }: { o: Order; now: number; open: bo
             <dl className="mt-3 grid gap-2 text-[14px] sm:grid-cols-2">
               <div><dt className="text-mist">Доставка</dt><dd className="font-medium">{o.delivery}{o.city ? `, ${o.city}` : ""}</dd></div>
               <div><dt className="text-mist">Оплата</dt><dd className="font-medium">{o.pay}</dd></div>
-              {st >= 4 && <div><dt className="text-mist">ТТН Нової Пошти</dt><dd className="tnum font-medium text-temper">{ttnOf(o)}</dd></div>}
+              {st >= 4 && !!ttnOf(o) && <div><dt className="text-mist">ТТН Нової Пошти</dt><dd className="tnum font-medium text-temper">{ttnOf(o)}</dd></div>}
             </dl>
             <div className="mt-4 flex flex-wrap gap-2">
               {st >= 2 && <button className="flex h-10 items-center gap-2 rounded-xl bg-paper px-4 text-[14px] font-semibold hover:bg-rule-soft"><Ico d={I.wallet} className="h-4 w-4" />Рахунок PDF</button>}
@@ -77,9 +77,18 @@ function Cabinet() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [open, setOpen] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [company, setCompany] = useState(user?.company ?? "");
   const [saved, setSaved] = useState(false);
-  useEffect(() => { const o = readOrders(); setOrders(o); setOpen(o[0]?.id ?? null); const t = setInterval(() => setNow(Date.now()), 15000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    if (!user) return;
+    // orders from the server; ones placed on this device before logging in are shown too
+    fetch("/api/me").then((r) => r.json()).then((j) => {
+      const mine: Order[] = (j.orders ?? []).map((o: Order & { at: string | number }) => ({ ...o, at: Number(o.at) }));
+      const ids = new Set(mine.map((o) => o.id));
+      const all = [...mine, ...readOrders().filter((o) => !ids.has(o.id))].sort((a, b) => b.at - a.at);
+      setOrders(all); setOpen(all[0]?.id ?? null);
+    }).catch(() => setOrders(readOrders()));
+    const t = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(t);
+  }, [user]);
 
   if (!user)
     return (
@@ -99,7 +108,7 @@ function Cabinet() {
     <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
       {welcome && (
         <div className="mb-6 flex flex-wrap items-center gap-4 rounded-2xl bg-leaf-soft px-5 py-4 text-leaf">
-          <p className="flex-1 text-[15px]">Готово! Знижку активовано — у каталозі тепер ваші ціни.</p>
+          <p className="flex-1 text-[15px]">Готово, ви увійшли. Заповніть профіль — і наступні замовлення оформлюватимуться швидше.</p>
           <Link href="/catalog" className="rounded-xl bg-leaf px-5 py-2.5 text-[15px] font-semibold text-white">До каталогу</Link>
         </div>
       )}
@@ -128,7 +137,6 @@ function Cabinet() {
         <section className="min-w-0">
           {tab === "orders" && (orders.length ? (
             <div className="space-y-3">
-              <p className="rounded-xl bg-warn-soft px-4 py-2.5 text-[13px] text-warn">Демо: статуси змінюються автоматично кожні 2 хвилини, щоб показати весь шлях. У робочій версії їх ставить менеджер у CRM.</p>
               {orders.map((o) => <OrderCard key={o.id} o={o} now={now} open={open === o.id} onToggle={() => setOpen(open === o.id ? null : o.id)} />)}
             </div>
           ) : (
@@ -152,13 +160,17 @@ function Cabinet() {
           )}
 
           {tab === "profile" && (
-            <form onSubmit={(e) => { e.preventDefault(); signIn({ ...user, company }); setSaved(true); }} className="max-w-[560px] space-y-3 rounded-[22px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+              fetch("/api/me", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(f) }).then((r) => { if (r.ok) { signIn({ ...user, ...f }); setSaved(true); } });
+            }} onChange={() => setSaved(false)} className="max-w-[560px] space-y-3 rounded-[22px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">
               <h2 className="font-display text-[20px] font-semibold">Профіль і доставка</h2>
-              <label className="block text-[14px] text-graphite">Ім'я<input defaultValue={user.name} className="mt-1 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] text-ink" /></label>
-              <label className="block text-[14px] text-graphite">Телефон<input defaultValue={user.phone} className="tnum mt-1 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] text-ink" /></label>
-              <label className="block text-[14px] text-graphite">Компанія і ЄДРПОУ (для рахунків з ПДВ)<input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="ТОВ «...», 12345678" className="mt-1 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] text-ink" /></label>
-              <label className="block text-[14px] text-graphite">Адреса доставки за замовчуванням<input placeholder="Місто, відділення Нової Пошти" className="mt-1 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] text-ink" /></label>
-              <button className="h-11 rounded-xl bg-temper px-6 text-[15px] font-semibold text-white">{saved ? "Збережено" : "Зберегти"}</button>
+              {([["name", "Ім'я та прізвище", user.name, ""], ["phone", "Телефон", user.phone, "+380 67 123 45 67"], ["email", "Email", user.email, "для рахунків і документів"], ["city", "Місто", user.city, "Київ"], ["np", "Відділення Нової Пошти", user.np, "№ 25 або адреса для кур'єра"], ["company", "Компанія або ФОП", user.company, "ТОВ «…» або ФОП Іваненко"], ["edrpou", "ЄДРПОУ / ІПН (для рахунків з ПДВ)", user.edrpou, "12345678"]] as const).map(([k, l, v, ph]) => (
+                <label key={k} className="block text-[14px] text-graphite">{l}<input name={k} defaultValue={v ?? ""} placeholder={ph} className="mt-1 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] text-ink" /></label>
+              ))}
+              <button className="h-11 rounded-xl bg-temper px-6 text-[15px] font-semibold text-white">{saved ? "Збережено ✓" : "Зберегти"}</button>
+              {user.tg_user && <p className="text-[13px] text-mist">Вхід через Telegram: @{user.tg_user}</p>}
             </form>
           )}
 

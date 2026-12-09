@@ -23,6 +23,7 @@ export default function Cart() {
   const [pay, setPay] = useState("Безготівково з ПДВ (рахунок)");
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
+  const [sending, setSending] = useState(false);
   const [done, setDone] = useState<number | null>(null);
   const priceOf = (l: (typeof lines)[number]) => unitPrice(l.price, l.reg, l.qty, !!user);
   const total = lines.reduce((s, l) => s + priceOf(l) * l.qty, 0);
@@ -96,10 +97,18 @@ export default function Cart() {
               e.preventDefault();
               if (!name.trim()) return setErr("Вкажіть ім'я");
               if (!validPhone(phone)) return setErr("Введіть телефон повністю, наприклад +380 67 123 45 67");
-              const id = Math.floor(10000 + Math.random() * 89999);
-              saveLead({ name, phone, kind: `Замовлення з кошика №${id}`, note: `${real.map((l) => `${l.name} ×${l.qty}`).join("; ")} · ${fmt(total)} грн · ${delivery}${city ? `, ${city}` : ""} · ${pay}${note ? ` · ${note}` : ""}` });
-              saveOrder({ id, at: Date.now(), lines: real.map((l) => ({ ...l, price: priceOf(l) })), total, name, phone, delivery, city, pay, note });
-              clearCart(); setDone(id);
+              if (sending) return;
+              setSending(true);
+              const body = { name, phone, delivery, city, pay, note, lines: real.map((l) => ({ c: l.c, qty: l.qty, img: l.img })) };
+              const local = (id: number) => {
+                saveLead({ name, phone, kind: `Замовлення з кошика №${id}`, note: `${real.map((l) => `${l.name} ×${l.qty}`).join("; ")} · ${fmt(total)} грн · ${delivery}${city ? `, ${city}` : ""} · ${pay}${note ? ` · ${note}` : ""}` });
+                saveOrder({ id, at: Date.now(), lines: real.map((l) => ({ ...l, price: priceOf(l) })), total, name, phone, delivery, city, pay, note, status: "new" });
+                clearCart(); setDone(id); setSending(false);
+              };
+              fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+                .then((r) => (r.ok ? r.json() : Promise.reject()))
+                .then((j: { id: number }) => local(j.id || Math.floor(10000 + Math.random() * 89999)))
+                .catch(() => { setSending(false); setErr("Не вдалося надіслати замовлення. Перевірте інтернет і спробуйте ще раз або замовте дзвінок."); });
             }} className="scroll-mt-24 self-start rounded-[24px] bg-card p-5 md:p-6 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
               <h2 className="font-display text-[22px] font-semibold">Оформлення</h2>
               <dl className="tnum mt-4 space-y-2 text-[15px]">
@@ -127,7 +136,7 @@ export default function Cart() {
                 <textarea id="ck" value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Коментар: ЄДРПОУ для рахунку, зручний час дзвінка…" className="w-full rounded-xl border border-rule px-4 py-3 text-[15px] outline-none focus:border-temper" />
               </div>
               {err && <p role="alert" className="mt-3 text-[14px] text-[#B42318]">{err}</p>}
-              <button className="mt-5 h-13 w-full rounded-xl bg-temper py-4 text-[16px] font-semibold text-white hover:bg-temper-deep">Підтвердити замовлення</button>
+              <button disabled={sending} className="mt-5 h-13 w-full rounded-xl bg-temper py-4 text-[16px] font-semibold text-white hover:bg-temper-deep disabled:opacity-60">{sending ? "Надсилаємо…" : "Підтвердити замовлення"}</button>
               <p className="mt-3 text-center text-[12.5px] text-mist">Менеджер підтвердить наявність і остаточну суму</p>
             </form>
             <div className="fixed inset-x-0 bottom-[62px] z-30 flex items-center gap-3 border-t border-rule bg-card/95 px-4 py-2.5 backdrop-blur md:hidden">

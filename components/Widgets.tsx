@@ -37,6 +37,7 @@ export function CallbackModal() {
             e.preventDefault();
             if (!validPhone(phone)) return setErr("Введіть номер повністю, наприклад +380 67 123 45 67");
             saveLead({ name: name || "Без імені", phone, kind: "Зворотний дзвінок", note: topic || "Консультація" });
+            fetch("/api/leads", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, phone, topic: topic || "Зворотний дзвінок" }) }).catch(() => {});
             setDone(true);
           }}>
             {topic && <p className="rounded-xl bg-paper px-4 py-3 text-[14.5px]">Тема: {topic}</p>}

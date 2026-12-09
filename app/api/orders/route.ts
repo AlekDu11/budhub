@@ -1,0 +1,43 @@
+import { db, hasDb } from "@/lib/server/db";
+import { notify, esc } from "@/lib/server/tg";
+import { sessionId } from "@/lib/server/session";
+import { catItems } from "@/lib/serverData";
+import { isTechId } from "@/lib/tech";
+
+const fmt = (n: number) => n.toLocaleString("uk-UA").replace(/ /g, " ");
+
+/** New order from the cart: prices are re-checked against today's catalog, then saved and sent to the managers. */
+export async function POST(req: Request) {
+  const b = await req.json().catch(() => null);
+  const s = (k: string, n = 200) => String(b?.[k] ?? "").trim().slice(0, n);
+  const name = s("name", 80), phone = s("phone", 25);
+  if (!name || phone.replace(/\D/g, "").length < 10 || !Array.isArray(b?.lines) || !b.lines.length) return Response.json({ error: "bad" }, { status: 400 });
+
+  const lines: { c: string; name: string; price: number; qty: number; img?: string }[] = [];
+  for (const l of b.lines.slice(0, 60)) {
+    const [d, code] = String(l.c ?? "").split(":");
+    const qty = Math.max(1, Math.min(9999, Math.floor(Number(l.qty) || 1)));
+    const it = isTechId(d) ? ((await catItems(d)) ?? []).find((x) => String(x.c) === code) : undefined;
+    if (!it || !it.p) continue;
+    lines.push({ c: `${d}:${code}`, name: it.n, price: it.sp || it.p, qty, img: typeof l.img === "string" ? l.img.slice(0, 200) : undefined });
+  }
+  if (!lines.length) return Response.json({ error: "empty" }, { status: 400 });
+  const total = lines.reduce((t, l) => t + l.price * l.qty, 0);
+  const o = { delivery: s("delivery"), city: s("city"), pay: s("pay"), note: s("note", 600) };
+
+  let id = 0;
+  if (hasDb) {
+    const q = await db();
+    const cid = (await sessionId()) || null;
+    const r = (await q`insert into orders (customer_id, name, phone, delivery, city, pay, note, lines, total)
+      values (${cid}, ${name}, ${phone}, ${o.delivery}, ${o.city}, ${o.pay}, ${o.note}, ${JSON.stringify(lines)}, ${total}) returning id`) as { id: number }[];
+    id = r[0].id;
+    if (cid) await q`update customers set phone = case when phone = '' then ${phone} else phone end, city = case when city = '' then ${o.city} else city end where id = ${cid}`;
+  }
+  await notify(
+    `🛒 <b>Нове замовлення${id ? ` №${id}` : ""}</b>\n${esc(name)}, ${esc(phone)}\n` +
+      lines.map((l) => `• ${esc(l.name)} — ${l.qty} × ${fmt(l.price)} грн (арт. ${l.c.split(":")[1]})`).join("\n") +
+      `\n<b>Разом: ${fmt(total)} грн</b>\n${esc(o.delivery)}${o.city ? `, ${esc(o.city)}` : ""}\n${esc(o.pay)}${o.note ? `\n💬 ${esc(o.note)}` : ""}`,
+  ).catch(() => {});
+  return Response.json({ id, total });
+}

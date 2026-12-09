@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
 
-type User = { name: string; phone: string; company?: string } | null;
+type User = { id?: number; name: string; phone: string; company?: string; email?: string; edrpou?: string; city?: string; np?: string; b2b?: boolean; discount?: number; tg_user?: string } | null;
 /** One cart line. `d` is the catalog section for supplier items (empty for demo items). */
 export type CartLine = { c: string; d: string; name: string; price: number; reg: number; qty: number; img?: string };
 type Ctx = {
@@ -27,7 +27,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [cmp, setCmp] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    setUser(load(KEY, null));
+    // the real account lives on the server (login via Telegram); the old demo profile in the browser is dropped
+    try { localStorage.removeItem(KEY); } catch {}
+    fetch("/api/me").then((r) => r.json()).then((j) => j.user && setUser(j.user)).catch(() => {});
     setLines(load(CART, []));
     setFavs(load(FAV, []));
     setCmp(load(CMP, []));
@@ -37,8 +39,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (ready) save(FAV, favs); }, [favs, ready]);
   useEffect(() => { if (ready) save(CMP, cmp); }, [cmp, ready]);
 
-  const signIn = (u: NonNullable<User>) => { setUser(u); save(KEY, u); };
-  const signOut = () => { setUser(null); try { localStorage.removeItem(KEY); } catch {} };
+  const signIn = (u: NonNullable<User>) => setUser(u);
+  const signOut = () => { setUser(null); fetch("/api/logout", { method: "POST" }).catch(() => {}); };
   const addToCart: Ctx["addToCart"] = (line) => {
     const l = line ?? { c: `demo-${Date.now()}`, d: "", name: "Товар", price: 0, reg: 0 };
     setLines((xs) => {
