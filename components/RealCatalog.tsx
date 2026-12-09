@@ -242,7 +242,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
             <span className="grid h-16 w-full place-items-center md:h-16">
               {img ? <img src={img} alt="" loading="lazy" className="max-h-16 max-w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={d} className="h-10 w-10 text-temper/70" />}
             </span>
-            <span className={`mt-2 text-[13px] font-semibold leading-tight ${on ? "text-temper" : ""}`}>{sb.n}</span>
+            <span lang="uk" className={`mt-2 w-full text-[12.5px] font-semibold leading-tight [overflow-wrap:anywhere] [hyphens:auto] ${on ? "text-temper" : ""}`}>{sb.n}</span>
             <span className="tnum mt-0.5 text-[12px] text-mist">{subCounts.get(sb.n)}</span>
           </button>
         );
