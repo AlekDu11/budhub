@@ -8,7 +8,7 @@ import { describe, itemSlug, itemHref, withPrices } from "@/lib/seo";
 import { isTechId, techCat, techHref } from "@/lib/tech";
 
 export const revalidate = 86400;
-const SITE = "https://budhub-three.vercel.app";
+const SITE = "https://www.diyatorg.com";
 
 async function find(d: string, slug: string) {
   if (!isTechId(d)) return null;

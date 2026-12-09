@@ -3,7 +3,7 @@ import { techCats, techHref } from "@/lib/tech";
 import { catItems } from "@/lib/serverData";
 import { itemHref } from "@/lib/seo";
 
-const SITE = "https://budhub-three.vercel.app";
+const SITE = "https://www.diyatorg.com";
 export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
