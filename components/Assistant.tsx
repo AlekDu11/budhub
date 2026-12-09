@@ -62,13 +62,22 @@ export function Assistant() {
     if (!text.trim()) return;
     if (/покликати менеджера/i.test(text)) { setMsgs((m) => [...m, { me: true, text }, { text: "Передаю менеджеру — заповніть номер, і вам передзвонять." }]); openCallback("Питання з чату консультанта"); return; }
     const t = text === "Підібрати генератор" ? "генератор для дому" : text === "Підібрати обігрівач" ? "обігрівач" : text === "Гарантія і повернення" ? "гарантія і повернення" : text;
-    setMsgs((m) => [...m, { me: true, text }]);
+    const history = [...msgs, { me: true, text }];
+    setMsgs(history);
     setQ(""); setTyping(true);
-    setTimeout(() => {
+    const local = () => {
       const a = answer(t, idx);
       const extra = /гарантія і повернення/.test(t) ? [answer("повернення", idx)] : [];
       setMsgs((m) => [...m, a, ...extra]); setTyping(false);
-    }, 500);
+    };
+    // AI answer from our catalog; falls back to the built-in answers if the AI is unavailable
+    fetch("/api/assistant", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history.slice(1).map((m) => ({ me: !!m.me, text: m.text })) }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j: { text: string; codes: number[] }) => {
+        const found = (j.codes ?? []).map((c) => idx?.find((h) => h[0] === c)).filter(Boolean) as Hit[];
+        setMsgs((m) => [...m, { text: j.text, hits: found.length ? found : undefined }]); setTyping(false);
+      })
+      .catch(local);
   };
 
   return (
