@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     : "(за цим запитом нічого не знайдено)";
 
   const sys = `${SYSTEM}\n\nТовари з каталогу (код | назва | розділ / підкатегорія | ціна | наявність):\n${list}`;
-  let raw = "";
+  let raw = "", why = "";
   if (key) {
     const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -86,6 +86,7 @@ export async function POST(req: Request) {
         },
       }),
     }).catch(() => null);
+    if (!r?.ok) why += `gemini ${r?.status ?? 0}: ${(await r?.text().catch(() => ""))?.slice(0, 200)} `;
     if (r?.ok) { const j = await r.json().catch(() => null); raw = j?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? ""; }
   }
   if (!raw && groq) {
@@ -101,9 +102,10 @@ export async function POST(req: Request) {
         messages: [{ role: "system", content: sys }, ...msgs.map((m) => ({ role: m.me ? "user" : "assistant", content: m.text }))],
       }),
     }).catch(() => null);
+    if (!r?.ok) why += `groq ${r?.status ?? 0}: ${(await r?.text().catch(() => ""))?.slice(0, 300)}`;
     if (r?.ok) { const j = await r.json().catch(() => null); raw = j?.choices?.[0]?.message?.content ?? ""; }
   }
-  if (!raw) return Response.json({ error: "model" }, { status: 502 });
+  if (!raw) { console.error("assistant", why); return Response.json({ error: "model", why: why.replace(/gsk_\w+/g, "***") }, { status: 502 }); }
   let out: { text?: string; codes?: number[] } = {};
   try { out = JSON.parse(raw); } catch { out = { text: raw }; }
   const ok = new Set(found.map((h) => h[0]));
