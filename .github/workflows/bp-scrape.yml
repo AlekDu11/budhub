@@ -5,25 +5,36 @@ on:
       target: { description: "Скільки товарів з фото має бути", default: "2000" }
 permissions:
   contents: write
+  actions: write
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install requests beautifulsoup4
+      - run: pip install requests beautifulsoup4 pillow
       - run: |
           git config user.name "budhub-bot"
           git config user.email "bot@users.noreply.github.com"
       - run: python scripts/bp_scrape.py "${{ inputs.target }}"
-      - run: python scripts/merge_media.py public/data/bp-raw.json
-      - run: python scripts/covers.py
-      - run: |
+        timeout-minutes: 320
+      - if: always()
+        run: git pull --rebase || true
+      - if: always()
+        run: python scripts/merge_media.py public/data/bp-raw.json
+      - if: always()
+        run: python scripts/covers.py
+      - if: always()
+        run: |
           git config user.name "budhub-bot"
           git config user.email "bot@users.noreply.github.com"
           git add public/data
           git commit -m "Фото й описи з budpostach (автоматично)" || exit 0
           git pull --rebase
           git push
+      # then download the found photos to our site
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run bp-images.yml --ref main
