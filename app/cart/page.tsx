@@ -1,5 +1,5 @@
 "use client";
-import { unitPrice, isWholesale, TIER_QTY } from "@/lib/pricing";
+import { unitPrice, isWholesale } from "@/lib/pricing";
 import { itemHref } from "@/lib/seo";
 import Link from "next/link";
 import { useState } from "react";
@@ -104,11 +104,11 @@ export default function Cart() {
               <h2 className="font-display text-[22px] font-semibold">Оформлення</h2>
               <dl className="tnum mt-4 space-y-2 text-[15px]">
                 <div className="flex justify-between"><dt className="text-graphite">Товарів</dt><dd>{real.reduce((s, l) => s + l.qty, 0)} шт</dd></div>
-                {full > total && <div className="flex justify-between text-leaf"><dt>{user ? "Ваша знижка" : `Знижка від ${TIER_QTY} шт`}</dt><dd>−{fmt(full - total)} грн</dd></div>}
+                {full > total && <div className="flex justify-between text-leaf"><dt>Знижка</dt><dd>−{fmt(full - total)} грн</dd></div>}
                 <div className="flex justify-between border-t border-rule pt-3 text-[20px] font-semibold"><dt>Разом</dt><dd>{fmt(total)} грн</dd></div>
               </dl>
               {isWholesale(real.reduce((s, l) => s + l.qty, 0), total) && <p className="mt-3 rounded-xl bg-temper-soft px-4 py-3 text-[14px] text-temper-deep"><b>Оптовий обсяг.</b> Після оформлення менеджер запропонує персональну оптову ціну і рахунок з ПДВ.</p>}
-              {!user && <Link href="/register" className="mt-3 block rounded-xl bg-leaf-soft px-4 py-3 text-[14px] text-leaf">Зареєструйтесь — і заплатите <b className="tnum">{fmt(real.reduce((s, l) => s + (l.reg || l.price) * l.qty, 0))} грн</b></Link>}
+              {!user && <Link href="/register?b2b=1" className="mt-3 block rounded-xl bg-leaf-soft px-4 py-3 text-[14px] text-leaf">Купуєте для бізнесу? <b>Зареєструйтесь</b> — менеджер запропонує індивідуальні оптові ціни.</Link>}
               <div className="mt-5 space-y-3">
                 <label className="sr-only" htmlFor="cn">Ім'я</label>
                 <input id="cn" value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} placeholder="Ім'я та прізвище" className={field} />

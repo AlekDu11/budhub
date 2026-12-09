@@ -79,8 +79,7 @@ export function RealPrice({ it, big = false }: { it: Item; big?: boolean }) {
   const { user } = useAuth();
   const now = it.sp || it.p;
   const cls = big ? "text-[34px]" : "text-[21px]";
-  if (user)
-    return (
+  return (
       <span className="block">
         <span className="tnum block text-[12.5px] text-mist line-through">{fmt(now)} грн</span>
         <span className={`tnum block font-display font-semibold leading-none tracking-[-0.02em] text-leaf ${cls}`}>{fmt(it.r)} <span className="text-[13px] font-normal text-graphite">грн</span></span>
@@ -132,7 +131,7 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div className="min-w-0">
             <RealPrice it={it} />
-            {!user && <Link href="/register" className="tnum mt-1.5 inline-block rounded-md bg-leaf-soft px-1.5 py-0.5 text-[11.5px] font-semibold text-leaf">{fmt(it.r)} грн з реєстрацією</Link>}
+            <Link href="/register?b2b=1" className="mt-1.5 block text-[11.5px] leading-tight text-graphite hover:text-temper">Підприємцям — <span className="font-semibold text-temper underline-offset-2 hover:underline">оптові ціни</span></Link>
           </div>
           <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined)); setAdded(true); }} aria-label={added ? "Додано в кошик" : `Додати в кошик: ${shortName(it.n)}`} className={`grid h-11 w-11 flex-none place-items-center rounded-xl text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>
             <Ico d={added ? "M5 12l5 5 9-10" : I.cart} />
@@ -160,7 +159,7 @@ function Table({ list, d }: { list: Item[]; d: TechId }) {
             <tr key={it.c} className="border-b border-rule-soft last:border-0 hover:bg-paper">
               <td className="px-4 py-2.5"><Link href={itemHref(d, it)} className="font-medium hover:text-temper">{shortName(it.n)}</Link>{it.sp > 0 && <span className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">Акція</span>}</td>
               <td className="px-2 py-2.5 text-graphite">{it.b}</td>
-              <td className="tnum px-2 py-2.5 text-right font-semibold">{fmt(user ? it.r : it.sp || it.p)} <span className="font-normal text-graphite">грн</span></td>
+              <td className="tnum px-2 py-2.5 text-right font-semibold">{fmt(it.sp || it.p)} <span className="font-normal text-graphite">грн</span></td>
               <td className={`tnum px-2 py-2.5 text-right ${it.q ? "text-ok" : "text-warn"}`}>{it.q ? (it.q > 50 ? "50+" : it.q) : "—"}</td>
               <td className="px-4 py-2">
                 <div className="flex items-center justify-end gap-1.5">
@@ -222,7 +221,8 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const cat = techCat(d);
   const subCounts = new Map(count("s"));
   const subList = cat.subs.filter((sb) => subCounts.get(sb.n));
-  const LIM = 13;
+  const LIM = 6;
+  const pick = (n: string, on: boolean) => { setSubs(on ? [] : [n]); setAllSubs(false); setTimeout(() => document.getElementById("rc-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
   const visSubs = allSubs || subList.length <= LIM + 1 ? subList : subList.filter((sb, i) => i < LIM || subs.includes(sb.n));
   const more = subList.length - visSubs.length;
   const moreBtn = subList.length > LIM + 1 && (
@@ -233,14 +233,14 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   return (
     <>
     {(
-    <div className={`mt-4 gap-2 md:mt-6 md:grid md:grid-cols-6 xl:grid-cols-7 ${allSubs ? "grid grid-cols-3 sm:grid-cols-4" : "-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0"}`}>
+    <div className={`mt-4 gap-2 md:mt-6 md:grid md:grid-cols-7 ${allSubs ? "grid grid-cols-3 sm:grid-cols-4" : "-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0"}`}>
       {visSubs.map((sb) => {
         const img = sb.img ? techImg(sb.img) : cover(d, sb.n);
         const on = subs.length === 1 && subs[0] === sb.n;
         return (
-          <button key={sb.n} onClick={() => setSubs(on ? [] : [sb.n])} aria-pressed={on} className={`group flex w-[104px] flex-none flex-col items-center rounded-2xl bg-card p-2.5 text-center transition-shadow md:w-auto md:p-3 ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
-            <span className="grid h-16 w-full place-items-center md:h-20">
-              {img ? <img src={img} alt="" loading="lazy" className="max-h-16 max-w-full object-contain transition-transform duration-300 group-hover:scale-105 md:max-h-20" /> : <DirIcon id={d} className="h-10 w-10 text-temper/70" />}
+          <button key={sb.n} onClick={() => pick(sb.n, on)} aria-pressed={on} className={`group flex w-[104px] flex-none flex-col items-center rounded-2xl bg-card p-2.5 text-center transition-shadow md:w-auto md:p-2.5 ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"}`}>
+            <span className="grid h-16 w-full place-items-center md:h-16">
+              {img ? <img src={img} alt="" loading="lazy" className="max-h-16 max-w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={d} className="h-10 w-10 text-temper/70" />}
             </span>
             <span className={`mt-2 text-[13px] font-semibold leading-tight ${on ? "text-temper" : ""}`}>{sb.n}</span>
             <span className="tnum mt-0.5 text-[12px] text-mist">{subCounts.get(sb.n)}</span>
@@ -281,15 +281,15 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
         </fieldset>
       </aside>
 
-      <section>
+      <section id="rc-results" className="scroll-mt-32">
         <div className="mb-4 hidden flex-wrap items-center gap-2 rounded-2xl bg-temper-soft px-4 py-3 text-[14px] text-temper-deep md:flex">
           <Ico d={I.truck} className="h-5 w-5" />
           Ціни і наявність актуальні на {meta?.updated ?? priceDate}. Відправка Новою Поштою за 1–3 дні.
         </div>
         {!user && (
           <div className="mb-4 flex items-center gap-3 rounded-2xl bg-leaf-soft px-4 py-2.5 md:flex-wrap md:px-5 md:py-3.5">
-            <p className="flex-1 text-[13.5px] text-leaf md:min-w-[240px] md:text-[14.5px]">Після реєстрації — до −10% на кожен товар, рахунки і статуси в Telegram.</p>
-            <Link href="/register" className="rounded-xl bg-leaf px-4 py-2 text-[14px] font-semibold text-white hover:brightness-110">Отримати знижку</Link>
+            <p className="flex-1 text-[13.5px] text-leaf md:min-w-[240px] md:text-[14.5px]">Ви підприємець або купуєте оптом? Зареєструйтесь — менеджер дасть індивідуальні ціни.</p>
+            <Link href="/register?b2b=1" className="whitespace-nowrap rounded-xl bg-leaf px-4 py-2 text-[14px] font-semibold text-white hover:brightness-110">Оптові ціни</Link>
           </div>
         )}
         <div className="mb-4 flex flex-wrap items-center gap-2 md:gap-3">

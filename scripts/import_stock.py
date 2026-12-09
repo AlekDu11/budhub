@@ -34,7 +34,7 @@ def classify(group):
     if a: return a[1], auto_sub(group, a[1])
     return None
 BRAND_FIX = {"ФОРТЕ": "FORTE", "Х-TREME": "X-TREME", "GH": "GRUNHELM"}
-DISCOUNT, MIN_MARKUP = 0.10, 1.15  # −10% для зареєстрованих, але не нижче ОПТ +15% (наша маржа) і не вище РРЦ
+MARKUP = 1.15  # ціна для покупця = ОПТ +15%; оптовикам — індивідуальні ціни від менеджера
 
 def num(v): return v if isinstance(v, (int, float)) else None
 
@@ -75,14 +75,13 @@ def build(rows, stock_cols, title, keep_w=False):
         qty = sum(num(x[14]) or 0 for x, _ in rows)
         wh = len({i for x, _ in rows for i in stock_cols if (num(x[i]) or 0) > 0})
         if keep_w: wh = old_w.get(main_r[4], (1 if qty > 0 else 0, ""))[0]
-        price = sale if sale and sale < rrc else rrc
-        reg = round(price * (1 - DISCOUNT))
-        if opt: reg = max(reg, math.ceil(opt * MIN_MARKUP))
-        reg = min(reg, round(price))
+        base = math.ceil(opt * MARKUP) if opt else round(rrc)
+        sale_p = round(sale) if sale and sale < base else 0
+        reg = sale_p or base
         brand = rows[0][0][0].rsplit(" - ", 1)[-1].strip() if " - " in rows[0][0][0] else ""
         brand = BRAND_FIX.get(brand, brand)
         out[d].append({"c": main_r[4], "n": name, "d": (old_w.get(main_r[4], (0, ""))[1] if keep_w else "") or (main_r[6] or "").strip(), "s": sub, "b": brand.title() if brand.isupper() and len(brand) > 3 else brand,
-                       "p": round(rrc), "sp": round(sale) if sale and sale < rrc else 0, "r": reg, "q": int(qty), "w": wh, "co": (main_r[7] or "").strip(), **({"z": 1} if any(x[10] == "+" for x, _ in rows) else {})})
+                       "p": base, "sp": sale_p, "r": reg, "q": int(qty), "w": wh, "co": (main_r[7] or "").strip(), **({"z": 1} if any(x[10] == "+" for x, _ in rows) else {})})
     os.makedirs("public/data", exist_ok=True)
     stamp = re.sub(r"[^0-9_]", "", title).strip("_") or datetime.date.today().strftime("%d_%m_%Y")
     meta = {"source": title, "updated": stamp.replace("_", "."), "counts": {}}

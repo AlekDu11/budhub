@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { fmt } from "@/lib/data";
 import { DirIcon, Ico, I } from "./Icons";
 import { techCat, techHref, techCount, type TechId } from "@/lib/tech";
-import { useMedia } from "./RealCatalog";
+import { useMedia, useItemsFor } from "./RealCatalog";
 
 type Slide = { chip: string; title: string; sub: string; code: number; d: TechId; price: number; reg: number; bg: string; dark?: boolean; cta?: string };
 /** Exclusive offers: real products from the price list, each banner opens the product. */
@@ -31,6 +31,9 @@ function Slider() {
   }, [i, paused]);
   const go = (d: number) => setI((x) => (x + d + slides.length) % slides.length);
   const s = slides[i];
+  const live = useItemsFor(slides.map((x) => x.d));
+  const cur = live?.find((x) => x.it.c === s.code)?.it;
+  const price = cur ? cur.sp || cur.p : s.price;
   const md = get(s.code);
   const href = `/p/${s.d}/${s.code}`;
   return (
@@ -41,8 +44,7 @@ function Slider() {
           <h2 className="mt-2.5 font-display text-[clamp(21px,3.8vw,50px)] md:mt-4 font-semibold leading-[1.02] tracking-[-0.035em]">{s.title}</h2>
           <p className={`mt-3 hidden max-w-[42ch] text-[16px] md:block leading-relaxed ${s.dark ? "text-white/80" : "text-graphite"}`}>{s.sub}</p>
           <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-1.5 md:mt-6">
-            <span className="tnum font-display text-[26px] font-semibold md:text-[38px] leading-none tracking-[-0.03em]">{fmt(s.price)} <span className="text-[18px]">грн</span></span>
-            <span className={`tnum rounded-lg px-2 py-0.5 text-[12px] md:px-2.5 md:py-1 md:text-[13.5px] font-semibold ${s.dark ? "bg-[#4ADE80]/20 text-[#86EFAC]" : "bg-leaf-soft text-leaf"}`}>{fmt(s.reg)} грн з реєстрацією</span>
+            <span className="tnum font-display text-[26px] font-semibold md:text-[38px] leading-none tracking-[-0.03em]">{fmt(price)} <span className="text-[18px]">грн</span></span>
           </div>
           <span className={`mt-3.5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[14px] md:mt-6 md:px-6 md:py-3.5 md:text-[15.5px] font-semibold ${s.dark ? "bg-white text-ink" : "bg-temper text-white"}`}><Ico d={I.cart} className="h-5 w-5" />{s.cta ?? "Купити зараз"}</span>
         </div>
@@ -117,7 +119,7 @@ export function HeroSlider() {
         <Slider />
         <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-1">
           <SideBanner href="/promo" code={142777} bg="radial-gradient(120% 120% at 80% 40%,#2B4FD8,#18308F)" dark chip="Розпродаж" title="Знижки на техніку з наявності" sub="Тримери, обприскувачі, інструмент" />
-          <SideBanner href="/register" code={70202} bg="linear-gradient(120deg,#DDF3E6,#F1FAF4)" chip="−10% для своїх" title="Ціни нижчі після реєстрації" sub="Телефон та ім'я — 30 секунд" />
+          <SideBanner href="/register?b2b=1" code={70202} bg="linear-gradient(120deg,#DDF3E6,#F1FAF4)" chip="Для підприємців" title="Індивідуальні оптові ціни" sub="Реєстрація за 30 секунд" />
         </div>
       </div>
 

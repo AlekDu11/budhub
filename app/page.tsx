@@ -28,12 +28,12 @@ export default function Home() {
         <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14">
           <div className="relative isolate grid items-center gap-4 overflow-hidden rounded-[22px] bg-leaf p-5 md:gap-6 md:rounded-[28px] md:p-7 text-white md:grid-cols-[auto_1fr_auto] md:gap-10 md:p-10">
             <Image src={ph(P.warehouse, 1400)} alt="" fill sizes="1280px" className="-z-10 object-cover opacity-20 mix-blend-luminosity" />
-            <div className="font-display text-[clamp(44px,7vw,96px)] font-semibold leading-none tracking-[-0.05em]">−10%</div>
+            <div className="font-display text-[clamp(40px,6vw,84px)] font-semibold leading-none tracking-[-0.05em]">Опт</div>
             <div>
-              <p className="font-display text-[clamp(22px,2.2vw,28px)] font-semibold leading-tight tracking-[-0.02em]">Зареєструйтесь, і всі ціни для вас стануть на 10% нижчими</p>
-              <p className="mt-2 text-[16px] text-white/85">Телефон та ім'я, 30 секунд. Особистий кабінет, рахунки й статуси замовлень у Telegram.</p>
+              <p className="font-display text-[clamp(22px,2.2vw,28px)] font-semibold leading-tight tracking-[-0.02em]">Ви підприємець? Отримайте індивідуальні оптові ціни</p>
+              <p className="mt-2 text-[16px] text-white/85">Реєстрація за 30 секунд — менеджер підбере ціни під ваші обсяги. Рахунки з ПДВ, кабінет і статуси замовлень у Telegram.</p>
             </div>
-            <Link href="/register" className="w-fit rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-leaf hover:bg-paper">Зареєструватися</Link>
+            <Link href="/register?b2b=1" className="w-fit rounded-xl bg-white px-7 py-4 text-[16px] font-semibold text-leaf hover:bg-paper">Отримати оптові ціни</Link>
           </div>
         </section>
 
@@ -103,7 +103,7 @@ export default function Home() {
             <div className="mx-auto w-full max-w-[340px] rounded-[28px] bg-[#E6EBEE] p-4 text-ink">
               <div className="mb-3 flex items-center gap-3 border-b border-black/10 pb-3">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-temper font-display text-[15px] font-semibold text-white">3Д</span>
-                <span><span className="block text-[15px] font-semibold">Ваша назва</span><span className="text-[12.5px] text-graphite">бот</span></span>
+                <span><span className="block text-[15px] font-semibold">ДІЯ БудТорг Хаб</span><span className="text-[12.5px] text-graphite">бот</span></span>
               </div>
               <div className="space-y-2.5 text-[14px] leading-snug">
                 <p className="max-w-[90%] rounded-2xl rounded-tl-md bg-white p-3">Рахунок №1042 на 138 180 грн готовий. Оплатити до 10.12.</p>
@@ -161,7 +161,7 @@ export default function Home() {
           <H2>Часті питання</H2>
           <div className="divide-y divide-rule border-y border-rule">
             {[
-              ["Що дає реєстрація?", "Знижку 10% на всі товари, особистий кабінет з замовленнями й рахунками і сповіщення в Telegram. Потрібні лише телефон та ім'я."],
+              ["Що дає реєстрація?", "Для підприємців — індивідуальні оптові ціни від менеджера, а для всіх — особистий кабінет з замовленнями й рахунками і сповіщення в Telegram. Потрібні лише телефон та ім'я."],
               ["Ви продаєте оптом чи в роздріб?", "І так, і так. Для магазинів і постійних клієнтів менеджер може призначити оптову ціну."],
               ["Чи продаєте невеликі обсяги металу?", "Так. Продаємо від одного хлиста чи листа і ріжемо в потрібний розмір."],
               ["Як оплатити?", "За рахунком, з ПДВ або без ПДВ. Рахунок приходить у кабінет і в Telegram."],

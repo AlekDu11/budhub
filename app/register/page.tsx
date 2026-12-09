@@ -38,12 +38,12 @@ function Register() {
         <Logo light />
         <div>
           <Profile kind="channel" className="mb-10 w-[320px] text-white/80" />
-          <h1 className="max-w-[14ch] font-display text-[52px] font-semibold leading-[0.98] tracking-[-0.035em]">Мінус 10% на все за 30 секунд</h1>
+          <h1 className="max-w-[14ch] font-display text-[52px] font-semibold leading-[0.98] tracking-[-0.035em]">Оптові ціни для вашого бізнесу</h1>
           <ul className="mt-10 max-w-[44ch] space-y-4 text-[16px] text-white/75">
-            <li>Знижка 10% на всі товари</li>
+            <li>Індивідуальні оптові ціни від менеджера</li>
             <li>Історія замовлень, рахунки і документи в кабінеті</li>
             <li>Статуси замовлень і прайси в Telegram</li>
-            <li>Оптові ціни для магазинів і постійних клієнтів</li>
+            <li>Знижки постійним клієнтам на повторні замовлення</li>
           </ul>
         </div>
         <p className="text-[13px] text-white/50">Реєстрація безкоштовна і ні до чого не зобов'язує.</p>
@@ -55,7 +55,7 @@ function Register() {
           {step === "form" ? (
             <>
               <h2 className="font-display text-[34px] font-semibold tracking-[-0.03em]">{login ? "Вхід у кабінет" : "Реєстрація"}</h2>
-              <p className="mt-2 text-[16px] text-graphite">{login ? "Надішлемо код на ваш номер." : "Телефон та ім'я — і всі ціни для вас стануть на 10% нижчими."}</p>
+              <p className="mt-2 text-[16px] text-graphite">{login ? "Надішлемо код на ваш номер." : "Телефон та ім'я — і менеджер запропонує оптові ціни для вашого бізнесу."}</p>
 
               <div className="mt-8 grid grid-cols-2 gap-1 rounded-full bg-rule-soft p-1" role="tablist">
                 {([["phone", "За телефоном"], ["tg", "Через Telegram"]] as const).map(([k, l]) => (
@@ -95,7 +95,7 @@ function Register() {
             </>
           ) : step === "tg" ? (
             <>
-              <div className="inline-flex items-center gap-2 rounded-full bg-leaf-soft px-3 py-1.5 text-[14px] font-semibold text-leaf">Готово, знижку 10% активовано</div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-leaf-soft px-3 py-1.5 text-[14px] font-semibold text-leaf">Готово, менеджер зв'яжеться щодо оптових цін</div>
               <h2 className="mt-5 font-display text-[34px] font-semibold tracking-[-0.03em]">Підключіть Telegram</h2>
               <p className="mt-2 text-[16px] text-graphite">Бот надсилатиме статуси замовлень, нові рахунки, прайси й акції. Підключення займає 10 секунд.</p>
               {tgDone ? (

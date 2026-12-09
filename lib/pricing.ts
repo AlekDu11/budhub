@@ -1,18 +1,11 @@
 /**
- * "Купуй більше — плати менше". Prices never go below the registered price `r`,
- * which the importer already keeps above the supplier price with a margin.
- * Below that, only a manager quotes a personal wholesale price.
+ * Prices on the site already include our margin (supplier price +15%).
+ * Volume and wholesale discounts are not automatic: a manager quotes them personally.
  */
-export const TIER_QTY = 3;
 export const OPT_QTY = 10;
 export const OPT_SUM = 20000;
 
-/** Guest price for a given quantity: from TIER_QTY pieces the guest gets half of the registered discount. */
-export const tierPrice = (p: number, r: number) => (r > 0 && r < p ? Math.round(p - (p - r) / 2) : p);
-
-export function unitPrice(p: number, r: number, qty: number, user: boolean) {
-  if (user && r > 0) return r;
-  if (qty >= TIER_QTY) return tierPrice(p, r);
+export function unitPrice(p: number, _r?: number, _qty?: number, _user?: boolean) {
   return p;
 }
 

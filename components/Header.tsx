@@ -19,19 +19,18 @@ export const menuCats: MenuCat[] = [
   ...companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => ({ id: c.id as string, name: c.name, short: c.label, href: c.href, tech: false, hero: c.hero, tagline: c.tagline, subs: subcats[c.id].map((n) => ({ n, href: `/catalog?d=${c.id}` })) })),
 ];
 
-export const BRAND = "Ваша назва";
+export const BRAND = "ДІЯ";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <Link href="/" className="flex flex-none items-center gap-2.5" aria-label={`${BRAND}, на головну`}>
-      <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true">
-        <rect width="34" height="34" rx="9" fill="var(--color-temper)" />
-        <path d="M17 7l9 5v10l-9 5-9-5V12z" fill="none" stroke="white" strokeWidth="2.2" strokeLinejoin="round" />
-        <path d="M8 12l9 5 9-5M17 17v10" fill="none" stroke="var(--color-leaf-soft)" strokeWidth="2.2" strokeLinejoin="round" />
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill="var(--color-temper)" />
+        <text x="20" y="26.5" textAnchor="middle" fill="white" fontFamily="Geologica, sans-serif" fontWeight="700" fontSize="15.5" letterSpacing="-0.4">Д<tspan fill="#7CE0A5">І</tspan>Я</text>
       </svg>
-      <span className={`font-display text-[19px] font-semibold leading-none tracking-[-0.02em] ${light ? "text-white" : "text-ink"}`}>
+      <span className={`font-display text-[22px] font-bold leading-none tracking-[-0.03em] ${light ? "text-white" : "text-ink"}`}>
         {BRAND}
-        <span className={`mt-0.5 hidden text-[11px] font-normal tracking-normal sm:block ${light ? "text-white/55" : "text-graphite"}`}>оптово-роздрібний постачальник</span>
+        <span className={`mt-1 block text-[11px] font-medium tracking-[0.01em] ${light ? "text-white/60" : "text-graphite"}`}>БудТорг Хаб</span>
       </span>
     </Link>
   );
@@ -144,7 +143,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
                 <Link href={c.href} onClick={onClose} className="group relative isolate flex min-h-[340px] flex-col justify-end overflow-hidden rounded-[24px] p-6 text-white">
                   <Image src={ph(c.hero, 700)} alt="" fill sizes="300px" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105" />
                   <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,transparent_30%,rgba(14,17,22,.9))]" />
-                  <span className="w-fit rounded-full bg-leaf px-3 py-1 text-[13px] font-semibold">−10% після реєстрації</span>
+                  <span className="w-fit rounded-full bg-leaf px-3 py-1 text-[13px] font-semibold">Скоро</span>
                   <span className="mt-3 font-display text-[20px] font-semibold leading-tight">{c.tagline?.split(".")[0]}</span>
                 </Link>
               )}
@@ -195,7 +194,7 @@ export function Header() {
       {/* promo strip */}
       <div className="hidden bg-leaf text-white md:block">
         <div className="mx-auto flex max-w-[1280px] items-center gap-6 overflow-x-auto whitespace-nowrap px-5 py-2 text-[13.5px] [scrollbar-width:none] font-medium md:px-8">
-          <Link href="/register" className="flex items-center gap-2 hover:underline"><span className="rounded bg-white px-1.5 font-semibold text-leaf">−10%</span> на все після реєстрації</Link>
+          <Link href="/register?b2b=1" className="flex items-center gap-2 hover:underline"><span className="rounded bg-white px-1.5 font-semibold text-leaf">Опт</span> індивідуальні ціни для підприємців</Link>
           <Link href="/promo" className="hover:underline">Акції та розпродаж</Link>
           <span className="hidden md:inline">Ціни оновлюються щодня</span>
           <span className="hidden lg:inline">Доставка по Києву й Україні</span>
@@ -239,7 +238,7 @@ export function Header() {
                 <Link key={n.label} href={n.href} className={`whitespace-nowrap rounded-lg px-3 py-2 font-medium hover:bg-white/10 hover:text-white ${n.tone}`}>{n.label}</Link>
               ))}
             </nav>
-            {!user && <Link href="/register" className="hidden flex-none rounded-xl bg-leaf px-4 py-2.5 text-[14px] font-semibold hover:brightness-110 sm:block">−10% за реєстрацію</Link>}
+            {!user && <Link href="/register" className="hidden flex-none rounded-xl bg-leaf px-4 py-2.5 text-[14px] font-semibold hover:brightness-110 sm:block">Оптові ціни</Link>}
           </div>
         </div>
       </header>

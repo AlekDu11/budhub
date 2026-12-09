@@ -7,7 +7,7 @@ import { useItems, useMedia, shortName, Card, lineOf, type Item } from "@/compon
 import { openCallback } from "@/lib/leadStore";
 import { fmt } from "@/lib/data";
 import { techCat, techHref, type TechId } from "@/lib/tech";
-import { unitPrice, tierPrice, TIER_QTY, OPT_QTY } from "@/lib/pricing";
+import { unitPrice, OPT_QTY } from "@/lib/pricing";
 import { withPrices, type describe } from "@/lib/seo";
 
 export type Seo = ReturnType<typeof describe>;
@@ -87,7 +87,8 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
             <span className="block">
               {price < it.p ? <span className="tnum block text-[13px] text-mist line-through">{fmt(it.p)} грн</span> : <span className="block h-[19px]" />}
-              <span className={`tnum block font-display text-[34px] font-semibold leading-none tracking-[-0.02em] ${price < it.p ? "text-leaf" : ""}`}>{fmt(price)} <span className="text-[14px] font-normal text-graphite">грн{qty >= TIER_QTY || user ? "/шт" : ""}</span></span>
+              <span className={`tnum block font-display text-[34px] font-semibold leading-none tracking-[-0.02em] ${price < it.p ? "text-leaf" : ""}`}>{fmt(price)} <span className="text-[14px] font-normal text-graphite">грн</span></span>
+              <Link href="/register?b2b=1" className="mt-1.5 block text-[13px] text-graphite hover:text-temper">Підприємцям — <span className="font-semibold text-temper underline underline-offset-2">індивідуальні оптові ціни</span></Link>
             </span>
             <div className="flex gap-1">
               <button onClick={() => toggleFav(key)} aria-pressed={fav} className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium ${fav ? "bg-temper-soft text-temper" : "text-graphite hover:bg-paper"}`}><svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={I.heart} /></svg>В обране</button>
@@ -117,28 +118,21 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
 
           <div className="mt-4 rounded-[20px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)]">
             <div className="flex items-center gap-2 text-[15px] font-semibold"><Ico d={I.wallet} className="h-[18px] w-[18px] text-temper" />Купуй більше — плати менше</div>
-            <ul className="mt-3 space-y-1.5 text-[14px]">
-              {([
-                ["1–2 шт", fmt(base), !user && qty < TIER_QTY],
-                [`від ${TIER_QTY} шт`, fmt(tierPrice(base, it.r)), !user && qty >= TIER_QTY],
-                ["з реєстрацією, будь-яка кількість", fmt(it.r), !!user],
-                [`опт від ${OPT_QTY} шт`, "персональна ціна", false],
-                ["повторне замовлення", "індивідуальна знижка", false],
-              ] as [string, string, boolean][]).filter((x, i) => i !== 1 || tierPrice(base, it.r) < base).map(([t, v, on]) => (
-                <li key={t} className={`flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 ${on ? "bg-leaf-soft font-semibold text-leaf" : ""}`}><span>{t}</span><span className="tnum font-semibold">{v}{v.match(/^\d/) ? " грн/шт" : ""}</span></li>
+            <ul className="mt-3 space-y-2 text-[14px] text-graphite">
+              {["Від 3 штук — знижка на кожну одиницю", `Опт від ${OPT_QTY} штук — персональна ціна`, "Повторне замовлення — індивідуальна знижка постійним клієнтам"].map((t) => (
+                <li key={t} className="flex items-start gap-2.5"><Ico d="M5 12l5 5 9-10" className="mt-0.5 h-4 w-4 flex-none text-leaf" />{t}</li>
               ))}
             </ul>
-            <p className="mt-3 flex items-start gap-2 rounded-xl bg-temper-soft px-3 py-2.5 text-[13.5px] leading-snug text-temper-deep"><Ico d={I.shield} className="mt-0.5 h-4 w-4 flex-none" />Ми цінуємо постійних клієнтів: на кожне повторне замовлення даємо індивідуальну знижку.</p>
-            {!user ? (
+            <button onClick={() => openCallback(`Знижка за кількість: ${name} (арт. ${it.c}), ${qty} шт`)} className="mt-3 h-11 w-full rounded-xl border-2 border-ink text-[14.5px] font-semibold hover:bg-paper">Дізнатися ціну за кількість</button>
+            {!user && (
               <div className="mt-3 rounded-xl bg-ink p-4 text-white">
-                <p className="text-[15px] font-semibold">Зареєструйтесь за 30 секунд{it.p - it.r > 0 && <> — і заощадите <span className="tnum text-[#7CE0A5]">{fmt((base - it.r) * qty)} грн</span></>}</p>
+                <p className="text-[15px] font-semibold">Ви підприємець або купуєте оптом?</p>
+                <p className="mt-1 text-[13.5px] text-white/80">Зареєструйтесь — менеджер запропонує індивідуальні оптові ціни на весь каталог.</p>
                 <ul className="mt-2 grid gap-1 text-[13.5px] text-white/80 sm:grid-cols-2">
-                  <li>✓ Ваші ціни на весь каталог</li><li>✓ Особистий кабінет і статуси</li><li>✓ Рахунки з ПДВ для бізнесу</li><li>✓ Знижки на повторні замовлення</li>
+                  <li>✓ Індивідуальні оптові ціни</li><li>✓ Рахунки з ПДВ</li><li>✓ Особистий кабінет і статуси</li><li>✓ Знижки постійним клієнтам</li>
                 </ul>
-                <Link href="/register" className="mt-3 flex h-11 items-center justify-center rounded-xl bg-leaf text-[15px] font-semibold text-white hover:brightness-110">Отримати свою ціну</Link>
+                <Link href="/register?b2b=1" className="mt-3 flex h-11 items-center justify-center rounded-xl bg-leaf text-[15px] font-semibold text-white hover:brightness-110">Отримати оптові ціни</Link>
               </div>
-            ) : (
-              <button onClick={() => openCallback(`Оптова ціна: ${name} (арт. ${it.c}), від ${OPT_QTY} шт`)} className="mt-3 h-11 w-full rounded-xl border-2 border-ink text-[14.5px] font-semibold hover:bg-paper">Запросити оптову ціну</button>
             )}
           </div>
 
@@ -224,7 +218,7 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
 
       <div className="fixed inset-x-0 bottom-[62px] z-40 border-t border-rule bg-card/95 px-4 py-2.5 backdrop-blur md:bottom-0 lg:hidden">
         <div className="flex items-center gap-3">
-          <span className="tnum flex-1 font-display text-[22px] font-semibold">{fmt(price)} грн{!user && <Link href="/register" className="block font-sans text-[12.5px] font-semibold text-leaf">{fmt(it.r)} грн з реєстрацією</Link>}</span>
+          <span className="tnum flex-1 font-display text-[22px] font-semibold">{fmt(price)} грн</span>
           <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined, qty)); setAdded(true); setPop(true); }} className="flex h-12 items-center gap-2 rounded-xl bg-temper px-6 text-[15px] font-semibold text-white"><Ico d={I.cart} className="h-5 w-5" />В кошик</button>
         </div>
       </div>
