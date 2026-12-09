@@ -11,7 +11,7 @@ export const itemHref = (d: string, it: { c: number; n: string }) => `/p/${d}/${
 
 /** Fills live prices into FAQ text: {P} retail, {R} registered-price clause. */
 export const withPrices = (t: string, p: number, r: number) =>
-  t.replace("{P}", fmt(p)).replace("{R}", "")
+  (p ? t : t.replace("Роздрібна ціна — {P} грн", "Ціну уточнюйте в менеджера").replace("{P} грн", "ціна за запитом")).replace("{P}", fmt(p)).replace("{R}", "")
     .replace("{SAVE}", "Підприємцям і оптовим покупцям — індивідуальні ціни після реєстрації.");
 
 /** What a buyer gets from a section: one sentence per catalog section. */
@@ -54,5 +54,5 @@ export function describe(it: SeoItem, catName: string, catId: string) {
     ["Яка гарантія?", "Офіційна гарантія виробника. Обмін і повернення протягом 14 днів, якщо товар не підійшов."],
     ["Чи можна купити оптом?", "Так. Від 10 штук або від 20 000 грн у кошику менеджер запропонує індивідуальну оптову ціну і рахунок з ПДВ."],
   ];
-  return { name, lead, extra, why, faq, title: `${name} — купити за ${fmt(it.p)} грн | DIYA shop`, meta: `${name}: ціна ${fmt(it.p)} грн${it.q > 0 ? ", є в наявності" : ""}. ${sub}, ${it.b}. Доставка по Україні 1–3 дні, гарантія, оплата частинами. Оптові ціни для підприємців.` };
+  return { name, lead, extra, why, faq, title: it.p ? `${name} — купити за ${fmt(it.p)} грн | DIYA shop` : `${name} — купити, ціна за запитом | DIYA shop`, meta: `${name}: ${it.p ? `ціна ${fmt(it.p)} грн` : "ціна за запитом"}${it.q > 0 ? ", є в наявності" : ""}. ${sub}, ${it.b}. Доставка по Україні 1–3 дні, гарантія, оплата частинами. Оптові ціни для підприємців.` };
 }

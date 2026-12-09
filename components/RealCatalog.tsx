@@ -1,5 +1,6 @@
 "use client";
 import { itemHref } from "@/lib/seo";
+import { openCallback } from "@/lib/leadStore";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fmt } from "@/lib/data";
@@ -78,6 +79,7 @@ export const isReal = isTechId;
 export function RealPrice({ it, big = false }: { it: Item; big?: boolean }) {
   const now = it.sp || it.p;
   const cls = big ? "text-[34px]" : "text-[21px]";
+  if (!it.p) return <span className="block"><span className="block h-[18px]" /><span className="block font-display text-[17px] font-semibold leading-tight text-graphite">Ціна за запитом</span></span>;
   return (
     <span className="block">
       {it.sp ? <span className="tnum block text-[12.5px] text-mist line-through">{fmt(it.p)} грн</span> : <span className="block h-[18px]" />}
@@ -124,11 +126,11 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div className="min-w-0">
             <RealPrice it={it} />
-            <Link href="/register?b2b=1" className="mt-1.5 block text-[11.5px] leading-tight text-graphite hover:text-temper">Підприємцям — <span className="font-semibold text-temper underline-offset-2 hover:underline">оптові ціни</span></Link>
+            {it.p > 0 && <Link href="/register?b2b=1" className="mt-1.5 block text-[11.5px] leading-tight text-graphite hover:text-temper">Підприємцям — <span className="font-semibold text-temper underline-offset-2 hover:underline">оптові ціни</span></Link>}
           </div>
-          <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined)); setAdded(true); }} aria-label={added ? "Додано в кошик" : `Додати в кошик: ${shortName(it.n)}`} className={`grid h-11 w-11 flex-none place-items-center rounded-xl text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>
+          {!it.p ? <button onClick={() => openCallback(`Уточнити ціну: ${shortName(it.n)} (арт. ${it.c})`)} className="h-11 flex-none rounded-xl border-2 border-temper px-3 text-[13.5px] font-semibold text-temper hover:bg-temper-soft">Уточнити ціну</button> : <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined)); setAdded(true); }} aria-label={added ? "Додано в кошик" : `Додати в кошик: ${shortName(it.n)}`} className={`grid h-11 w-11 flex-none place-items-center rounded-xl text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>
             <Ico d={added ? "M5 12l5 5 9-10" : I.cart} />
-          </button>
+          </button>}
         </div>
       </div>
     </article>
@@ -152,13 +154,13 @@ function Table({ list, d }: { list: Item[]; d: TechId }) {
             <tr key={it.c} className="border-b border-rule-soft last:border-0 hover:bg-paper">
               <td className="px-4 py-2.5"><Link href={itemHref(d, it)} className="font-medium hover:text-temper">{shortName(it.n)}</Link>{it.sp > 0 && <span className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">Акція</span>}</td>
               <td className="px-2 py-2.5 text-graphite">{it.b}</td>
-              <td className="tnum px-2 py-2.5 text-right font-semibold">{fmt(it.sp || it.p)} <span className="font-normal text-graphite">грн</span></td>
+              <td className="tnum px-2 py-2.5 text-right font-semibold">{it.p ? <>{fmt(it.sp || it.p)} <span className="font-normal text-graphite">грн</span></> : <span className="font-normal text-graphite">за запитом</span>}</td>
               <td className={`tnum px-2 py-2.5 text-right ${it.q ? "text-ok" : "text-warn"}`}>{it.q ? (it.q > 50 ? "50+" : it.q) : "—"}</td>
               <td className="px-4 py-2">
                 <div className="flex items-center justify-end gap-1.5">
                   <label htmlFor={`q${it.c}`} className="sr-only">Кількість</label>
                   <input id={`q${it.c}`} type="number" min={1} placeholder="к-сть" className="tnum h-9 w-20 rounded-lg border border-rule px-2 text-[14px]" />
-                  <button onClick={() => { const el = document.getElementById(`q${it.c}`) as HTMLInputElement | null; addToCart(lineOf(it, d, undefined, Math.max(1, Number(el?.value) || 1))); setDone({ ...done, [it.c]: true }); }} aria-label={`Додати: ${shortName(it.n)}`} className={`grid h-9 w-9 place-items-center rounded-lg text-white ${done[it.c] ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={done[it.c] ? "M5 12l5 5 9-10" : I.plus} className="h-4 w-4" /></button>
+                  {!it.p ? <button onClick={() => openCallback(`Уточнити ціну: ${shortName(it.n)} (арт. ${it.c})`)} className="h-9 rounded-lg border-2 border-temper px-2.5 text-[13px] font-semibold text-temper">Уточнити</button> : <button onClick={() => { const el = document.getElementById(`q${it.c}`) as HTMLInputElement | null; addToCart(lineOf(it, d, undefined, Math.max(1, Number(el?.value) || 1))); setDone({ ...done, [it.c]: true }); }} aria-label={`Додати: ${shortName(it.n)}`} className={`grid h-9 w-9 place-items-center rounded-lg text-white ${done[it.c] ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={done[it.c] ? "M5 12l5 5 9-10" : I.plus} className="h-4 w-4" /></button>}
                 </div>
               </td>
             </tr>
@@ -196,7 +198,8 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     const s = q.trim().toLowerCase();
     const r = items.filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!onlyPhoto || !!get(it.c)) && (!s || (it.n + " " + it.d + " " + it.c).toLowerCase().includes(s)));
     if (sort === "pop") r.sort((a, b) => Number(!!get(b.c)) - Number(!!get(a.c)) || b.w - a.w || b.q - a.q);
-    if (sort === "cheap") r.sort((a, b) => (a.sp || a.p) - (b.sp || b.p));
+    const pr = (x: Item) => x.sp || x.p || 1e12;
+    if (sort === "cheap") r.sort((a, b) => pr(a) - pr(b));
     if (sort === "dear") r.sort((a, b) => (b.sp || b.p) - (a.sp || a.p));
     if (sort === "new") r.sort((a, b) => b.c - a.c);
     if (sort === "sale") r.sort((a, b) => (b.z ?? 0) - (a.z ?? 0));

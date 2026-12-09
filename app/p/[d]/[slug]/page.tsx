@@ -51,7 +51,7 @@ export default async function Page({ params }: P) {
     {
       "@context": "https://schema.org", "@type": "Product", name: seo.name, sku: String(it.c), brand: { "@type": "Brand", name: it.b }, category: `${cat.name} / ${it.s}`,
       description: seo.lead, image: md?.i,
-      offers: { "@type": "Offer", url: `${SITE}${itemHref(d, it)}`, priceCurrency: "UAH", price: it.sp || it.p, availability: it.q > 0 ? "https://schema.org/InStock" : "https://schema.org/PreOrder", itemCondition: "https://schema.org/NewCondition" },
+      ...(it.p ? { offers: { "@type": "Offer", url: `${SITE}${itemHref(d, it)}`, priceCurrency: "UAH", price: it.sp || it.p, availability: it.q > 0 ? "https://schema.org/InStock" : "https://schema.org/PreOrder", itemCondition: "https://schema.org/NewCondition" } } : {}),
     },
     {
       "@context": "https://schema.org", "@type": "BreadcrumbList",

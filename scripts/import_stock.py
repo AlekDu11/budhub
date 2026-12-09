@@ -62,26 +62,27 @@ def build(rows, stock_cols, title, keep_w=False):
     old_w = prev_popularity() if keep_w else {}
     groups = collections.defaultdict(list)
     for r in rows:
-        if r[4] is None or not r[0] or "НЕ ПРОДАЖА" in r[0]: continue
-        k = classify(r[0])
+        if r[4] is None or not r[0]: continue
+        k = classify(r[0].replace("НЕ ПРОДАЖА", "").strip(" -")) or classify(r[0])
         if not k or k[0] in HIDDEN: continue
         groups[(k[0], (r[5] or "").strip())].append((r, (None, k[0], k[1])))
     out = collections.defaultdict(list)
     for (d, name), rows in groups.items():
         main_r = next((x for x, _ in rows if x[9] != "+"), rows[0][0])
-        sub = rows[0][1][2]
+        sub = rows[0][1][2] or "Запчастини та комплектуючі"
         rrc, opt, sale = num(main_r[11]), num(main_r[12]), num(main_r[13])
-        if not rrc and not opt: continue
+        # no price or «НЕ ПРОДАЖА»: still shown, with an «Уточнити ціну» button (partners decided 09.12)
+        ask = (not rrc and not opt) or any("НЕ ПРОДАЖА" in x[0] for x, _ in rows)
         qty = sum(num(x[14]) or 0 for x, _ in rows)
         wh = len({i for x, _ in rows for i in stock_cols if (num(x[i]) or 0) > 0})
         if keep_w: wh = old_w.get(main_r[4], (1 if qty > 0 else 0, ""))[0]
-        base = math.ceil(opt * MARKUP) if opt else round(rrc)
-        sale_p = round(sale) if sale and sale < base else 0
+        base = 0 if ask else (math.ceil(opt * MARKUP) if opt else round(rrc))
+        sale_p = round(sale) if sale and base and sale < base else 0
         reg = sale_p or base
         brand = rows[0][0][0].rsplit(" - ", 1)[-1].strip() if " - " in rows[0][0][0] else ""
         brand = BRAND_FIX.get(brand, brand)
         out[d].append({"c": main_r[4], "n": name, "d": (old_w.get(main_r[4], (0, ""))[1] if keep_w else "") or (main_r[6] or "").strip(), "s": sub, "b": brand.title() if brand.isupper() and len(brand) > 3 else brand,
-                       "p": base, "sp": sale_p, "r": reg, "q": int(qty), "w": wh, "co": (main_r[7] or "").strip(), **({"z": 1} if any(x[10] == "+" for x, _ in rows) else {})})
+                       "p": base, "sp": sale_p, "r": reg, "q": int(qty), "w": wh, "co": (main_r[7] or "").strip(), **({"z": 1} if any(x[10] == "+" for x, _ in rows) and base else {})})
     os.makedirs("public/data", exist_ok=True)
     stamp = re.sub(r"[^0-9_]", "", title).strip("_") or datetime.date.today().strftime("%d_%m_%Y")
     meta = {"source": title, "updated": stamp.replace("_", "."), "counts": {}}
@@ -105,7 +106,7 @@ def build(rows, stock_cols, title, keep_w=False):
            for d, items in out.items() for x in items]
     json.dump(idx, open("public/data/search.json", "w"), ensure_ascii=False, separators=(",", ":"))
     # готові добірки для головної, акцій і новинок, щоб не вантажити весь каталог
-    flat = [dict(x, k=d) for d, items in out.items() for x in items if x["q"] > 0]
+    flat = [dict(x, k=d) for d, items in out.items() for x in items if x["q"] > 0 and x["p"] > 0]
     pick = lambda xs, n: [{k: v for k, v in x.items()} for x in xs[:n]]
     json.dump(pick(sorted([x for x in flat if x.get("z") or x["sp"]], key=lambda x: (-x["w"], -x["q"])), 400), open("public/data/promo.json", "w"), ensure_ascii=False, separators=(",", ":"))
     json.dump(pick(sorted(flat, key=lambda x: -x["c"]), 200), open("public/data/new.json", "w"), ensure_ascii=False, separators=(",", ":"))

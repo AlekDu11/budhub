@@ -91,7 +91,7 @@ export function Assistant() {
                         <li key={h[0]}>
                           <Link href={itemHref(h[1], { c: h[0], n: h[2] })} onClick={() => setOpen(false)} className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 hover:bg-temper-soft">
                             <span className="line-clamp-2 text-[13px] font-semibold leading-snug">{h[2]}</span>
-                            <span className="tnum flex-none text-[13px] font-semibold text-temper">{fmt(h[4])} грн</span>
+                            <span className="tnum flex-none text-[13px] font-semibold text-temper">{h[4] ? `${fmt(h[4])} грн` : "за запитом"}</span>
                           </Link>
                         </li>
                       ))}

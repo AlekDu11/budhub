@@ -104,7 +104,7 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
                       </span>
                       <span className="tnum flex-none text-right">
                         {h[5] > 0 && <span className="block text-[12px] text-mist line-through">{fmt(h[5])} грн</span>}
-                        <span className={`block text-[15px] font-semibold ${h[5] ? "text-temper" : ""}`}>{fmt(h[4])} грн</span>
+                        <span className={`block text-[15px] font-semibold ${h[5] ? "text-temper" : ""}`}>{h[4] ? `${fmt(h[4])} грн` : "за запитом"}</span>
                       </span>
                     </Link>
                   </li>
