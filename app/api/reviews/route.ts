@@ -15,8 +15,7 @@ export async function GET(req: Request) {
 }
 
 /**
- * New review. Only buyers: the product must be in an order (not cancelled) that is either this customer's
- * (logged in) or matches the order number and phone they enter. One review per product per order.
+ * New review. Only buyers: the logged-in customer must have an order (not cancelled) with this product. One review per product per order.
  */
 export async function POST(req: Request) {
   if (!hasDb) return Response.json({ error: "Відгуки тимчасово недоступні" }, { status: 503 });
@@ -31,15 +30,11 @@ export async function POST(req: Request) {
   const q = await db();
   const line = JSON.stringify([{ c: `${d}:${c}` }]);
   const cid = await sessionId();
-  const orderNo = Number(String(b?.order ?? "").replace(/\D/g, ""));
-  const phone = String(b?.phone ?? "").replace(/\D/g, "").slice(-9);
   type O = { id: number; customer_id: number | null; name: string };
   let o: O | undefined;
   if (cid) o = ((await q`select id, customer_id, name from orders where customer_id = ${cid} and status <> 'cancelled' and lines @> ${line}::jsonb order by id desc limit 1`) as O[])[0];
-  if (!o && orderNo && phone.length === 9)
-    o = ((await q`select id, customer_id, name from orders where id = ${orderNo} and status <> 'cancelled' and lines @> ${line}::jsonb
-      and right(regexp_replace(phone, '\D', '', 'g'), 9) = ${phone}`) as O[])[0];
-  if (!o) return Response.json({ error: cid ? "Цей товар не знайдено у ваших замовленнях." : "Не знайшли замовлення з цим товаром за номером і телефоном. Перевірте номер замовлення (з повідомлення після оформлення) і телефон." }, { status: 403 });
+  if (!cid) return Response.json({ error: "Увійдіть у кабінет, щоб залишити відгук." }, { status: 401 });
+  if (!o) return Response.json({ error: "Цей товар не знайдено у ваших замовленнях. Відгук можна залишити після покупки." }, { status: 403 });
 
   const shown = name || o.name.split(" ")[0] || "Покупець";
   const r = (await q`insert into reviews (code, section, order_id, customer_id, name, rating, text) values (${c}, ${d}, ${o.id}, ${o.customer_id}, ${shown}, ${rating}, ${text})

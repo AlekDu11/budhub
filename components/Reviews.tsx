@@ -13,14 +13,14 @@ export const Stars = ({ value, size }: { value: number; size?: number }) => (
 const ending = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "відгук" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "відгуки" : "відгуків");
 export const reviewsLabel = (n: number) => `${n} ${ending(n)}`;
 
-/** Reviews from buyers. Writing one needs proof of purchase: the logged-in account's order, or order number + phone. */
+/** Reviews from buyers: only logged-in customers whose orders include this product can write one. */
 export function Reviews({ d, c, initial }: { d: string; c: number; initial: ReviewData }) {
   const { user } = useAuth();
   const [data, setData] = useState(initial);
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
-  const [f, setF] = useState({ text: "", name: "", order: "", phone: "" });
+  const [f, setF] = useState({ text: "", name: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -30,7 +30,6 @@ export function Reviews({ d, c, initial }: { d: string; c: number; initial: Revi
     e.preventDefault();
     if (!rating) return setErr("Поставте оцінку — від 1 до 5 зірок");
     if (f.text.trim().length < 10) return setErr("Напишіть хоча б кілька слів про товар");
-    if (!user && (!f.order.trim() || f.phone.replace(/\D/g, "").length < 9)) return setErr("Вкажіть номер замовлення і телефон, з яким оформлювали");
     setBusy(true); setErr("");
     const r = await fetch("/api/reviews", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ d, c, rating, ...f }) }).catch(() => null);
     const j = await r?.json().catch(() => ({}));
@@ -66,7 +65,9 @@ export function Reviews({ d, c, initial }: { d: string; c: number; initial: Revi
         </ul>
       )}
 
-      {!open && !done && <button onClick={() => setOpen(true)} className="mt-4 h-11 rounded-xl border-2 border-ink px-5 text-[15px] font-semibold hover:bg-paper">Залишити відгук</button>}
+      {!open && !done && (user
+        ? <button onClick={() => setOpen(true)} className="mt-4 h-11 rounded-xl border-2 border-ink px-5 text-[15px] font-semibold hover:bg-paper">Залишити відгук</button>
+        : <p className="mt-4 text-[14.5px] text-graphite"><a href="/register?login=1" className="font-semibold text-temper hover:underline">Увійдіть</a>, щоб залишити відгук. Відгуки можуть писати лише покупці, які замовили цей товар у нас.</p>)}
       {open && (
         <form onSubmit={submit} noValidate className="mt-4 max-w-[640px] space-y-3 rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)]">
           <p className="text-[14px] text-graphite">Відгуки можуть залишати лише покупці, які замовили цей товар у DIYA shop.</p>
@@ -84,12 +85,6 @@ export function Reviews({ d, c, initial }: { d: string; c: number; initial: Revi
             <textarea value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} rows={4} maxLength={2000} placeholder="Що сподобалось, що ні, як працює в справі" className="mt-1 w-full rounded-xl border border-rule bg-card px-3.5 py-2.5 text-[15px] outline-none focus:border-ink" />
           </label>
           <label className="block text-[14px] font-medium">Ім'я на сайті<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={60} placeholder="Як підписати відгук" className={`mt-1 ${field}`} /></label>
-          {!user && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-[14px] font-medium">Номер замовлення<input value={f.order} onChange={(e) => setF({ ...f, order: e.target.value })} inputMode="numeric" placeholder="10003" className={`mt-1 tnum ${field}`} /></label>
-              <label className="block text-[14px] font-medium">Телефон із замовлення<input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} type="tel" inputMode="tel" placeholder="+380 67 123 45 67" className={`mt-1 tnum ${field}`} /></label>
-            </div>
-          )}
           {err && <p role="alert" className="text-[14px] text-[#B42318]">{err}</p>}
           <div className="flex gap-2">
             <button disabled={busy} className="h-11 rounded-xl bg-temper px-6 text-[15px] font-semibold text-white hover:bg-temper-deep disabled:opacity-60">{busy ? "Надсилаємо…" : "Опублікувати"}</button>

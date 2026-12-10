@@ -34,6 +34,8 @@ export async function POST(req: Request) {
     const r = (await q`insert into customers (tg_id, tg_user, name, phone) values (${from.id}, ${from.username ?? ""}, ${name}, ${phone})
       on conflict (tg_id) do update set phone = excluded.phone, tg_user = excluded.tg_user, name = case when customers.name = '' then excluded.name else customers.name end returning id`) as { id: number }[];
     await q`delete from settings where key = ${`pending_${from.id}`}`;
+    // orders placed before logging in, with the same (now verified) phone, move into this account
+    await q`update orders set customer_id = ${r[0].id} where customer_id is null and right(regexp_replace(phone, '\D', '', 'g'), 9) = ${phone.slice(-9)}`;
     if (pend[0]) return finishLogin(chat, pend[0].value, r[0].id);
     await tgApi("sendMessage", { chat_id: chat, text: "Номер збережено ✅", reply_markup: { remove_keyboard: true } });
     return Response.json({ ok: true });
