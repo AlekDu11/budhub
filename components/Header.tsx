@@ -20,7 +20,7 @@ export const menuCats: MenuCat[] = [
   ...companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => ({ id: c.id as string, name: c.name, short: c.label, href: c.href, tech: false, hero: c.hero, tagline: c.tagline, subs: subcats[c.id].map((n) => ({ n, href: `/catalog?d=${c.id}` })) })),
 ];
 
-export const BRAND = "DIYA shop";
+export const BRAND = "DIYA TORG";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
@@ -31,7 +31,7 @@ export function Logo({ light = false }: { light?: boolean }) {
         ))}
       </span>
       <span className={`hidden text-[11px] leading-[1.25] sm:block ${light ? "text-white/60" : "text-graphite"}`}>
-        <b className={`block text-[13px] font-semibold tracking-[0.01em] ${light ? "text-white" : "text-ink"}`}>shop</b>
+        <b className={`block text-[13px] font-semibold tracking-[0.01em] ${light ? "text-white" : "text-ink"}`}>torg</b>
         оптово-роздрібний постачальник
       </span>
     </Link>

@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   // managers' chat: a reply to a forwarded customer message goes back to that customer
   const to = (m.reply_to_message?.text ?? "").match(/\[tg:(\d+)\]/);
   if (isOrders && to && text && !text.startsWith("/")) {
-    await send(to[1], `💬 <b>Менеджер DIYA shop:</b>\n${esc(text)}`);
+    await send(to[1], `💬 <b>Менеджер DIYA TORG:</b>\n${esc(text)}`);
     await send(chat, "✅ Відповідь надіслано клієнту.");
     return Response.json({ ok: true });
   }
@@ -76,7 +76,7 @@ export async function POST(req: Request) {
 
   // customer menu in the private chat
   if (/^\/start/.test(text) || /^\/menu/.test(text)) {
-    await send(chat, `Вітаю${from.first_name ? `, ${esc(from.first_name)}` : ""}! Я бот магазину <b>DIYA shop</b> — техніка, інструмент і товари для дому від імпортера.\n\n🛍 Магазин відкривається прямо тут, у Telegram — без реєстрації і паролів\n📦 Ваші замовлення, статуси і ТТН\n💬 Питання менеджеру — відповідь прийде сюди\n🔔 Сповіщу, коли замовлення підтвердять і відправлять`, MENU);
+    await send(chat, `Вітаю${from.first_name ? `, ${esc(from.first_name)}` : ""}! Я бот магазину <b>DIYA TORG</b> — техніка, інструмент і товари для дому від імпортера.\n\n🛍 Магазин відкривається прямо тут, у Telegram — без реєстрації і паролів\n📦 Ваші замовлення, статуси і ТТН\n💬 Питання менеджеру — відповідь прийде сюди\n🔔 Сповіщу, коли замовлення підтвердять і відправлять`, MENU);
     await send(chat, "Понад 16 000 товарів з наявності 👇", { inline_keyboard: [[{ text: "🛍 Відкрити магазин", web_app: SHOP }], [{ text: "🔥 Акції", web_app: { url: `${SITE}/promo` } }, { text: "✨ Новинки", web_app: { url: `${SITE}/new` } }]] });
     return Response.json({ ok: true });
   }
@@ -98,7 +98,7 @@ export async function POST(req: Request) {
 async function finishLogin(chat: number, token: string, customerId: number) {
   const ok = await confirmToken(token, customerId);
   if (!ok) { await tgApi("sendMessage", { chat_id: chat, text: "Посилання для входу застаріло. Натисніть «Увійти через Telegram» на сайті ще раз.", reply_markup: { remove_keyboard: true } }); return Response.json({ ok: true }); }
-  await tgApi("sendMessage", { chat_id: chat, text: "✅ Готово, ви увійшли на сайт DIYA shop.", reply_markup: { remove_keyboard: true } });
+  await tgApi("sendMessage", { chat_id: chat, text: "✅ Готово, ви увійшли на сайт DIYA TORG.", reply_markup: { remove_keyboard: true } });
   await tgApi("sendMessage", { chat_id: chat, text: "Поверніться на сайт — кабінет уже відкритий:", reply_markup: { inline_keyboard: [[{ text: "Повернутися на сайт", url: `${SITE}/api/auth/tg-finish?t=${token}` }]] } });
   return Response.json({ ok: true });
 }

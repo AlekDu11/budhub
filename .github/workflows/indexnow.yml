@@ -1,0 +1,18 @@
+name: indexnow
+# Tells Bing (it feeds ChatGPT search and Copilot), Yandex and other IndexNow engines about all site pages,
+# after each price update and on demand.
+on:
+  workflow_run:
+    workflows: ["prices from optbudtorg"]
+    types: [completed]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: sleep 240  # let Vercel publish the new data first
+      - run: python scripts/indexnow.py

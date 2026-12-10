@@ -3,7 +3,7 @@ import { I } from "@/components/Icons";
 import { COMPANY } from "@/lib/company";
 import { fmt } from "@/lib/data";
 
-export const metadata = { title: "Доставка і оплата | DIYA shop", description: "Доставка товарів DIYA shop по всій Україні Новою Поштою, самовивіз, способи оплати для покупців і бізнесу." };
+export const metadata = { title: "Доставка і оплата | DIYA TORG", description: "Доставка товарів DIYA TORG по всій Україні Новою Поштою, самовивіз, способи оплати для покупців і бізнесу." };
 export default function Page() {
   return <InfoPage title="Доставка і оплата" lead="Відправляємо по всій Україні. Після оформлення менеджер підтверджує наявність, суму і зручний спосіб доставки та оплати."
     blocks={[

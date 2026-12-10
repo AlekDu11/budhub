@@ -107,7 +107,7 @@ export default function Home() {
             <div className="mx-auto w-full max-w-[340px] rounded-[28px] bg-[#E6EBEE] p-4 text-ink">
               <div className="mb-3 flex items-center gap-3 border-b border-black/10 pb-3">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-temper font-display text-[15px] font-semibold text-white">3Д</span>
-                <span><span className="block text-[15px] font-semibold">DIYA shop</span><span className="text-[12.5px] text-graphite">бот</span></span>
+                <span><span className="block text-[15px] font-semibold">DIYA TORG</span><span className="text-[12.5px] text-graphite">бот</span></span>
               </div>
               <div className="space-y-2.5 text-[14px] leading-snug">
                 <p className="max-w-[90%] rounded-2xl rounded-tl-md bg-white p-3">Рахунок №1042 на 138 180 грн готовий. Оплатити до 10.12.</p>

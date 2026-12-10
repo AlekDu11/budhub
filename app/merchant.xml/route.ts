@@ -42,9 +42,9 @@ ${price ? `<g:sale_price>${price} UAH</g:sale_price>` : ""}
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
 <channel>
-<title>DIYA shop</title>
+<title>DIYA TORG</title>
 <link>${SITE}</link>
-<description>Товари інтернет-магазину DIYA shop</description>
+<description>Товари інтернет-магазину DIYA TORG</description>
 ${out.join("\n")}
 </channel>
 </rss>`;

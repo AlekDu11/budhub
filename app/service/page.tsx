@@ -1,6 +1,6 @@
 import { InfoPage } from "@/components/InfoPage";
 import { I } from "@/components/Icons";
-export const metadata = { title: "Сервіс і гарантія | DIYA shop" };
+export const metadata = { title: "Сервіс і гарантія | DIYA TORG" };
 export default function Page() {
   return <InfoPage title="Сервіс і гарантія" lead="Уся техніка — з офіційною гарантією виробника. Допомагаємо із запуском, обслуговуванням і запчастинами."
     blocks={[

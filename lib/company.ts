@@ -3,7 +3,7 @@
  * Fill in what the partners send — every page picks it up. Empty fields show a neutral fallback, never a fake number.
  */
 export const COMPANY = {
-  brand: "DIYA shop",
+  brand: "DIYA TORG",
   site: "www.diyatorg.com",
   legalName: "", // напр. «ФОП Іваненко Іван Іванович» або «ТОВ «ДІЯ ТОРГ»»
   edrpou: "", // ЄДРПОУ або РНОКПП (ІПН) для ФОП
