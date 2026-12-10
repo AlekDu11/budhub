@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { saveLead, openCallback } from "@/lib/leadStore";
+import { COMPANY } from "@/lib/company";
 import { PhoneField, validPhone } from "./LeadForm";
 import { useAuth } from "./auth";
 
@@ -31,7 +32,7 @@ export function CallbackModal() {
           </button>
         </div>
         {done ? (
-          <p className="mt-3 text-[16px] text-graphite">Менеджер зателефонує на <span className="tnum">{phone}</span> у робочий час: Пн–Пт, 8:00–18:00.</p>
+          <p className="mt-3 text-[16px] text-graphite">Менеджер зателефонує на <span className="tnum">{phone}</span> у робочий час{COMPANY.hours ? `: ${COMPANY.hours}` : ""}.</p>
         ) : (
           <form noValidate className="mt-5 space-y-4" onSubmit={(e) => {
             e.preventDefault();
