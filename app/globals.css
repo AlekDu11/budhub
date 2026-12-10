@@ -47,3 +47,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-
 }
 
 @keyframes grow { from { width: 0%; } to { width: 100%; } }
+
+/* Telegram Mini App: website-only parts are hidden, the shop fills Telegram's window */
+.tgapp .tg-hide { display: none !important; }
+.tgapp body { overscroll-behavior: none; }

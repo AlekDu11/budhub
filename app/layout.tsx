@@ -7,6 +7,7 @@ import { SiteChrome } from "@/components/SiteChrome";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { TelegramApp } from "@/components/TelegramApp";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.diyatorg.com"),
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           {children}
           <SiteChrome />
+          <TelegramApp />
         </AuthProvider>
         <Analytics />
         <SpeedInsights />

@@ -194,7 +194,7 @@ export function Header() {
   return (
     <>
       {/* promo strip */}
-      <div className="hidden bg-leaf text-white md:block">
+      <div className="tg-hide hidden bg-leaf text-white md:block">
         <div className="mx-auto flex max-w-[1280px] items-center gap-6 overflow-x-auto whitespace-nowrap px-5 py-2 text-[13.5px] [scrollbar-width:none] font-medium md:px-8">
           <Link href="/register?b2b=1" className="flex items-center gap-2 hover:underline"><span className="rounded bg-white px-1.5 font-semibold text-leaf">Опт</span> індивідуальні ціни для підприємців</Link>
           <Link href="/promo" className="hover:underline">Акції та розпродаж</Link>
@@ -209,7 +209,7 @@ export function Header() {
           <Logo light />
           <div className="hidden flex-1 md:flex"><SearchBox dark /></div>
           <div className="ml-auto flex items-center gap-1.5 md:ml-0">
-            <div className="mr-2 hidden text-right xl:block">
+            <div className="tg-hide mr-2 hidden text-right xl:block">
               {hasPhone() ? <a href={phoneHref()} className="tnum block font-display text-[17px] font-semibold">{phoneText()}</a> : <span className="block font-display text-[15px] font-semibold">Консультація</span>}
               <button onClick={() => openCallback()} className="text-[13px] text-[#9DB4FF] hover:underline">Зворотний дзвінок</button>
             </div>

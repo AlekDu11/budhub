@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
 import { track } from "./GoogleAnalytics";
+import { haptic } from "./TelegramApp";
 
 type User = { id?: number; name: string; phone: string; company?: string; email?: string; edrpou?: string; city?: string; np?: string; b2b?: boolean; discount?: number; tg_user?: string } | null;
 /** One cart line. `d` is the catalog section for supplier items (empty for demo items). */
@@ -30,7 +31,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // the real account lives on the server (login via Telegram); the old demo profile in the browser is dropped
     try { localStorage.removeItem(KEY); } catch {}
-    fetch("/api/me").then((r) => r.json()).then((j) => j.user && setUser(j.user)).catch(() => {});
+    const me = () => fetch("/api/me", { credentials: "include" }).then((r) => r.json()).then((j) => setUser(j.user ?? null)).catch(() => {});
+    me();
+    // the Telegram Mini App logs in a moment after the page opens
+    window.addEventListener("budhub:auth", me);
     setLines(load(CART, []));
     setFavs(load(FAV, []));
     setCmp(load(CMP, []));
@@ -44,6 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = () => { setUser(null); fetch("/api/logout", { method: "POST" }).catch(() => {}); };
   const addToCart: Ctx["addToCart"] = (line) => {
     const l = line ?? { c: `demo-${Date.now()}`, d: "", name: "Товар", price: 0, reg: 0 };
+    haptic();
     track("add_to_cart", { value: l.price * (l.qty ?? 1), items: [{ item_id: l.c.split(":")[1] ?? l.c, item_name: l.name, price: l.price, quantity: l.qty ?? 1 }] });
     setLines((xs) => {
       const i = xs.findIndex((x) => x.c === l.c);

@@ -67,7 +67,7 @@ export async function setupProfile() {
   await api("setMyDescription", { description: "DIYA shop — техніка, інструмент і товари для дому від імпортера, понад 16 000 товарів з наявності.\n\nЯ допоможу:\n📦 стежити за замовленнями, статусами і ТТН\n👤 увійти в кабінет на diyatorg.com в один дотик\n💬 поставити питання менеджеру\n\nНатисніть «Старт» 👇" });
   await api("setMyShortDescription", { short_description: "Магазин DIYA shop: замовлення, ТТН, вхід у кабінет і зв'язок з менеджером. diyatorg.com" });
   await api("setMyCommands", { scope: { type: "all_private_chats" }, commands: [
-    { command: "start", description: "Головне меню" },
+    { command: "start", description: "Головне меню і магазин" },
     { command: "orders", description: "Мої замовлення і ТТН" },
     { command: "cabinet", description: "Увійти в кабінет на сайті" },
     { command: "catalog", description: "Каталог, акції, новинки" },
@@ -77,5 +77,6 @@ export async function setupProfile() {
     { command: "stats", description: "Підсумки за сьогодні" },
     { command: "connect", description: "Отримувати замовлення в цей чат" },
   ] });
-  await api("setChatMenuButton", { menu_button: { type: "commands" } });
+  // the «Магазин» button next to the message field opens the shop as a Mini App inside Telegram
+  await api("setChatMenuButton", { menu_button: { type: "web_app", text: "Магазин", web_app: { url: "https://www.diyatorg.com/" } } });
 }

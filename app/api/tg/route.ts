@@ -3,7 +3,8 @@ import { newToken } from "@/lib/server/login";
 import { setSetting, setting, hasDb, db } from "@/lib/server/db";
 import { confirmToken } from "@/lib/server/login";
 
-const MENU = { keyboard: [[{ text: "📦 Мої замовлення" }, { text: "👤 Кабінет на сайті" }], [{ text: "🛒 Каталог" }, { text: "💬 Написати менеджеру" }]], resize_keyboard: true, is_persistent: true };
+const SHOP = { url: "https://www.diyatorg.com/" };
+const MENU = { keyboard: [[{ text: "🛍 Відкрити магазин", web_app: SHOP }], [{ text: "📦 Мої замовлення" }, { text: "💬 Написати менеджеру" }]], resize_keyboard: true, is_persistent: true };
 const pendingAction: Record<number, string> = {};
 const fmt = (n: number) => n.toLocaleString("uk-UA").replace(/\u00a0/g, " ");
 
@@ -75,12 +76,13 @@ export async function POST(req: Request) {
 
   // customer menu in the private chat
   if (/^\/start/.test(text) || /^\/menu/.test(text)) {
-    await send(chat, `Вітаю${from.first_name ? `, ${esc(from.first_name)}` : ""}! Я бот магазину <b>DIYA shop</b> — техніка, інструмент і товари для дому від імпортера.\n\nЩо я вмію:\n📦 показати ваші замовлення, статуси і ТТН\n👤 увійти в кабінет на сайті в один дотик\n💬 передати ваше питання менеджеру — відповідь прийде сюди\n🔔 сповістити, коли замовлення підтвердять і відправлять`, MENU);
+    await send(chat, `Вітаю${from.first_name ? `, ${esc(from.first_name)}` : ""}! Я бот магазину <b>DIYA shop</b> — техніка, інструмент і товари для дому від імпортера.\n\n🛍 Магазин відкривається прямо тут, у Telegram — без реєстрації і паролів\n📦 Ваші замовлення, статуси і ТТН\n💬 Питання менеджеру — відповідь прийде сюди\n🔔 Сповіщу, коли замовлення підтвердять і відправлять`, MENU);
+    await send(chat, "Понад 16 000 товарів з наявності 👇", { inline_keyboard: [[{ text: "🛍 Відкрити магазин", web_app: SHOP }], [{ text: "🔥 Акції", web_app: { url: `${SITE}/promo` } }, { text: "✨ Новинки", web_app: { url: `${SITE}/new` } }]] });
     return Response.json({ ok: true });
   }
   if (/^\/orders|^📦/.test(text)) { await withPhone(chat, from.id, "orders"); return Response.json({ ok: true }); }
   if (/^\/cabinet|^👤/.test(text)) { await withPhone(chat, from.id, "cabinet"); return Response.json({ ok: true }); }
-  if (/^\/catalog|^🛒/.test(text)) { await send(chat, "Понад 16 000 товарів з наявності, ціни оновлюються щодня:", { inline_keyboard: [[{ text: "🛒 Відкрити каталог", url: `${SITE}/catalog` }], [{ text: "🔥 Акції", url: `${SITE}/promo` }, { text: "✨ Новинки", url: `${SITE}/new` }]] }); return Response.json({ ok: true }); }
+  if (/^\/catalog|^🛒/.test(text)) { await send(chat, "Понад 16 000 товарів з наявності, ціни оновлюються щодня:", { inline_keyboard: [[{ text: "🛍 Відкрити каталог", web_app: { url: `${SITE}/catalog` } }], [{ text: "🔥 Акції", web_app: { url: `${SITE}/promo` } }, { text: "✨ Новинки", web_app: { url: `${SITE}/new` } }]] }); return Response.json({ ok: true }); }
   if (/^\/help|^💬/.test(text)) { await send(chat, "Напишіть ваше питання одним повідомленням — я передам його менеджеру, і відповідь прийде сюди. Можна вказати назву або посилання на товар."); return Response.json({ ok: true }); }
   if (text && !text.startsWith("/")) {
     // any other text — a question for the managers
@@ -140,9 +142,9 @@ async function withPhone(chat: number, tgId: number, action: "orders" | "cabinet
 async function myOrders(chat: number, tgId: number) {
   const q = await db();
   const os = (await q`select o.id, o.total, o.status, o.ttn, to_char(o.created_at, 'DD.MM.YYYY') as d from orders o join customers c on c.id = o.customer_id where c.tg_id = ${tgId} order by o.id desc limit 5`) as { id: number; total: number; status: string; ttn: string; d: string }[];
-  if (!os.length) { await send(chat, "У вас поки немає замовлень. Оформіть перше на сайті — статуси приходитимуть сюди.", { inline_keyboard: [[{ text: "🛒 До каталогу", url: `${SITE}/catalog` }]] }); return; }
+  if (!os.length) { await send(chat, "У вас поки немає замовлень. Оформіть перше на сайті — статуси приходитимуть сюди.", { inline_keyboard: [[{ text: "🛍 До каталогу", web_app: { url: `${SITE}/catalog` } }]] }); return; }
   const label = (st: string) => (st === "new" ? "🕐 Прийнято, чекає підтвердження" : STATUS.find(([k]) => k === st)?.[1] ?? st);
-  await send(chat, "<b>Ваші замовлення:</b>\n\n" + os.map((o) => `<b>№${o.id}</b> від ${o.d} — ${fmt(o.total)} грн\n${label(o.status)}${o.ttn ? `\nТТН: <code>${o.ttn}</code>` : ""}`).join("\n\n"), { inline_keyboard: [[{ text: "👤 Детальніше в кабінеті", url: `${SITE}/cabinet` }]] });
+  await send(chat, "<b>Ваші замовлення:</b>\n\n" + os.map((o) => `<b>№${o.id}</b> від ${o.d} — ${fmt(o.total)} грн\n${label(o.status)}${o.ttn ? `\nТТН: <code>${o.ttn}</code>` : ""}`).join("\n\n"), { inline_keyboard: [[{ text: "👤 Детальніше в кабінеті", web_app: { url: `${SITE}/cabinet` } }]] });
 }
 
 /** One-tap login link for the website. */

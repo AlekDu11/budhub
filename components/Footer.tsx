@@ -8,7 +8,7 @@ const info = [["/delivery", "Доставка і оплата"], ["/returns", "�
 
 export function Footer() {
   return (
-    <footer className="mt-16 bg-ink pb-16 text-[#C3C8CE] md:mt-24 md:pb-0">
+    <footer className="tg-hide mt-16 bg-ink pb-16 text-[#C3C8CE] md:mt-24 md:pb-0">
       <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:grid-cols-2 md:px-8 lg:grid-cols-[1.3fr_1fr_1fr_1.1fr]">
         <div>
           <Logo light />

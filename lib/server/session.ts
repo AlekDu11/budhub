@@ -6,10 +6,11 @@ const NAME = "diya_s";
 const key = () => createHmac("sha256", process.env.TELEGRAM_BOT_TOKEN || process.env.DATABASE_URL || "dev").update("session").digest();
 const sign = (v: string) => createHmac("sha256", key()).update(v).digest("base64url");
 
-export async function startSession(id: number) {
+/** crossSite: the Telegram Mini App on desktop/web shows the site inside an iframe, which only keeps SameSite=None cookies. */
+export async function startSession(id: number, crossSite = false) {
   const exp = Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 90;
   const v = `${id}.${exp}`;
-  (await cookies()).set(NAME, `${v}.${sign(v)}`, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 90 });
+  (await cookies()).set(NAME, `${v}.${sign(v)}`, { httpOnly: true, secure: true, sameSite: crossSite ? "none" : "lax", path: "/", maxAge: 60 * 60 * 24 * 90 });
 }
 export async function endSession() { (await cookies()).delete(NAME); }
 

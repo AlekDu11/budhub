@@ -1,9 +1,10 @@
 "use client";
 import { track } from "@/components/GoogleAnalytics";
+import { tgApp, haptic } from "@/components/TelegramApp";
 import { unitPrice, isWholesale } from "@/lib/pricing";
 import { itemHref } from "@/lib/seo";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/components/auth";
@@ -19,6 +20,10 @@ export default function Cart() {
   const { user, lines, setQty, removeLine, clearCart } = useAuth();
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
+  // the account loads a moment later (and in the Telegram Mini App logs in by itself): fill in what we know
+  useEffect(() => { if (user) { setName((v) => v || user.name || ""); setPhone((v) => v || user.phone || ""); } }, [user]);
+  const [tg, setTg] = useState(false);
+  useEffect(() => { const t = setInterval(() => setTg(!!tgApp()), 700); return () => clearInterval(t); }, []);
   const [city, setCity] = useState("");
   const [delivery, setDelivery] = useState("Нова Пошта, відділення");
   const [pay, setPay] = useState("Безготівково з ПДВ (рахунок)");
@@ -104,7 +109,7 @@ export default function Cart() {
               const local = (id: number) => {
                 saveLead({ name, phone, kind: `Замовлення з кошика №${id}`, note: `${real.map((l) => `${l.name} ×${l.qty}`).join("; ")} · ${fmt(total)} грн · ${delivery}${city ? `, ${city}` : ""} · ${pay}${note ? ` · ${note}` : ""}` });
                 saveOrder({ id, at: Date.now(), lines: real.map((l) => ({ ...l, price: priceOf(l) })), total, name, phone, delivery, city, pay, note, status: "new" });
-                clearCart(); setDone(id); setSending(false);
+                clearCart(); setDone(id); setSending(false); haptic("success");
               };
               fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
                 .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -126,6 +131,7 @@ export default function Cart() {
                 <label className="sr-only" htmlFor="cn">Ім'я</label>
                 <input id="cn" value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} placeholder="Ім'я та прізвище" className={field} />
                 <PhoneField id="cp" value={phone} onChange={(v) => { setPhone(v); setErr(""); }} />
+                {tg && !phone && <button type="button" onClick={() => tgApp()?.requestContact?.((ok) => { if (ok) setTimeout(() => window.dispatchEvent(new Event("budhub:auth")), 1500); })} className="h-11 w-full rounded-xl bg-[#229ED9] text-[15px] font-semibold text-white">📱 Взяти номер з Telegram</button>}
                 <label className="sr-only" htmlFor="cd">Доставка</label>
                 <select id="cd" value={delivery} onChange={(e) => setDelivery(e.target.value)} className={field}>
                   {["Нова Пошта, відділення", "Нова Пошта, кур'єр", "САТ", "Самовивіз зі складу в регіоні", "Доставка по Києву"].map((x) => <option key={x}>{x}</option>)}
