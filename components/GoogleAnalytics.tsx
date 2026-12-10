@@ -3,8 +3,8 @@ import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 
-/** Google Analytics 4. The measurement ID (G-…) is public, set in NEXT_PUBLIC_GA_ID; without it nothing loads. */
-export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "";
+/** Google Analytics 4 (property «diyatorg.com», stream «DIYA shop»). The measurement ID is public. */
+export const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-KLPP2PHN79";
 type Gtag = (...a: unknown[]) => void;
 const gtag: Gtag = (...a) => { const w = window as unknown as { gtag?: Gtag }; w.gtag?.(...a); };
 
