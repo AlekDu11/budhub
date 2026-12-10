@@ -108,7 +108,6 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
       <Link href={href} tabIndex={-1} aria-hidden="true" className={`relative grid aspect-square place-items-center overflow-hidden rounded-xl ${md ? "bg-white" : "bg-paper text-mist"}`}>
         {md ? <img src={url(md.i[0])} alt="" loading="lazy" className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.05]" /> : <span className="flex flex-col items-center gap-1.5"><DirIcon id={d} className="h-9 w-9 opacity-60" /><span className="text-[12px]">Фото незабаром</span></span>}
         <span className="absolute bottom-2 right-2 rounded-md bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-graphite">{it.b}</span>
-        {!md && <span className="absolute inset-x-0 bottom-0 hidden p-2 text-center text-[11px] text-mist group-hover:block">фото з'явиться після підключення</span>}
       </Link>
       <span className="pointer-events-none absolute left-5 top-5 flex flex-col items-start gap-1">
         {off > 0 && <span className="rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Акція −{off}%</span>}
