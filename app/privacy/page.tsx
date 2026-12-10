@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { LegalPage } from "@/components/LegalPage";
 import { COMPANY, legalReady, or } from "@/lib/company";
 
 export const metadata: Metadata = { title: "Політика конфіденційності | DIYA shop", robots: legalReady() ? undefined : { index: false, follow: true } };
 
 export default function Page() {
+  // not published until the partners' details are filled in lib/company.ts
+  if (!legalReady()) notFound();
   const owner = or(COMPANY.legalName, "найменування продавця");
   return (
     <LegalPage title="Політика конфіденційності" updated="10.12.2026">

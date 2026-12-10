@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CallButton } from "./CallButton";
-import { COMPANY, hasPhone, phoneHref, phoneText } from "@/lib/company";
+import { COMPANY, hasPhone, phoneHref, phoneText, legalReady } from "@/lib/company";
 import { Logo } from "./Header";
 import { techCats, techHref } from "@/lib/tech";
 
@@ -40,7 +40,7 @@ export function Footer() {
       </div>
       <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 border-t border-white/10 px-5 py-5 text-[13px] md:px-8">
         <span>© 2026 DIYA shop. Усі права захищено.</span>
-        <span className="flex flex-wrap gap-4"><Link href="/offer" className="hover:text-white">Публічна оферта</Link><Link href="/privacy" className="hover:text-white">Політика конфіденційності</Link></span>
+        {legalReady() && <span className="flex flex-wrap gap-4"><Link href="/offer" className="hover:text-white">Публічна оферта</Link><Link href="/privacy" className="hover:text-white">Політика конфіденційності</Link></span>}
       </div>
     </footer>
   );
