@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { COMPANY, hasPhone, phoneHref } from "@/lib/company";
 import Image from "next/image";
 import { useState } from "react";
 import { Header } from "./Header";
@@ -146,9 +147,9 @@ export function CompanyPage({ id }: { id: Direction }) {
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[14px] font-medium text-white">
-                <a href="#" className="rounded-xl bg-[#229ED9] py-3">Telegram</a>
-                <a href="#" className="rounded-xl bg-[#7360F2] py-3">Viber</a>
-                <a href="tel:+380000000000" className="rounded-xl bg-ink py-3">Подзвонити</a>
+                <a href={COMPANY.telegram || "#"} className="rounded-xl bg-[#229ED9] py-3">Telegram</a>
+                <a href={COMPANY.viber || "#"} className="rounded-xl bg-[#7360F2] py-3">Viber</a>
+                <a href={hasPhone() ? phoneHref() : "#"} className="rounded-xl bg-ink py-3">Подзвонити</a>
               </div>
             </div>
             <div className="rounded-[24px] bg-card p-6"><CompanyForm companyId={id} accent={c.accent} direction={c.direction} /></div>

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { COMPANY, hasPhone, phoneHref, phoneText } from "@/lib/company";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -209,11 +210,11 @@ export function Header() {
           <div className="hidden flex-1 md:flex"><SearchBox dark /></div>
           <div className="ml-auto flex items-center gap-1.5 md:ml-0">
             <div className="mr-2 hidden text-right xl:block">
-              <a href="tel:+380000000000" className="tnum block font-display text-[17px] font-semibold">+38 (0__) ___-__-__</a>
+              {hasPhone() ? <a href={phoneHref()} className="tnum block font-display text-[17px] font-semibold">{phoneText()}</a> : <span className="block font-display text-[15px] font-semibold">Консультація</span>}
               <button onClick={() => openCallback()} className="text-[13px] text-[#9DB4FF] hover:underline">Зворотний дзвінок</button>
             </div>
-            <a href="tel:+380000000000" aria-label="Подзвонити" className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10 md:hidden"><Ico d={I.phone} /></a>
-            <a href="#" aria-label="Написати в Telegram" className="hidden h-11 w-11 md:grid place-items-center rounded-full hover:bg-white/10"><Ico d={I.tg} /></a>
+            {hasPhone() ? <a href={phoneHref()} aria-label="Подзвонити" className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10 md:hidden"><Ico d={I.phone} /></a> : <button onClick={() => openCallback()} aria-label="Замовити дзвінок" className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10 md:hidden"><Ico d={I.phone} /></button>}
+            {COMPANY.telegram && <a href={COMPANY.telegram} target="_blank" rel="noreferrer" aria-label="Написати в Telegram" className="hidden h-11 w-11 md:grid place-items-center rounded-full hover:bg-white/10"><Ico d={I.tg} /></a>}
             <Link href={user ? "/cabinet" : "/register?login=1"} aria-label={user ? "Кабінет" : "Увійти"} className="hidden h-11 md:flex items-center gap-2 rounded-full px-2.5 hover:bg-white/10">
               <Ico d={I.user} /><span className="hidden text-[14px] font-medium lg:inline">{user ? user.name.split(" ")[0] : "Увійти"}</span>
             </Link>

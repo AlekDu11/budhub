@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { COMPANY, hasPhone, phoneHref, phoneText } from "@/lib/company";
 import Link from "next/link";
 
 export const metadata: Metadata = { alternates: { canonical: "https://www.diyatorg.com/" } };
@@ -147,9 +148,10 @@ export default function Home() {
               <H2>Залиште заявку, і ми зв'яжемося з вами</H2>
               <p className="mt-5 max-w-[48ch] text-[17px] leading-relaxed text-graphite">Підберемо товар, порахуємо замовлення і надішлемо рахунок. Прайс надішлемо в месенджер.</p>
               <dl className="mt-8 space-y-4 text-[16px]">
-                <div><dt className="text-[14px] text-graphite">Телефон</dt><dd className="tnum font-display text-[22px] font-semibold">+38 (0__) ___-__-__</dd></div>
-                <div><dt className="text-[14px] text-graphite">Пошта</dt><dd className="font-medium">[email компанії]</dd></div>
-                <div><dt className="text-[14px] text-graphite">Графік</dt><dd className="font-medium">Пн–Пт, 8:00–18:00</dd></div>
+                {hasPhone() && <div><dt className="text-[14px] text-graphite">Телефон</dt><dd className="tnum font-display text-[22px] font-semibold"><a href={phoneHref()}>{phoneText()}</a></dd></div>}
+                {COMPANY.email && <div><dt className="text-[14px] text-graphite">Пошта</dt><dd className="font-medium"><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></dd></div>}
+                {COMPANY.hours && <div><dt className="text-[14px] text-graphite">Графік</dt><dd className="font-medium">{COMPANY.hours}</dd></div>}
+                <div><dt className="text-[14px] text-graphite">Відповідаємо</dt><dd className="font-medium">Менеджер передзвонить у робочий час</dd></div>
               </dl>
             </div>
             <div className="rounded-[24px] bg-paper p-6 md:p-8">

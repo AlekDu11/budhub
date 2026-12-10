@@ -1,13 +1,14 @@
 import { InfoPage } from "@/components/InfoPage";
 import { I } from "@/components/Icons";
-export const metadata = { title: "Контакти | DIYA shop" };
+import { COMPANY, hasPhone, phoneHref, phoneText } from "@/lib/company";
+
+export const metadata = { title: "Контакти | DIYA shop", description: "Контакти інтернет-магазину DIYA shop: телефон, месенджери, адреса складу, реквізити." };
 export default function Page() {
-  return <InfoPage title="Контакти" lead="Пишіть і телефонуйте — менеджери кожного напрямку на зв'язку в робочий час, а Telegram-бот приймає заявки цілодобово."
-    note="Телефон, пошта й адреса — заготовка. Підставимо ваші дані."
-    blocks={[
-      { icon: I.phone, title: "Телефон", text: <><p className="tnum font-display text-[22px] font-semibold text-ink">+38 (0__) ___-__-__</p><p>Пн–Пт 8:00–18:00</p></> },
-      { icon: I.tg, title: "Месенджери", text: <p>Telegram, Viber — відповідаємо протягом кількох хвилин у робочий час.</p> },
-      { icon: I.truck, title: "Склад і самовивіз", text: <p>[Адреса складу], самовивіз за попередньою домовленістю.</p> },
-      { icon: I.wallet, title: "Реквізити", text: <p>[Назва юрособи], ЄДРПОУ [________], працюємо з ПДВ і без.</p> },
-    ]} />;
+  const blocks = [
+    { icon: I.phone, title: "Зв'язок", text: <>{hasPhone() ? <p className="tnum font-display text-[22px] font-semibold text-ink"><a href={phoneHref()}>{phoneText()}</a></p> : <p>Замовте дзвінок — менеджер передзвонить у робочий час.</p>}{COMPANY.email && <p><a href={`mailto:${COMPANY.email}`} className="text-temper">{COMPANY.email}</a></p>}{COMPANY.hours && <p>{COMPANY.hours}</p>}</> },
+    ...(COMPANY.telegram || COMPANY.viber ? [{ icon: I.tg, title: "Месенджери", text: <p className="flex gap-3">{COMPANY.telegram && <a href={COMPANY.telegram} className="font-semibold text-temper">Telegram</a>}{COMPANY.viber && <a href={COMPANY.viber} className="font-semibold text-temper">Viber</a>}</p> }] : []),
+    ...(COMPANY.warehouse ? [{ icon: I.truck, title: "Склад і самовивіз", text: <p>{COMPANY.warehouse}</p> }] : []),
+    ...(COMPANY.legalName ? [{ icon: I.wallet, title: "Реквізити", text: <><p>{COMPANY.legalName}</p>{COMPANY.edrpou && <p>Код: {COMPANY.edrpou}</p>}{COMPANY.legalAddress && <p>{COMPANY.legalAddress}</p>}{COMPANY.vat && <p>{COMPANY.vat}</p>}</> }] : []),
+  ];
+  return <InfoPage title="Контакти" lead="Пишіть і телефонуйте — менеджери на зв'язку в робочий час, а заявки з сайту приймаємо цілодобово." blocks={blocks} />;
 }

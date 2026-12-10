@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { COMPANY } from "@/lib/company";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { CallButton } from "./CallButton";
@@ -7,7 +8,7 @@ import { Ico } from "./Icons";
 export type Block = { icon: string; title: string; text: React.ReactNode };
 
 /** Static information page (delivery, returns, service, contacts) in one consistent layout. */
-export function InfoPage({ title, lead, blocks, note }: { title: string; lead: string; blocks: Block[]; note?: React.ReactNode }) {
+export function InfoPage({ title, lead, blocks, children }: { title: string; lead: string; blocks: Block[]; note?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <>
       <Header />
@@ -23,11 +24,11 @@ export function InfoPage({ title, lead, blocks, note }: { title: string; lead: s
             </section>
           ))}
         </div>
-        {note && <div className="mt-4 rounded-[22px] bg-warn-soft px-6 py-4 text-[14.5px] text-warn">{note}</div>}
+        {children}
         <div className="mt-8 flex flex-wrap items-center gap-4 rounded-[22px] bg-ink p-6 text-white md:p-8">
           <p className="min-w-[240px] flex-1 font-display text-[22px] font-semibold">Залишилися питання? Менеджер відповість за кілька хвилин.</p>
           <CallButton topic={title} className="rounded-xl bg-temper px-6 py-3.5 text-[15px] font-semibold hover:bg-temper-deep">Замовити дзвінок</CallButton>
-          <a href="#" className="rounded-xl bg-[#229ED9] px-6 py-3.5 text-[15px] font-semibold">Написати в Telegram</a>
+          {COMPANY.telegram && <a href={COMPANY.telegram} className="rounded-xl bg-[#229ED9] px-6 py-3.5 text-[15px] font-semibold">Написати в Telegram</a>}
         </div>
       </main>
       <Footer />
