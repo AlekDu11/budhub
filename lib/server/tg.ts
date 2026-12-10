@@ -59,4 +59,23 @@ export async function ensureHook() {
   if (hooked || !BOT_TOKEN) return;
   const r = await api("setWebhook", { url: "https://www.diyatorg.com/api/tg", secret_token: hookSecret(), allowed_updates: ["message", "channel_post", "callback_query"] });
   hooked = !!r?.ok;
+  if (hooked) await setupProfile();
+}
+
+/** Bot description, short about text, command menus for customers and for the managers' group. */
+export async function setupProfile() {
+  await api("setMyDescription", { description: "DIYA shop — техніка, інструмент і товари для дому від імпортера, понад 16 000 товарів з наявності.\n\nЯ допоможу:\n📦 стежити за замовленнями, статусами і ТТН\n👤 увійти в кабінет на diyatorg.com в один дотик\n💬 поставити питання менеджеру\n\nНатисніть «Старт» 👇" });
+  await api("setMyShortDescription", { short_description: "Магазин DIYA shop: замовлення, ТТН, вхід у кабінет і зв'язок з менеджером. diyatorg.com" });
+  await api("setMyCommands", { scope: { type: "all_private_chats" }, commands: [
+    { command: "start", description: "Головне меню" },
+    { command: "orders", description: "Мої замовлення і ТТН" },
+    { command: "cabinet", description: "Увійти в кабінет на сайті" },
+    { command: "catalog", description: "Каталог, акції, новинки" },
+    { command: "help", description: "Написати менеджеру" },
+  ] });
+  await api("setMyCommands", { scope: { type: "all_group_chats" }, commands: [
+    { command: "stats", description: "Підсумки за сьогодні" },
+    { command: "connect", description: "Отримувати замовлення в цей чат" },
+  ] });
+  await api("setChatMenuButton", { menu_button: { type: "commands" } });
 }

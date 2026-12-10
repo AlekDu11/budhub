@@ -1,5 +1,5 @@
 import { db, hasDb } from "@/lib/server/db";
-import { notify, esc, orderKeyboard } from "@/lib/server/tg";
+import { notify, esc, orderKeyboard, send } from "@/lib/server/tg";
 import { sessionId } from "@/lib/server/session";
 import { catItems } from "@/lib/serverData";
 import { isTechId } from "@/lib/tech";
@@ -32,6 +32,11 @@ export async function POST(req: Request) {
     const r = (await q`insert into orders (customer_id, name, phone, delivery, city, pay, note, lines, total)
       values (${cid}, ${name}, ${phone}, ${o.delivery}, ${o.city}, ${o.pay}, ${o.note}, ${JSON.stringify(lines)}, ${total}) returning id`) as { id: number }[];
     id = r[0].id;
+    if (cid) {
+      // confirmation to the customer in Telegram, if they logged in with it
+      const tg = ((await q`select tg_id from customers where id = ${cid}`) as { tg_id: string | null }[])[0]?.tg_id;
+      if (tg) await send(tg, `🛒 <b>Замовлення №${id} прийнято</b> — ${lines.reduce((n, l) => n + l.qty, 0)} шт на ${fmt(total)} грн.\nМенеджер підтвердить наявність і зв'яжеться з вами. Статуси приходитимуть сюди.`).catch(() => {});
+    }
     if (cid) await q`update customers set phone = case when phone = '' then ${phone} else phone end, city = case when city = '' then ${o.city} else city end where id = ${cid}`;
   }
   await notify(

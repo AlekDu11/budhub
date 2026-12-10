@@ -1,6 +1,11 @@
-import { hookSecret, send, ordersChat, STATUS, orderKeyboard, esc } from "@/lib/server/tg";
+import { hookSecret, send, ordersChat, STATUS, orderKeyboard, esc, notify } from "@/lib/server/tg";
+import { newToken } from "@/lib/server/login";
 import { setSetting, setting, hasDb, db } from "@/lib/server/db";
 import { confirmToken } from "@/lib/server/login";
+
+const MENU = { keyboard: [[{ text: "📦 Мої замовлення" }, { text: "👤 Кабінет на сайті" }], [{ text: "🛒 Каталог" }, { text: "💬 Написати менеджеру" }]], resize_keyboard: true, is_persistent: true };
+const pendingAction: Record<number, string> = {};
+const fmt = (n: number) => n.toLocaleString("uk-UA").replace(/\u00a0/g, " ");
 
 const SITE = "https://www.diyatorg.com";
 const tgApi = (m: string, body: unknown) => fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/${m}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).catch(() => null);
@@ -37,7 +42,10 @@ export async function POST(req: Request) {
     // orders placed before logging in, with the same (now verified) phone, move into this account
     await q`update orders set customer_id = ${r[0].id} where customer_id is null and right(regexp_replace(phone, '\D', '', 'g'), 9) = ${phone.slice(-9)}`;
     if (pend[0]) return finishLogin(chat, pend[0].value, r[0].id);
-    await tgApi("sendMessage", { chat_id: chat, text: "Номер збережено ✅", reply_markup: { remove_keyboard: true } });
+    await tgApi("sendMessage", { chat_id: chat, text: "Номер збережено ✅ Тепер вам доступні замовлення і вхід на сайт.", reply_markup: MENU });
+    if (pendingAction[from.id] === "orders") await myOrders(chat, from.id);
+    if (pendingAction[from.id] === "cabinet") await cabinetLink(chat, from.id);
+    delete pendingAction[from.id];
     return Response.json({ ok: true });
   }
   // TTN: a manager replies to the order message with the Nova Poshta number
@@ -48,12 +56,39 @@ export async function POST(req: Request) {
     await send(chat, `🚚 Замовлення №${orderNo[1]}: ТТН ${ttn[1]} збережено, клієнта повідомлено.`);
     return Response.json({ ok: true });
   }
+  const isOrders = String(chat) === (await ordersChat());
+  // managers' chat: a reply to a forwarded customer message goes back to that customer
+  const to = (m.reply_to_message?.text ?? "").match(/\[tg:(\d+)\]/);
+  if (isOrders && to && text && !text.startsWith("/")) {
+    await send(to[1], `💬 <b>Менеджер DIYA shop:</b>\n${esc(text)}`);
+    await send(chat, "✅ Відповідь надіслано клієнту.");
+    return Response.json({ ok: true });
+  }
   if (/^\/connect/.test(text) && hasDb) {
     const cur = await setting("orders_chat");
-    if (!cur || cur === String(chat)) { await setSetting("orders_chat", String(chat)); await send(chat, "✅ Цей чат підключено: сюди приходитимуть замовлення та заявки з сайту diyatorg.com."); }
+    if (!cur || cur === String(chat)) { await setSetting("orders_chat", String(chat)); await send(chat, "✅ Цей чат підключено: сюди приходитимуть замовлення, заявки, відгуки і питання покупців з сайту diyatorg.com.\n\n• Статус замовлення — кнопками під ним\n• ТТН — відповіддю на повідомлення із замовленням\n• Відповідь покупцю — відповіддю на його повідомлення\n• /stats — підсумки за сьогодні"); }
     else await send(chat, "Замовлення вже надходять в інший чат. Щоб перенести їх сюди, напишіть розробнику сайту.");
-  } else if (/^\/start/.test(text)) {
-    await send(chat, "Вітаю! Я бот магазину DIYA shop. Через мене ви входите в особистий кабінет на diyatorg.com.");
+    return Response.json({ ok: true });
+  }
+  if (/^\/stats/.test(text) && isOrders && hasDb) { await stats(chat); return Response.json({ ok: true }); }
+  if (m.chat.type !== "private" || !hasDb) return Response.json({ ok: true });
+
+  // customer menu in the private chat
+  if (/^\/start/.test(text) || /^\/menu/.test(text)) {
+    await send(chat, `Вітаю${from.first_name ? `, ${esc(from.first_name)}` : ""}! Я бот магазину <b>DIYA shop</b> — техніка, інструмент і товари для дому від імпортера.\n\nЩо я вмію:\n📦 показати ваші замовлення, статуси і ТТН\n👤 увійти в кабінет на сайті в один дотик\n💬 передати ваше питання менеджеру — відповідь прийде сюди\n🔔 сповістити, коли замовлення підтвердять і відправлять`, MENU);
+    return Response.json({ ok: true });
+  }
+  if (/^\/orders|^📦/.test(text)) { await withPhone(chat, from.id, "orders"); return Response.json({ ok: true }); }
+  if (/^\/cabinet|^👤/.test(text)) { await withPhone(chat, from.id, "cabinet"); return Response.json({ ok: true }); }
+  if (/^\/catalog|^🛒/.test(text)) { await send(chat, "Понад 16 000 товарів з наявності, ціни оновлюються щодня:", { inline_keyboard: [[{ text: "🛒 Відкрити каталог", url: `${SITE}/catalog` }], [{ text: "🔥 Акції", url: `${SITE}/promo` }, { text: "✨ Новинки", url: `${SITE}/new` }]] }); return Response.json({ ok: true }); }
+  if (/^\/help|^💬/.test(text)) { await send(chat, "Напишіть ваше питання одним повідомленням — я передам його менеджеру, і відповідь прийде сюди. Можна вказати назву або посилання на товар."); return Response.json({ ok: true }); }
+  if (text && !text.startsWith("/")) {
+    // any other text — a question for the managers
+    const q = await db();
+    const c = ((await q`select name, phone from customers where tg_id = ${from.id}`) as { name: string; phone: string }[])[0];
+    const who = esc(c?.name || [from.first_name, from.last_name].filter(Boolean).join(" ") || "Покупець");
+    await notify(`💬 <b>Питання від покупця</b>\n${who}${c?.phone ? `, ${esc(c.phone)}` : ""}${from.username ? ` (@${esc(from.username)})` : ""}\n\n${esc(text.slice(0, 1500))}\n\n<i>Відповідайте відповіддю на це повідомлення</i> [tg:${from.id}]`);
+    await send(chat, "Дякуємо! Передали ваше питання менеджеру — відповідь прийде сюди в робочий час.");
   }
   return Response.json({ ok: true });
 }
@@ -87,4 +122,45 @@ async function setStatus(id: number, st: string, ttn = "") {
   const o = r[0];
   const msg = STATUS.find(([k]) => k === st)?.[2];
   if (o?.tg && msg) await send(o.tg, esc(msg.replace("{id}", String(id)).replace("{ttn}", o.ttn ? ` ТТН Нової Пошти: ${o.ttn}` : "")));
+}
+
+/** Orders and the website login need a known phone; ask for it once. */
+async function withPhone(chat: number, tgId: number, action: "orders" | "cabinet") {
+  const q = await db();
+  const c = ((await q`select id from customers where tg_id = ${tgId} and phone <> ''`) as { id: number }[])[0];
+  if (!c) {
+    pendingAction[tgId] = action;
+    await tgApi("sendMessage", { chat_id: chat, text: "Спершу поділіться номером телефону — так я знайду ваші замовлення 👇", reply_markup: { keyboard: [[{ text: "📱 Поділитися номером", request_contact: true }]], resize_keyboard: true, one_time_keyboard: true } });
+    return;
+  }
+  return action === "orders" ? myOrders(chat, tgId) : cabinetLink(chat, tgId);
+}
+
+/** The customer's last orders with status and TTN. */
+async function myOrders(chat: number, tgId: number) {
+  const q = await db();
+  const os = (await q`select o.id, o.total, o.status, o.ttn, to_char(o.created_at, 'DD.MM.YYYY') as d from orders o join customers c on c.id = o.customer_id where c.tg_id = ${tgId} order by o.id desc limit 5`) as { id: number; total: number; status: string; ttn: string; d: string }[];
+  if (!os.length) { await send(chat, "У вас поки немає замовлень. Оформіть перше на сайті — статуси приходитимуть сюди.", { inline_keyboard: [[{ text: "🛒 До каталогу", url: `${SITE}/catalog` }]] }); return; }
+  const label = (st: string) => (st === "new" ? "🕐 Прийнято, чекає підтвердження" : STATUS.find(([k]) => k === st)?.[1] ?? st);
+  await send(chat, "<b>Ваші замовлення:</b>\n\n" + os.map((o) => `<b>№${o.id}</b> від ${o.d} — ${fmt(o.total)} грн\n${label(o.status)}${o.ttn ? `\nТТН: <code>${o.ttn}</code>` : ""}`).join("\n\n"), { inline_keyboard: [[{ text: "👤 Детальніше в кабінеті", url: `${SITE}/cabinet` }]] });
+}
+
+/** One-tap login link for the website. */
+async function cabinetLink(chat: number, tgId: number) {
+  const q = await db();
+  const c = ((await q`select id from customers where tg_id = ${tgId}`) as { id: number }[])[0];
+  if (!c) return;
+  const t = await newToken();
+  await confirmToken(t, c.id);
+  await send(chat, "Ваш кабінет на сайті — посилання діє 15 хвилин:", { inline_keyboard: [[{ text: "👤 Відкрити кабінет", url: `${SITE}/api/auth/tg-finish?t=${t}` }]] });
+}
+
+/** Today's summary for managers. */
+async function stats(chat: number) {
+  const q = await db();
+  const r = ((await q`select
+    (select count(*) from orders where created_at::date = current_date) as o, (select coalesce(sum(total),0) from orders where created_at::date = current_date) as s,
+    (select count(*) from leads where created_at::date = current_date) as l, (select count(*) from orders where status = 'new') as n,
+    (select count(*) from customers where created_at::date = current_date) as c`) as { o: number; s: number; l: number; n: number; c: number }[])[0];
+  await send(chat, `📊 <b>Сьогодні</b>\nЗамовлень: ${r.o} на ${fmt(Number(r.s))} грн\nЗаявок: ${r.l}\nНових клієнтів: ${r.c}\n\n⏳ Непідтверджених замовлень усього: ${r.n}`);
 }
