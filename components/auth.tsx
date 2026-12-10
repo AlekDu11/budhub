@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
+import { track } from "./GoogleAnalytics";
 
 type User = { id?: number; name: string; phone: string; company?: string; email?: string; edrpou?: string; city?: string; np?: string; b2b?: boolean; discount?: number; tg_user?: string } | null;
 /** One cart line. `d` is the catalog section for supplier items (empty for demo items). */
@@ -43,6 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = () => { setUser(null); fetch("/api/logout", { method: "POST" }).catch(() => {}); };
   const addToCart: Ctx["addToCart"] = (line) => {
     const l = line ?? { c: `demo-${Date.now()}`, d: "", name: "Товар", price: 0, reg: 0 };
+    track("add_to_cart", { value: l.price * (l.qty ?? 1), items: [{ item_id: l.c.split(":")[1] ?? l.c, item_name: l.name, price: l.price, quantity: l.qty ?? 1 }] });
     setLines((xs) => {
       const i = xs.findIndex((x) => x.c === l.c);
       if (i >= 0) return xs.map((x, k) => (k === i ? { ...x, qty: x.qty + (l.qty ?? 1) } : x));

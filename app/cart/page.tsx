@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/components/GoogleAnalytics";
 import { unitPrice, isWholesale } from "@/lib/pricing";
 import { itemHref } from "@/lib/seo";
 import Link from "next/link";
@@ -107,7 +108,10 @@ export default function Cart() {
               };
               fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
                 .then((r) => (r.ok ? r.json() : Promise.reject()))
-                .then((j: { id: number }) => local(j.id || Math.floor(10000 + Math.random() * 89999)))
+                .then((j: { id: number }) => {
+                  track("purchase", { transaction_id: String(j.id), value: total, items: real.map((l) => ({ item_id: l.c.split(":")[1], item_name: l.name, price: priceOf(l), quantity: l.qty })) });
+                  local(j.id || Math.floor(10000 + Math.random() * 89999));
+                })
                 .catch(() => { setSending(false); setErr("Не вдалося надіслати замовлення. Перевірте інтернет і спробуйте ще раз або замовте дзвінок."); });
             }} className="scroll-mt-24 self-start rounded-[24px] bg-card p-5 md:p-6 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
               <h2 className="font-display text-[22px] font-semibold">Оформлення</h2>
