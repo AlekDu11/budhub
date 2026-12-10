@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { reviewsOf } from "@/lib/server/reviews";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -47,10 +48,16 @@ export default async function Page({ params }: P) {
   if (!x) notFound();
   if (decodeURIComponent(slug) !== itemSlug(x.it)) permanentRedirect(itemHref(d, x.it));
   const { it, md, seo, cat } = x;
+  const rv = await reviewsOf(it.c);
   const ld = [
     {
       "@context": "https://schema.org", "@type": "Product", name: seo.name, sku: String(it.c), brand: { "@type": "Brand", name: it.b }, category: `${cat.name} / ${it.s}`,
       description: seo.lead, image: md?.i,
+      // real reviews from buyers only (verified by their order)
+      ...(rv.count ? {
+        aggregateRating: { "@type": "AggregateRating", ratingValue: rv.avg, reviewCount: rv.count, bestRating: 5, worstRating: 1 },
+        review: rv.list.slice(0, 10).map((r) => ({ "@type": "Review", author: { "@type": "Person", name: r.name }, datePublished: new Date(r.at).toISOString().slice(0, 10), reviewBody: r.text, reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 } })),
+      } : {}),
       ...(it.p ? { offers: { "@type": "Offer", url: `${SITE}${itemHref(d, it)}`, priceCurrency: "UAH", price: it.sp || it.p, availability: it.q > 0 ? "https://schema.org/InStock" : "https://schema.org/PreOrder", itemCondition: "https://schema.org/NewCondition" } } : {}),
     },
     {
@@ -63,7 +70,7 @@ export default async function Page({ params }: P) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <Header />
-      <ItemView d={cat.id} it={it} md0={md} seo={seo} />
+      <ItemView d={cat.id} it={it} md0={md} seo={seo} reviews={rv} />
       <Footer />
     </>
   );

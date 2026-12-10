@@ -22,6 +22,11 @@ async function init(q: NonNullable<typeof sql>) {
     id serial primary key, customer_id int references customers(id), name text not null default '', phone text not null,
     topic text not null default '', created_at timestamptz not null default now())`;
   await q`create table if not exists settings (key text primary key, value text not null)`;
+  await q`create table if not exists reviews (
+    id serial primary key, code int not null, section text not null, order_id int not null references orders(id), customer_id int references customers(id),
+    name text not null, rating int not null check (rating between 1 and 5), text text not null default '', hidden boolean not null default false,
+    created_at timestamptz not null default now(), unique (order_id, code))`;
+  await q`create index if not exists reviews_code on reviews (code)`;
   await q`create table if not exists login_tokens (token text primary key, customer_id int references customers(id), created_at timestamptz not null default now())`;
 }
 

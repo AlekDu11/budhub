@@ -1,4 +1,5 @@
 "use client";
+import { Reviews, Stars, reviewsLabel, type ReviewData } from "./Reviews";
 import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth";
@@ -20,7 +21,7 @@ const Side = ({ d, t, children }: { d: string; t: string; children: React.ReactN
 );
 
 
-export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: { i: string[]; ch?: [string, string][] }; seo: Seo }) {
+export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Item; md0?: { i: string[]; ch?: [string, string][] }; seo: Seo; reviews?: ReviewData }) {
   const { items } = useItems(d);
   /** Live price and stock: the category file is refreshed on every price import. */
   const it = items?.find((x) => x.c === it0.c) ?? it0;
@@ -53,6 +54,7 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
         <Link href={techHref(d, it.s)} className="hover:text-ink">{it.s}</Link>
       </nav>
       <h1 className="mt-4 font-display text-[clamp(26px,2.8vw,36px)] font-semibold leading-tight tracking-[-0.025em]">{name}</h1>
+      {!!reviews?.count && <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-[14.5px] hover:text-temper"><Stars value={reviews.avg} size={16} /><b className="tnum">{reviews.avg.toFixed(1)}</b><span className="text-graphite">{reviewsLabel(reviews.count)}</span></a>}
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13.5px] text-graphite">
         <span>{it.b}{it.co ? ` · ${it.co}` : ""}</span>
       </div>
@@ -162,7 +164,7 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
       <div id="about" className="mt-10 grid scroll-mt-36 gap-6 md:mt-12 lg:grid-cols-[1.6fr_1fr]">
         <section className="min-w-0">
           <nav className="flex gap-1 overflow-x-auto border-b border-rule [scrollbar-width:none]" aria-label="Розділи товару">
-            {[["#about", "Опис"], ["#chars", "Характеристики"], ["#faq", "Питання"]].map(([h, t]) => <a key={h} href={h} className="-mb-px flex-none whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-[15px] md:px-4 font-semibold text-graphite first:border-temper first:text-temper hover:text-ink">{t}</a>)}
+            {[["#about", "Опис"], ["#chars", "Характеристики"], ["#reviews", `Відгуки${reviews?.count ? ` (${reviews.count})` : ""}`], ["#faq", "Питання"]].map(([h, t]) => <a key={h} href={h} className="-mb-px flex-none whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-[15px] md:px-4 font-semibold text-graphite first:border-temper first:text-temper hover:text-ink">{t}</a>)}
           </nav>
           <div className="max-w-[72ch] pt-6 text-[15.5px] leading-relaxed text-graphite">
             <h2 className="font-display text-[22px] font-semibold text-ink">{name}: опис</h2>
@@ -176,6 +178,7 @@ export function ItemView({ d, it: it0, md0, seo }: { d: TechId; it: Item; md0?: 
               <div key={k} className="grid grid-cols-2 gap-4 px-5 py-3"><dt className="text-graphite">{k}</dt><dd className="font-medium">{v}</dd></div>
             ))}
           </dl>
+          <div className="mt-10"><Reviews d={d} c={it.c} initial={reviews ?? { list: [], avg: 0, count: 0 }} /></div>
           <h2 id="faq" className="mt-10 scroll-mt-36 font-display text-[22px] font-semibold">Питання і відповіді</h2>
           <div className="mt-4 divide-y divide-rule-soft rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--color-rule)]">
             {seo.faq.map(([q, a], i) => (
