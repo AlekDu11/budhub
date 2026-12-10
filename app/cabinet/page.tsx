@@ -22,7 +22,7 @@ function OrderCard({ o, now, open, onToggle }: { o: Order; now: number; open: bo
       <button onClick={onToggle} aria-expanded={open} className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 p-5 text-left">
         <span className="tnum font-display text-[18px] font-semibold">№{o.id}</span>
         <span className="text-[14px] text-graphite">{date(o.at)}</span>
-        <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${tone(st)}`}>{STEPS[st].t}</span>
+        <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${o.status === "cancelled" ? "bg-rule-soft text-graphite" : tone(st)}`}>{o.status === "cancelled" ? "Скасовано" : STEPS[st].t}</span>
         <span className="flex -space-x-2">{o.lines.slice(0, 4).map((l) => <span key={l.c} className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white ring-2 ring-card">{l.img ? <img src={l.img} alt="" className="h-full w-full object-contain p-0.5" /> : <Ico d={I.cart} className="h-4 w-4 text-mist" />}</span>)}</span>
         <span className="tnum ml-auto font-display text-[18px] font-semibold">{fmt(o.total)} грн</span>
         <Ico d={open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="h-5 w-5 text-mist" />

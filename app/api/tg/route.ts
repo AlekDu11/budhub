@@ -1,4 +1,4 @@
-import { hookSecret, send } from "@/lib/server/tg";
+import { hookSecret, send, ordersChat, STATUS, orderKeyboard, esc } from "@/lib/server/tg";
 import { setSetting, setting, hasDb, db } from "@/lib/server/db";
 import { confirmToken } from "@/lib/server/login";
 
@@ -9,6 +9,7 @@ const tgApi = (m: string, body: unknown) => fetch(`https://api.telegram.org/bot$
 export async function POST(req: Request) {
   if (req.headers.get("x-telegram-bot-api-secret-token") !== hookSecret()) return new Response("no", { status: 403 });
   const u = await req.json().catch(() => null);
+  if (u?.callback_query) return onButton(u.callback_query);
   const m = u?.message ?? u?.channel_post;
   const text: string = m?.text ?? "";
   const chat = m?.chat?.id;
@@ -37,6 +38,14 @@ export async function POST(req: Request) {
     await tgApi("sendMessage", { chat_id: chat, text: "Номер збережено ✅", reply_markup: { remove_keyboard: true } });
     return Response.json({ ok: true });
   }
+  // TTN: a manager replies to the order message with the Nova Poshta number
+  const ttn = text.replace(/\s/g, "").match(/^(\d{14}|\d{11,13})$/);
+  const orderNo = (m.reply_to_message?.text ?? "").match(/№(\d+)/);
+  if (ttn && orderNo && hasDb && String(chat) === (await ordersChat())) {
+    await setStatus(Number(orderNo[1]), "shipped", ttn[1]);
+    await send(chat, `🚚 Замовлення №${orderNo[1]}: ТТН ${ttn[1]} збережено, клієнта повідомлено.`);
+    return Response.json({ ok: true });
+  }
   if (/^\/connect/.test(text) && hasDb) {
     const cur = await setting("orders_chat");
     if (!cur || cur === String(chat)) { await setSetting("orders_chat", String(chat)); await send(chat, "✅ Цей чат підключено: сюди приходитимуть замовлення та заявки з сайту diyatorg.com."); }
@@ -53,4 +62,27 @@ async function finishLogin(chat: number, token: string, customerId: number) {
   await tgApi("sendMessage", { chat_id: chat, text: "✅ Готово, ви увійшли на сайт DIYA shop.", reply_markup: { remove_keyboard: true } });
   await tgApi("sendMessage", { chat_id: chat, text: "Поверніться на сайт — кабінет уже відкритий:", reply_markup: { inline_keyboard: [[{ text: "Повернутися на сайт", url: `${SITE}/api/auth/tg-finish?t=${token}` }]] } });
   return Response.json({ ok: true });
+}
+
+/** Status button pressed in the managers' chat. */
+async function onButton(cq: { id: string; data?: string; message?: { chat: { id: number }; message_id: number } }) {
+  const ans = (text: string) => tgApi("answerCallbackQuery", { callback_query_id: cq.id, text });
+  const mm = (cq.data ?? "").match(/^st:(\d+):(\w+)$/);
+  if (!mm || !hasDb || !cq.message || String(cq.message.chat.id) !== (await ordersChat())) { await ans("Недоступно"); return Response.json({ ok: true }); }
+  const id = Number(mm[1]), st = mm[2];
+  if (!STATUS.some(([k]) => k === st)) { await ans("Невідомий статус"); return Response.json({ ok: true }); }
+  await setStatus(id, st);
+  await tgApi("editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: orderKeyboard(id, st) });
+  await ans(`№${id}: ${STATUS.find(([k]) => k === st)![1]}`);
+  return Response.json({ ok: true });
+}
+
+/** Saves the status (and TTN) and tells the customer in Telegram, if they logged in with it. */
+async function setStatus(id: number, st: string, ttn = "") {
+  const q = await db();
+  const r = (await q`update orders set status = ${st}, ttn = case when ${ttn} <> '' then ${ttn} else ttn end where id = ${id}
+    returning ttn, (select tg_id from customers c where c.id = orders.customer_id) as tg`) as { ttn: string; tg: string | null }[];
+  const o = r[0];
+  const msg = STATUS.find(([k]) => k === st)?.[2];
+  if (o?.tg && msg) await send(o.tg, esc(msg.replace("{id}", String(id)).replace("{ttn}", o.ttn ? ` ТТН Нової Пошти: ${o.ttn}` : "")));
 }

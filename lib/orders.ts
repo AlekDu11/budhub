@@ -14,6 +14,6 @@ const KEY = "budhub_orders";
 export const readOrders = (): Order[] => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
 export const saveOrder = (o: Order) => { try { localStorage.setItem(KEY, JSON.stringify([o, ...readOrders()].slice(0, 30))); } catch {} };
 /** Order status set by the manager (in the database now, from CRM later) → step on the timeline. */
-const STATUS: Record<string, number> = { new: 0, confirmed: 1, invoiced: 2, paid: 3, shipped: 4, done: 5 };
+const STATUS: Record<string, number> = { new: 0, confirmed: 1, invoiced: 2, paid: 3, shipped: 4, done: 5, cancelled: 0 };
 export const stepOf = (o: Order, _now?: number) => STATUS[o.status ?? "new"] ?? 0;
 export const ttnOf = (o: Order) => o.ttn ?? "";
