@@ -56,7 +56,7 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
 
   return (
     <div ref={box} className="relative flex-1">
-      <form onSubmit={(e) => { e.preventDefault(); go(); }} className="flex" role="search">
+      <form onSubmit={(e) => { e.preventDefault(); go(); }} className="flex rounded-2xl transition-shadow focus-within:shadow-[0_0_0_3px_rgba(124,149,255,.55)]" role="search">
         <label htmlFor={id} className="sr-only">Пошук товарів</label>
         <div className={`flex h-12 flex-1 items-center rounded-l-2xl pl-4 ${dark ? "bg-white text-ink" : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-rule)]"}`}>
           <Ico d={I.search} className="h-5 w-5 flex-none text-mist" />
