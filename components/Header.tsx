@@ -200,7 +200,7 @@ export function Header() {
           <Link href="/promo" className="hover:underline">Акції та розпродаж</Link>
           <span className="hidden md:inline">Ціни оновлюються щодня</span>
           <span className="hidden lg:inline">Доставка по Києву й Україні</span>
-          <span className="ml-auto hidden sm:inline">Пн–Пт 8:00–18:00</span>
+          {COMPANY.hours && <span className="ml-auto hidden sm:inline">{COMPANY.hours}</span>}
         </div>
       </div>
 
