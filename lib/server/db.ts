@@ -27,6 +27,10 @@ async function init(q: NonNullable<typeof sql>) {
     name text not null, rating int not null check (rating between 1 and 5), text text not null default '', hidden boolean not null default false,
     created_at timestamptz not null default now(), unique (order_id, code))`;
   await q`create index if not exists reviews_code on reviews (code)`;
+  // any registered customer may review (once per product); buyers get a «Купив у нас» mark
+  await q`alter table reviews alter column order_id drop not null`;
+  await q`alter table reviews add column if not exists verified boolean not null default false`;
+  await q`create unique index if not exists reviews_customer_code on reviews (customer_id, code)`;
   await q`create table if not exists login_tokens (token text primary key, customer_id int references customers(id), created_at timestamptz not null default now())`;
 }
 

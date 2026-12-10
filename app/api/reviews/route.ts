@@ -14,33 +14,28 @@ export async function GET(req: Request) {
   return Response.json(await reviewsOf(c), { headers: { "cache-control": "public, s-maxage=60" } });
 }
 
-/**
- * New review. Only buyers: the logged-in customer must have an order (not cancelled) with this product. One review per product per order.
- */
+/** New review from a registered (logged-in) customer, once per product. Their name comes from the account; buyers of the product are marked. */
 export async function POST(req: Request) {
   if (!hasDb) return Response.json({ error: "Відгуки тимчасово недоступні" }, { status: 503 });
   const b = await req.json().catch(() => null);
   const d = String(b?.d ?? ""), c = Number(b?.c), rating = Math.round(Number(b?.rating));
-  const text = String(b?.text ?? "").trim().slice(0, 2000), name = String(b?.name ?? "").trim().slice(0, 60);
+  const text = String(b?.text ?? "").trim().slice(0, 2000);
   if (!isTechId(d) || !c || !(rating >= 1 && rating <= 5)) return Response.json({ error: "Поставте оцінку від 1 до 5 зірок" }, { status: 400 });
   if (text.length < 10) return Response.json({ error: "Напишіть хоча б кілька слів про товар" }, { status: 400 });
   const it = ((await catItems(d)) ?? []).find((x) => x.c === c);
   if (!it) return Response.json({ error: "Товар не знайдено" }, { status: 404 });
+  const cid = await sessionId();
+  if (!cid) return Response.json({ error: "Увійдіть або зареєструйтесь, щоб залишити відгук." }, { status: 401 });
 
   const q = await db();
+  const me = ((await q`select name from customers where id = ${cid}`) as { name: string }[])[0];
+  const name = (me?.name || "Покупець").split(" ").slice(0, 2).join(" ");
   const line = JSON.stringify([{ c: `${d}:${c}` }]);
-  const cid = await sessionId();
-  type O = { id: number; customer_id: number | null; name: string };
-  let o: O | undefined;
-  if (cid) o = ((await q`select id, customer_id, name from orders where customer_id = ${cid} and status <> 'cancelled' and lines @> ${line}::jsonb order by id desc limit 1`) as O[])[0];
-  if (!cid) return Response.json({ error: "Увійдіть у кабінет, щоб залишити відгук." }, { status: 401 });
-  if (!o) return Response.json({ error: "Цей товар не знайдено у ваших замовленнях. Відгук можна залишити після покупки." }, { status: 403 });
-
-  const shown = name || o.name.split(" ")[0] || "Покупець";
-  const r = (await q`insert into reviews (code, section, order_id, customer_id, name, rating, text) values (${c}, ${d}, ${o.id}, ${o.customer_id}, ${shown}, ${rating}, ${text})
-    on conflict (order_id, code) do nothing returning id`) as { id: number }[];
-  if (!r.length) return Response.json({ error: "Ви вже залишили відгук про цей товар до цього замовлення." }, { status: 409 });
+  const o = ((await q`select id from orders where customer_id = ${cid} and status <> 'cancelled' and lines @> ${line}::jsonb order by id desc limit 1`) as { id: number }[])[0];
+  const r = (await q`insert into reviews (code, section, order_id, customer_id, name, rating, text, verified) values (${c}, ${d}, ${o?.id ?? null}, ${cid}, ${name}, ${rating}, ${text}, ${!!o})
+    on conflict (customer_id, code) do nothing returning id`) as { id: number }[];
+  if (!r.length) return Response.json({ error: "Ви вже залишили відгук про цей товар." }, { status: 409 });
   revalidatePath(itemHref(d, it));
-  await notify(`⭐ <b>Новий відгук ${"★".repeat(rating)}${"☆".repeat(5 - rating)}</b> (замовлення №${o.id})\n${esc(it.n)}\n${esc(shown)}: ${esc(text.slice(0, 500))}`).catch(() => {});
+  await notify(`⭐ <b>Новий відгук ${"★".repeat(rating)}${"☆".repeat(5 - rating)}</b>${o ? ` (покупець, замовлення №${o.id})` : ""}\n${esc(it.n)}\n${esc(name)}: ${esc(text.slice(0, 500))}`).catch(() => {});
   return Response.json({ ok: true });
 }
