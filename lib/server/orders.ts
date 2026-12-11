@@ -4,9 +4,9 @@ import { send, tg, ordersChat, STATUS, orderKeyboard, esc } from "./tg";
 export const statusLabel = (st: string) => (st === "new" ? "🕐 Нове" : STATUS.find(([k]) => k === st)?.[1] ?? st);
 
 /** Adds a line to the order history shown in the CRM. */
-export async function logOrder(id: number, actor: string, kind: string, text = "") {
+export async function logOrder(id: number, actor: string, kind: string, text = "", actorId: number | null = null) {
   const q = await db();
-  await q`insert into order_events (order_id, actor, kind, text) values (${id}, ${actor}, ${kind}, ${text})`;
+  await q`insert into order_events (order_id, actor, kind, text, actor_id) values (${id}, ${actor}, ${kind}, ${text}, ${actorId})`;
 }
 
 type Change = { status?: string; ttn?: string; note?: string };
@@ -16,7 +16,7 @@ type Change = { status?: string; ttn?: string; note?: string };
  * saves it, writes the history, tells the customer in Telegram and keeps the chat's status buttons in step.
  * `from` = "crm" also posts a short line under the order in the managers' chat.
  */
-export async function updateOrder(id: number, ch: Change, actor: string, from: "crm" | "tg") {
+export async function updateOrder(id: number, ch: Change, actor: string, from: "crm" | "tg", actorId: number | null = null) {
   const q = await db();
   const cur = ((await q`select o.status, o.ttn, o.msg_id, c.tg_id as tg from orders o left join customers c on c.id = o.customer_id where o.id = ${id}`) as { status: string; ttn: string; msg_id: string | null; tg: string | null }[])[0];
   if (!cur) return null;
@@ -28,9 +28,9 @@ export async function updateOrder(id: number, ch: Change, actor: string, from: "
 
   await q`update orders set status = ${status}, ttn = ${ttn}, manager_note = coalesce(${ch.note ?? null}, manager_note), updated_at = now() where id = ${id}`;
   const lines: string[] = [];
-  if (status !== cur.status) { await logOrder(id, actor, "status", statusLabel(status)); lines.push(statusLabel(status)); }
-  if (ttn !== cur.ttn) { await logOrder(id, actor, "ttn", ttn ? `ТТН ${ttn}` : "ТТН прибрано"); if (ttn) lines.push(`ТТН ${ttn}`); }
-  if (ch.note !== undefined) await logOrder(id, actor, "note", ch.note.slice(0, 300));
+  if (status !== cur.status) { await logOrder(id, actor, "status", statusLabel(status), actorId); lines.push(statusLabel(status)); }
+  if (ttn !== cur.ttn) { await logOrder(id, actor, "ttn", ttn ? `ТТН ${ttn}` : "ТТН прибрано", actorId); if (ttn) lines.push(`ТТН ${ttn}`); }
+  if (ch.note !== undefined) await logOrder(id, actor, "note", ch.note.slice(0, 300), actorId);
 
   // the customer hears about a new status (or a new TTN on a shipped order)
   const tell = status !== cur.status || (status === "shipped" && ttn && ttn !== cur.ttn);

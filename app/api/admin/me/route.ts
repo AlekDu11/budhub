@@ -16,6 +16,6 @@ export async function GET() {
     return Response.json({ state: "noaccess", claimable: none });
   }
   const q = await db();
-  const c = ((await q`select (select count(*) from orders where status = 'new') as orders, (select count(*) from leads where status = 'new') as leads`) as { orders: string; leads: string }[])[0];
-  return Response.json({ state: "ok", staff: s, badges: { orders: Number(c.orders), leads: Number(c.leads) } });
+  const c = ((await q`select (select count(*) from orders where status = 'new') as orders, (select count(*) from leads where status = 'new') as leads, (select count(*) from tasks where assignee = ${s.id} and status <> 'done') as tasks`) as { orders: string; leads: string; tasks: string }[])[0];
+  return Response.json({ state: "ok", staff: s, badges: { orders: Number(c.orders), leads: Number(c.leads), tasks: Number(c.tasks) } });
 }

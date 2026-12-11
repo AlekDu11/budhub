@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { AdminShell, Panel, Pill, Toast, useStaff } from "@/components/AdminShell";
+import { TaskRow, NewTask, type Task } from "@/components/TaskParts";
 import { useApi, money, when, statusOf, ORDER_STATUS, telHref, send } from "@/lib/crm";
 import { itemHref } from "@/lib/seo";
 
@@ -100,6 +101,8 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
                 : <p className="mt-4 text-[13px] text-mist">Замовлення без входу на сайт.</p>}
             </Panel>
 
+            <OrderTasks id={Number(id)} />
+
             <Panel title="Коментар для команди">
               <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="Видно тільки команді. Наприклад: домовились про доставку в п'ятницю"
                 className="w-full resize-y rounded-xl bg-paper p-3 text-[15px] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-temper)]" />
@@ -129,4 +132,19 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
 
 function Row({ k, v }: { k: string; v: string }) {
   return <div><dt className="text-[12.5px] text-mist">{k}</dt><dd className="font-medium">{v || "—"}</dd></div>;
+}
+
+/** Tasks about this order: «передзвонити», «виставити рахунок»… */
+function OrderTasks({ id }: { id: number }) {
+  const { refresh } = useStaff();
+  const { data, reload } = useApi<{ tasks: Task[] }>(`/api/admin/tasks?order=${id}`, 30000);
+  const [adding, setAdding] = useState(false);
+  const changed = async () => { await reload(); refresh(); };
+  return (
+    <Panel title="Задачі по замовленню" action={!adding && <button onClick={() => setAdding(true)} className="text-[14px] font-semibold text-temper hover:underline">+ Задача</button>}>
+      {adding ? <NewTask order={id} onDone={async () => { setAdding(false); await changed(); }} onCancel={() => setAdding(false)} />
+        : data?.tasks.length ? <ul className="-my-3 divide-y divide-rule-soft">{data.tasks.map((t) => <TaskRow key={t.id} t={t} onChange={changed} />)}</ul>
+        : <p className="text-[14px] text-graphite">Наприклад: «передзвонити щодо доставки» або «виставити рахунок» — з відповідальним і терміном.</p>}
+    </Panel>
+  );
 }

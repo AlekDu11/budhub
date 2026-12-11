@@ -33,7 +33,7 @@ export async function PATCH(req: Request, { params }: P) {
   if (typeof b.status === "string") ch.status = b.status;
   if (typeof b.ttn === "string") ch.ttn = b.ttn;
   if (typeof b.note === "string") ch.note = b.note.slice(0, 2000);
-  const r = await updateOrder(id, ch, actorName(s), "crm");
+  const r = await updateOrder(id, ch, actorName(s), "crm", s.id);
   if (!r) return Response.json({ error: "bad" }, { status: 400 });
   return Response.json({ ok: true, ...r });
 }

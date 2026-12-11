@@ -1,15 +1,18 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { AdminShell, Panel, Pill, Toast, useStaff } from "@/components/AdminShell";
+import { Avatar } from "@/components/TaskParts";
 import { useApi, when, send } from "@/lib/crm";
 
-type M = { id: number; name: string; phone: string; tg_user: string; role: "owner" | "manager" };
+type M = { id: number; name: string; title: string; phone: string; tg_user: string; role: "owner" | "manager"; open: number; done: number };
 type Inv = { code: string; role: string; at: number; by: string | null };
-type Res = { members: M[]; invites: Inv[]; me: number };
+type Res = { members: M[]; invites: Inv[]; me: number; owner: boolean };
 
 export default function Team() {
   const { staff } = useStaff();
-  const { data, reload } = useApi<Res>(staff?.role === "owner" ? "/api/admin/team" : null, 0);
+  const { data, reload } = useApi<Res>(staff ? "/api/admin/team" : null, 0);
+  const owner = staff?.role === "owner";
   const [link, setLink] = useState<{ url: string; role: string } | null>(null);
   const [msg, setMsg] = useState("");
   const clear = useCallback(() => setMsg(""), []);
@@ -30,20 +33,23 @@ export default function Team() {
     try { await send(`/api/admin/team/${code}`, {}, "DELETE"); await reload(); setMsg("Запрошення скасовано"); } catch { setMsg("Не вдалося скасувати"); }
   };
 
-  if (staff && staff.role !== "owner") return <AdminShell title="Команда"><p className="text-graphite">Цей розділ бачать тільки власники.</p></AdminShell>;
   return (
-    <AdminShell title="Команда" sub="Хто має доступ до CRM. Власники бачать усе і керують командою, менеджери працюють із замовленнями, заявками і клієнтами.">
-      <div className="grid gap-4 xl:grid-cols-[1fr_400px]">
+    <AdminShell title="Команда" sub="Хто працює в CRM. Натисніть на людину, щоб побачити її задачі й що вона вже зробила, або поставити їй задачу.">
+      <div className={`grid gap-4 ${owner ? "xl:grid-cols-[1fr_400px]" : "max-w-[760px]"}`}>
         <Panel title="Учасники">
           {!data ? <div className="h-32 animate-pulse rounded-xl bg-rule-soft" /> : (
             <ul className="-my-2 divide-y divide-rule-soft">
               {data.members.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold">{m.name || "Без імені"}{m.id === data.me && <span className="font-normal text-mist"> (ви)</span>}</span>
-                    <span className="text-[13px] tabular-nums text-graphite">{[m.phone, m.tg_user && `@${m.tg_user}`].filter(Boolean).join(" · ")}</span>
-                  </span>
-                  {m.id === data.me ? <Pill tone="bg-ink text-white">{m.role === "owner" ? "Власник" : "Менеджер"}</Pill> : (
+                  <Link href={`/admin/team/${m.id}`} className="flex min-w-0 flex-1 items-center gap-3 hover:text-temper">
+                    <Avatar name={m.name} size={42} />
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-semibold">{m.name || "Без імені"}{m.id === data.me && <span className="font-normal text-mist"> (ви)</span>}</span>
+                      <span className="block text-[13px] text-graphite">{m.title || (m.role === "owner" ? "Власник" : "Менеджер")}</span>
+                      <span className="text-[12.5px] text-mist">відкритих задач: {m.open} · виконано: {m.done}</span>
+                    </span>
+                  </Link>
+                  {m.id === data.me || !owner ? <Pill tone="bg-ink text-white">{m.role === "owner" ? "Власник" : "Менеджер"}</Pill> : (
                     <>
                       <select value={m.role} onChange={(e) => setRole(m, e.target.value)} aria-label="Роль" className="h-10 rounded-xl bg-paper px-3 text-[14.5px] font-medium">
                         <option value="owner">Власник</option>
@@ -58,7 +64,7 @@ export default function Team() {
           )}
         </Panel>
 
-        <div className="space-y-4">
+        {owner && <div className="space-y-4">
           <Panel title="Запросити в команду">
             <p className="text-[14.5px] leading-relaxed text-graphite">Створіть посилання і надішліть його людині в Telegram. Вона відкриває його, входить через Telegram — і отримує доступ. Кожне посилання одноразове і діє 3 дні.</p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -88,7 +94,7 @@ export default function Team() {
               </ul>
             </Panel>
           )}
-        </div>
+        </div>}
       </div>
       <Toast msg={msg} onDone={clear} />
     </AdminShell>

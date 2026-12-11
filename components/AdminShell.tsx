@@ -7,8 +7,8 @@ import { Ico, I } from "./Icons";
 import { LoginOptions } from "./LoginOptions";
 import { useApi } from "@/lib/crm";
 
-export type StaffInfo = { id: number; name: string; role: "owner" | "manager"; tg_user: string };
-type Me = { state: "ok" | "guest" | "noaccess" | "nodb"; staff?: StaffInfo; badges?: { orders: number; leads: number }; claimable?: boolean };
+export type StaffInfo = { id: number; name: string; role: "owner" | "manager"; tg_user: string; title: string };
+type Me = { state: "ok" | "guest" | "noaccess" | "nodb"; staff?: StaffInfo; badges?: { orders: number; leads: number; tasks: number }; claimable?: boolean };
 
 const MeCtx = createContext<{ staff: StaffInfo | null; refresh: () => void }>({ staff: null, refresh: () => {} });
 /** The team member using the CRM; `refresh` updates the menu counters after a change. */
@@ -20,6 +20,7 @@ const ICON = {
   leads: I.phone,
   customers: I.user,
   reviews: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",
+  tasks: "M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9",
   team: "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
 };
 
@@ -35,9 +36,10 @@ export function AdminShell({ title, sub, actions, back, children }: { title: str
     { href: "/admin", label: "Огляд", icon: ICON.overview },
     { href: "/admin/orders", label: "Замовлення", icon: ICON.orders, badge: me.badges?.orders },
     { href: "/admin/leads", label: "Заявки", icon: ICON.leads, badge: me.badges?.leads },
+    { href: "/admin/tasks", label: "Задачі", icon: ICON.tasks, badge: me.badges?.tasks },
     { href: "/admin/customers", label: "Клієнти", icon: ICON.customers },
     { href: "/admin/reviews", label: "Відгуки", icon: ICON.reviews },
-    ...(owner ? [{ href: "/admin/team", label: "Команда", icon: ICON.team }] : []),
+    { href: "/admin/team", label: "Команда", icon: ICON.team },
   ];
   const active = (h: string) => (h === "/admin" ? path === h : path.startsWith(h));
 
@@ -60,9 +62,10 @@ export function AdminShell({ title, sub, actions, back, children }: { title: str
             ))}
           </nav>
           <div className="mx-3 mt-8 hidden rounded-2xl bg-paper p-4 text-[13.5px] leading-relaxed text-graphite lg:block">
-            <div className="font-semibold text-ink">{me.staff.name || (me.staff.tg_user ? `@${me.staff.tg_user}` : "Без імені")}</div>
-            <div>{owner ? "Власник" : "Менеджер"}</div>
-            <Link href="/" className="mt-3 block font-medium text-temper hover:underline">Відкрити сайт</Link>
+            <Link href={`/admin/team/${me.staff.id}`} className="font-semibold text-ink hover:text-temper">{me.staff.name || (me.staff.tg_user ? `@${me.staff.tg_user}` : "Без імені")}</Link>
+            <div>{me.staff.title || (owner ? "Власник" : "Менеджер")}</div>
+            <Link href={`/admin/team/${me.staff.id}`} className="mt-3 block font-medium text-temper hover:underline">Мій профіль</Link>
+            <Link href="/" className="mt-1 block font-medium text-temper hover:underline">Відкрити сайт</Link>
             <Link href="/cabinet" className="mt-1 block font-medium text-temper hover:underline">Мій кабінет</Link>
           </div>
         </aside>

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { AdminShell, Panel, Pill, Empty } from "@/components/AdminShell";
+import { AdminShell, Panel, Pill, Empty, useStaff } from "@/components/AdminShell";
+import { TaskRow, type Task } from "@/components/TaskParts";
 import { useApi, money, when, statusOf, plural } from "@/lib/crm";
 
 type Summary = {
@@ -11,9 +12,31 @@ type Summary = {
 
 export default function Overview() {
   const { data } = useApi<Summary>("/api/admin/summary");
-  const k = data?.k;
   return (
     <AdminShell title="Огляд" sub="Що відбувається в магазині. Суми — без скасованих замовлень, оновлюються самі.">
+      <MyTasks />
+      <Body data={data} />
+    </AdminShell>
+  );
+}
+
+/** «Мої задачі» on top of the overview: what is open for me, overdue first. */
+function MyTasks() {
+  const { refresh } = useStaff();
+  const { data, reload } = useApi<{ tasks: Task[] }>("/api/admin/tasks?view=mine");
+  if (!data?.tasks.length) return null;
+  return (
+    <Panel title="Мої задачі" className="mb-4" action={<Link href="/admin/tasks" className="text-[14px] font-semibold text-temper hover:underline">Усі задачі</Link>}>
+      <ul className="-my-3 divide-y divide-rule-soft">{data.tasks.slice(0, 5).map((t) => <TaskRow key={t.id} t={t} showWho={false} onChange={async () => { await reload(); refresh(); }} />)}</ul>
+      {data.tasks.length > 5 && <p className="mt-3 text-[13.5px] text-graphite">І ще {data.tasks.length - 5} — у розділі «Задачі».</p>}
+    </Panel>
+  );
+}
+
+function Body({ data }: { data: Summary | null }) {
+  const k = data?.k;
+  return (
+    <>
       {!k ? <div className="h-40 animate-pulse rounded-[20px] bg-rule-soft" /> : (
         <>
           {(k.o_new > 0 || k.l_new > 0) && (
@@ -57,7 +80,7 @@ export default function Overview() {
           </div>
         </>
       )}
-    </AdminShell>
+    </>
   );
 }
 

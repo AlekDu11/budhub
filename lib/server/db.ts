@@ -60,6 +60,14 @@ async function init(q: NonNullable<typeof sql>) {
   await q`alter table customers add column if not exists email_verified boolean not null default false`;
   await q`create unique index if not exists customers_google on customers (google_sub) where google_sub is not null`;
   await q`create table if not exists login_fails (key text primary key, n int not null default 0, until timestamptz)`;
+  // team tasks, comments on them, job titles, and who did what in the order history
+  await q`alter table customers add column if not exists title text not null default ''`;
+  await q`alter table order_events add column if not exists actor_id int`;
+  await q`create table if not exists tasks (id serial primary key, title text not null, body text not null default '', status text not null default 'new',
+    assignee int, created_by int, due date, order_id int, created_at timestamptz not null default now(), updated_at timestamptz not null default now(), done_at timestamptz)`;
+  await q`create table if not exists task_comments (id serial primary key, task_id int not null, author int, text text not null, created_at timestamptz not null default now())`;
+  await q`create index if not exists task_comments_task on task_comments (task_id)`;
+  await seedTasks(q);
   await q`create table if not exists login_tokens (token text primary key, customer_id int references customers(id), created_at timestamptz not null default now())`;
 }
 
@@ -79,4 +87,45 @@ export async function setting(key: string) {
 export async function setSetting(key: string, value: string) {
   const q = await db();
   await q`insert into settings (key, value) values (${key}, ${value}) on conflict (key) do update set value = excluded.value`;
+}
+
+/** The website work done so far, as finished tasks of the first owner (once, when the first owner exists). */
+const DONE = [
+  "Створено сайт diyatorg.com (Next.js, хостинг Vercel)",
+  "Куплено і підключено домен diyatorg.com",
+  "Логотип DIYA і фірмовий стиль сайту",
+  "Каталог 16,5 тис. товарів з optbudtorg, «торг»-дублікати об'єднано",
+  "Фото й описи товарів з budpostach — близько 13 тис. товарів з фото",
+  "Щоденне автооновлення цін і залишків о 9:20",
+  "Особистий кабінет покупця",
+  "Вхід через Telegram, а також за телефоном чи email з паролем",
+  "Кошик, оформлення замовлення і «Купити в 1 клік»",
+  "Telegram-бот @diyatorg_bot: аватар, опис, меню, статуси замовлень покупцям",
+  "Магазин усередині Telegram (Mini App)",
+  "Відгуки покупців з рейтингом на картках товарів",
+  "AI-помічник, що підбирає товари з каталогу",
+  "База даних: клієнти, замовлення, заявки, відгуки",
+  "SEO: Google Search Console, карта сайту на 17 тис. сторінок, індексація",
+  "Bing і IndexNow — швидка індексація нових цін",
+  "Видимість для ШІ-асистентів (ChatGPT, Gemini)",
+  "Google Analytics і Vercel Analytics",
+  "Фід для Google Merchant — 12,9 тис. товарів",
+  "CRM: замовлення, заявки, клієнти, відгуки, команда, задачі",
+];
+const OPEN = [
+  ["Отримати від партнерів контакти, реквізити, умови доставки й оплати", "Після цього публікуємо оферту й політику конфіденційності та запускаємо Google Merchant."],
+  ["Створити Telegram-групу менеджерів і підключити бота (/connect)", "Щоб нові замовлення й заявки одразу приходили команді."],
+  ["Налаштувати вхід через Google", "Створити доступ у Google Cloud і додати ключі у Vercel."],
+] as const;
+
+async function seedTasks(q: NonNullable<typeof sql>) {
+  if (((await q`select 1 from settings where key = 'tasks_seeded'`) as unknown[]).length) return;
+  const o = ((await q`select id from customers where role = 'owner' order by id limit 1`) as { id: number }[])[0];
+  if (!o) return;
+  for (const [i, t] of DONE.entries()) {
+    await q`insert into tasks (title, status, assignee, created_by, created_at, updated_at, done_at)
+      values (${t}, 'done', ${o.id}, ${o.id}, now() - make_interval(mins => ${DONE.length - i}), now(), now())`;
+  }
+  for (const [t, b] of OPEN) await q`insert into tasks (title, body, status, assignee, created_by) values (${t}, ${b}, 'new', ${o.id}, ${o.id})`;
+  await q`insert into settings (key, value) values ('tasks_seeded', '1') on conflict (key) do nothing`;
 }

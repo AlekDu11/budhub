@@ -5,6 +5,12 @@ import { confirmToken } from "@/lib/server/login";
 import { updateOrder } from "@/lib/server/orders";
 import { createInvite } from "@/lib/server/staff";
 
+/** Team member behind a Telegram account (so their actions count in their CRM profile). */
+async function staffId(tgId?: number) {
+  if (!tgId || !hasDb) return null;
+  const q = await db();
+  return ((await q`select id from customers where tg_id = ${tgId} and role <> ''`) as { id: number }[])[0]?.id ?? null;
+}
 const who = (f?: { first_name?: string; last_name?: string; username?: string }) => [f?.first_name, f?.last_name].filter(Boolean).join(" ") || (f?.username ? `@${f.username}` : "Telegram");
 
 const SHOP = { url: "https://www.diyatorg.com/" };
@@ -57,7 +63,7 @@ export async function POST(req: Request) {
   const ttn = text.replace(/\s/g, "").match(/^(\d{14}|\d{11,13})$/);
   const orderNo = (m.reply_to_message?.text ?? "").match(/№(\d+)/);
   if (ttn && orderNo && hasDb && String(chat) === (await ordersChat())) {
-    await updateOrder(Number(orderNo[1]), { ttn: ttn[1], status: "shipped" }, who(from), "tg");
+    await updateOrder(Number(orderNo[1]), { ttn: ttn[1], status: "shipped" }, who(from), "tg", await staffId(from?.id));
     await send(chat, `🚚 Замовлення №${orderNo[1]}: ТТН ${ttn[1]} збережено, клієнта повідомлено.`);
     return Response.json({ ok: true });
   }
@@ -115,13 +121,13 @@ async function finishLogin(chat: number, token: string, customerId: number) {
 }
 
 /** Status button pressed in the managers' chat. */
-async function onButton(cq: { id: string; data?: string; from?: { first_name?: string; last_name?: string; username?: string }; message?: { chat: { id: number }; message_id: number } }) {
+async function onButton(cq: { id: string; data?: string; from?: { id?: number; first_name?: string; last_name?: string; username?: string }; message?: { chat: { id: number }; message_id: number } }) {
   const ans = (text: string) => tgApi("answerCallbackQuery", { callback_query_id: cq.id, text });
   const mm = (cq.data ?? "").match(/^st:(\d+):(\w+)$/);
   if (!mm || !hasDb || !cq.message || String(cq.message.chat.id) !== (await ordersChat())) { await ans("Недоступно"); return Response.json({ ok: true }); }
   const id = Number(mm[1]), st = mm[2];
   if (!STATUS.some(([k]) => k === st)) { await ans("Невідомий статус"); return Response.json({ ok: true }); }
-  await updateOrder(id, { status: st }, who(cq.from), "tg");
+  await updateOrder(id, { status: st }, who(cq.from), "tg", await staffId(cq.from?.id));
   await tgApi("editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: orderKeyboard(id, st) });
   await ans(`№${id}: ${STATUS.find(([k]) => k === st)![1]}`);
   return Response.json({ ok: true });

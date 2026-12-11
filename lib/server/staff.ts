@@ -4,7 +4,7 @@ import { sessionId } from "./session";
 
 /** Shop team: customers with a role can open the CRM at /admin. Owners also manage the team. */
 export type Role = "owner" | "manager";
-export type Staff = { id: number; name: string; role: Role; tg_user: string };
+export type Staff = { id: number; name: string; role: Role; tg_user: string; title: string };
 export const ROLES: Record<Role, string> = { owner: "Власник", manager: "Менеджер" };
 
 /** The logged-in team member, or null. */
@@ -13,7 +13,7 @@ export async function staff(): Promise<Staff | null> {
   const id = await sessionId();
   if (!id) return null;
   const q = await db();
-  const r = (await q`select id, name, role, tg_user from customers where id = ${id} and role in ('owner', 'manager')`) as Staff[];
+  const r = (await q`select id, name, role, tg_user, title from customers where id = ${id} and role in ('owner', 'manager')`) as Staff[];
   return r[0] ?? null;
 }
 
