@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Logo } from "@/components/Header";
-import { TelegramLogin } from "@/components/TelegramLogin";
+import { LoginOptions } from "@/components/LoginOptions";
 
 /** Opening a CRM invitation: log in with Telegram, then accept it. */
 function Join() {
@@ -33,8 +33,8 @@ function Join() {
             </>
           ) : !me ? (
             <>
-              <p className="mt-2 text-[15px] leading-relaxed text-graphite">Вас запросили до CRM магазину DIYA TORG. Спершу увійдіть через Telegram — після входу ви повернетеся сюди.</p>
-              <div className="mt-6"><TelegramLogin next={`/admin/join?code=${encodeURIComponent(code)}`} /></div>
+              <p className="mt-2 text-[15px] leading-relaxed text-graphite">Вас запросили до CRM магазину DIYA TORG. Спершу увійдіть або зареєструйтесь — після входу ви повернетеся сюди.</p>
+              <div className="mt-6"><LoginOptions next={`/admin/join?code=${encodeURIComponent(code)}`} /></div>
             </>
           ) : (
             <>

@@ -54,6 +54,12 @@ async function init(q: NonNullable<typeof sql>) {
   await q`create table if not exists staff_invites (code text primary key, role text not null, created_by int, created_at timestamptz not null default now(), used_by int, used_at timestamptz)`;
   await q`create table if not exists order_events (id serial primary key, order_id int not null, actor text not null default '', kind text not null, text text not null default '', created_at timestamptz not null default now())`;
   await q`create index if not exists order_events_order on order_events (order_id)`;
+  // login with a password (phone or email, not verified) and with Google
+  await q`alter table customers add column if not exists pass_hash text not null default ''`;
+  await q`alter table customers add column if not exists google_sub text`;
+  await q`alter table customers add column if not exists email_verified boolean not null default false`;
+  await q`create unique index if not exists customers_google on customers (google_sub) where google_sub is not null`;
+  await q`create table if not exists login_fails (key text primary key, n int not null default 0, until timestamptz)`;
   await q`create table if not exists login_tokens (token text primary key, customer_id int references customers(id), created_at timestamptz not null default now())`;
 }
 

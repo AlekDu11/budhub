@@ -4,12 +4,13 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "@/components/Header";
 import { Profile } from "@/components/Profile";
-import { TelegramLogin } from "@/components/TelegramLogin";
+import { LoginOptions } from "@/components/LoginOptions";
 
 function Register() {
   const sp = useSearchParams();
   const login = sp.get("login") === "1";
-  const [noBot, setNoBot] = useState(false);
+  const nx = sp.get("next") ?? "";
+  const next = nx.startsWith("/") && !nx.startsWith("//") ? nx : "/cabinet";
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
   const [phone, setPhone] = useState("");
@@ -44,11 +45,12 @@ function Register() {
         <div className="w-full max-w-[460px]">
           <div className="mb-10 lg:hidden"><Logo /></div>
           <h2 className="font-display text-[34px] font-semibold tracking-[-0.03em]">{login ? "Вхід у кабінет" : "Реєстрація"}</h2>
-          <p className="mt-2 text-[16px] text-graphite">Вхід через Telegram — без паролів і SMS. У кабінеті: ваші замовлення зі статусами і ТТН, рахунки, адреси доставки.</p>
+          <p className="mt-2 text-[16px] text-graphite">Через Telegram, Google або за телефоном чи email з паролем. У кабінеті: ваші замовлення зі статусами і ТТН, рахунки, адреси доставки.</p>
+          {sp.get("err") === "google" && <p role="alert" className="mt-4 rounded-xl bg-[#FDECEA] px-4 py-3 text-[14px] text-[#B42318]">Не вдалося увійти через Google. Спробуйте ще раз або оберіть інший спосіб.</p>}
           {sp.get("err") === "tg" && <p role="alert" className="mt-4 rounded-xl bg-[#FDECEA] px-4 py-3 text-[14px] text-[#B42318]">Не вдалося підтвердити вхід через Telegram. Спробуйте ще раз.</p>}
-          <div className="mt-8 rounded-[24px] border border-rule bg-card p-6 text-center">
-            {noBot ? <p className="text-[15px] text-graphite">Вхід у кабінет запрацює найближчим часом. Поки що залиште номер нижче — менеджер зв'яжеться з вами.</p> : <TelegramLogin onNoBot={() => setNoBot(true)} />}
-            <p className="mt-4 text-[12.5px] text-mist">Входячи, ви погоджуєтесь з обробкою персональних даних.</p>
+          <div className="mt-8 rounded-[24px] border border-rule bg-card p-6">
+            <LoginOptions next={next} start={login ? "login" : "register"} />
+            <p className="mt-4 text-center text-[12.5px] text-mist">Входячи, ви погоджуєтесь з обробкою персональних даних.</p>
           </div>
 
           <div className="mt-8 rounded-[24px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">

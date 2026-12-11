@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { Logo } from "./Header";
 import { Ico, I } from "./Icons";
-import { TelegramLogin } from "./TelegramLogin";
+import { LoginOptions } from "./LoginOptions";
 import { useApi } from "@/lib/crm";
 
 export type StaffInfo = { id: number; name: string; role: "owner" | "manager"; tg_user: string };
-type Me = { state: "ok" | "guest" | "noaccess" | "nodb"; staff?: StaffInfo; badges?: { orders: number; leads: number } };
+type Me = { state: "ok" | "guest" | "noaccess" | "nodb"; staff?: StaffInfo; badges?: { orders: number; leads: number }; claimable?: boolean };
 
 const MeCtx = createContext<{ staff: StaffInfo | null; refresh: () => void }>({ staff: null, refresh: () => {} });
 /** The team member using the CRM; `refresh` updates the menu counters after a change. */
@@ -28,7 +28,7 @@ export function AdminShell({ title, sub, actions, back, children }: { title: str
   const { data: me, reload } = useApi<Me>("/api/admin/me", 20000);
 
   if (!me) return <div className="min-h-screen bg-paper" aria-busy="true" />;
-  if (me.state !== "ok" || !me.staff) return <Gate state={me.state} />;
+  if (me.state !== "ok" || !me.staff) return <Gate state={me.state} claimable={!!me.claimable} />;
 
   const owner = me.staff.role === "owner";
   const items: { href: string; label: string; icon: string; badge?: number }[] = [
@@ -83,19 +83,31 @@ export function AdminShell({ title, sub, actions, back, children }: { title: str
 }
 
 /** What a visitor without access sees instead of the CRM. */
-function Gate({ state }: { state: Me["state"] }) {
+function Gate({ state, claimable }: { state: Me["state"]; claimable: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const claim = async () => {
+    setBusy(true);
+    const r = await fetch("/api/admin/claim", { method: "POST" }).catch(() => null);
+    if (r?.ok) window.location.reload(); else { setBusy(false); alert("Власник уже є. Попросіть у нього запрошення."); }
+  };
   return (
     <main className="grid min-h-screen place-items-center bg-paper px-5">
-      <div className="w-full max-w-[440px] rounded-[24px] bg-card p-7 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+      <div className="w-full max-w-[460px] rounded-[24px] bg-card p-7 shadow-[inset_0_0_0_1px_var(--color-rule)]">
         <Logo />
         <h1 className="mt-6 font-display text-[26px] font-semibold tracking-[-0.02em]">CRM для команди</h1>
         {state === "guest" && (
           <>
-            <p className="mt-2 text-[15px] leading-relaxed text-graphite">Тут замовлення, заявки і клієнти магазину. Увійдіть через Telegram — той самий акаунт, яким вас додали до команди.</p>
-            <div className="mt-6"><TelegramLogin next="/admin" /></div>
+            <p className="mt-2 text-[15px] leading-relaxed text-graphite">Тут замовлення, заявки і клієнти магазину. Увійдіть тим самим способом, яким вас додали до команди.</p>
+            <div className="mt-6"><LoginOptions next="/admin" /></div>
           </>
         )}
-        {state === "noaccess" && (
+        {state === "noaccess" && claimable && (
+          <>
+            <p className="mt-2 text-[15px] leading-relaxed text-graphite">CRM ще нікому не належить. Перший, хто натисне кнопку, стане власником і далі запрошуватиме інших з розділу «Команда». Після цього кнопка зникне.</p>
+            <button onClick={claim} disabled={busy} className="mt-6 h-12 w-full rounded-xl bg-ink text-[16px] font-semibold text-white disabled:opacity-60">Стати власником CRM</button>
+          </>
+        )}
+        {state === "noaccess" && !claimable && (
           <>
             <p className="mt-2 text-[15px] leading-relaxed text-graphite">У вашого акаунта поки немає доступу до CRM. Попросіть у власника посилання-запрошення: у Telegram-групі замовлень він надсилає боту команду <b className="text-ink">/invite</b>.</p>
             <Link href="/cabinet" className="mt-6 inline-flex h-11 items-center rounded-xl bg-paper px-5 text-[15px] font-semibold hover:bg-rule-soft">Мій кабінет</Link>

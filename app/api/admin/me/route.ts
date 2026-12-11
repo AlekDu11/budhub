@@ -8,7 +8,13 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   if (!hasDb) return Response.json({ state: "nodb" });
   const s = await staff();
-  if (!s) return Response.json({ state: (await sessionId()) ? "noaccess" : "guest" });
+  if (!s) {
+    if (!(await sessionId())) return Response.json({ state: "guest" });
+    // the very first start: nobody owns the CRM yet, so the first logged-in person may claim it
+    const q = await db();
+    const none = ((await q`select not exists (select 1 from customers where role = 'owner') as none`) as { none: boolean }[])[0].none;
+    return Response.json({ state: "noaccess", claimable: none });
+  }
   const q = await db();
   const c = ((await q`select (select count(*) from orders where status = 'new') as orders, (select count(*) from leads where status = 'new') as leads`) as { orders: string; leads: string }[])[0];
   return Response.json({ state: "ok", staff: s, badges: { orders: Number(c.orders), leads: Number(c.leads) } });
