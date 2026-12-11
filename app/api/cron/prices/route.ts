@@ -10,7 +10,15 @@ const WORKFLOW = "prices.yml";
 const GAP_MS = 6 * 3600 * 1000;
 
 export async function GET() {
-  const token = process.env.GH_DISPATCH_TOKEN;
+  try {
+    return await run();
+  } catch (e) {
+    return NextResponse.json({ ok: false, error: String((e as Error)?.message || e).slice(0, 200) }, { status: 500 });
+  }
+}
+
+async function run() {
+  const token = process.env.GH_DISPATCH_TOKEN?.trim();
   if (!token) return NextResponse.json({ ok: false, error: "no-token" }, { status: 503 });
   const headers = {
     Accept: "application/vnd.github+json",
