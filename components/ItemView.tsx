@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/components/auth";
 import { DirIcon, Ico, I } from "@/components/Icons";
 import { useItems, useMedia, shortName, Card, lineOf, type Item } from "@/components/RealCatalog";
+import { openQuickOrder } from "@/components/QuickOrder";
 import { openCallback } from "@/lib/leadStore";
 import { fmt } from "@/lib/data";
 import { techCat, techHref, type TechId } from "@/lib/tech";
@@ -108,24 +109,21 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
               <button onClick={() => setQty(qty + 1)} aria-label="Більше" className="grid h-12 w-10 place-items-center"><Ico d={I.plus} className="h-4 w-4" /></button>
             </div>
             <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined, qty)); setAdded(true); setPop(true); }} className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-semibold text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={added ? "M5 12l5 5 9-10" : I.cart} />{added ? "Додано" : "В кошик"}</button>
-            <button onClick={() => openCallback(`Купити в 1 клік: ${name} (арт. ${it.c}), ${qty} шт`)} className="h-12 w-full rounded-xl border-2 border-temper text-[15.5px] font-semibold text-temper hover:bg-temper-soft">Купити в 1 клік</button>
+            <button onClick={() => openQuickOrder(lineOf(it, d, md ? url(md.i[0]) : undefined, qty))} className="h-12 w-full rounded-xl border-2 border-temper text-[15.5px] font-semibold text-temper hover:bg-temper-soft">Купити в 1 клік</button>
           </div>
           )}
           {qty > 1 && it.p > 0 && <p className="tnum mt-2 text-[14px] text-graphite">Разом: <b className="text-ink">{fmt(price * qty)} грн</b></p>}
 
           <ul className="mt-4 space-y-2 rounded-[18px] bg-card p-4 text-[14px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
             <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Доставка Новою Поштою орієнтовно <b>{delivery}</b>{it.w > 1 ? `, відправка з найближчого з ${it.w} складів` : ""}</span></li>
-            {!it.p ? null : price < 3000 ? <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Додайте товарів ще на <b className="tnum">{fmt(3000 - price * qty > 0 ? 3000 - price * qty : 0)} грн</b> — і самовивіз буде безкоштовним</span></li> : <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-ok" /><span>Безкоштовний самовивіз зі складу</span></li>}
-            {price >= 1500 && <li className="flex items-start gap-2.5"><Ico d={I.wallet} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Частинами від <b className="tnum">{fmt(Math.ceil(price / 10))} грн/міс</b> на 10 платежів</span></li>}
             <li className="flex items-start gap-2.5"><Ico d={I.shield} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Офіційна гарантія · обмін і повернення 14 днів</span></li>
           </ul>
 
-          <button onClick={() => openCallback(`Оплата частинами: ${name} (арт. ${it.c})`)} className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-card text-[14px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-ink)]"><Ico d={I.wallet} className="h-[18px] w-[18px] text-temper" />Оплата частинами</button>
 
           <div className="mt-4 rounded-[20px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)]">
-            <div className="flex items-center gap-2 text-[15px] font-semibold"><Ico d={I.wallet} className="h-[18px] w-[18px] text-temper" />Купуй більше — плати менше</div>
+            <div className="flex items-center gap-2 text-[15px] font-semibold"><Ico d={I.wallet} className="h-[18px] w-[18px] text-temper" />Берете кілька штук або оптом?</div>
             <ul className="mt-3 space-y-2 text-[14px] text-graphite">
-              {["Від 3 штук — знижка на кожну одиницю", `Опт від ${OPT_QTY} штук — персональна ціна`, "Повторне замовлення — індивідуальна знижка постійним клієнтам"].map((t) => (
+              {[`Від ${OPT_QTY} штук — персональна оптова ціна від менеджера`, "Для компаній — рахунок для безготівкової оплати"].map((t) => (
                 <li key={t} className="flex items-start gap-2.5"><Ico d="M5 12l5 5 9-10" className="mt-0.5 h-4 w-4 flex-none text-leaf" />{t}</li>
               ))}
             </ul>
@@ -135,7 +133,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
                 <p className="text-[15px] font-semibold">Ви підприємець або купуєте оптом?</p>
                 <p className="mt-1 text-[13.5px] text-white/80">Зареєструйтесь — менеджер запропонує індивідуальні оптові ціни на весь каталог.</p>
                 <ul className="mt-2 grid gap-1 text-[13.5px] text-white/80 sm:grid-cols-2">
-                  <li>✓ Індивідуальні оптові ціни</li><li>✓ Рахунки з ПДВ</li><li>✓ Особистий кабінет і статуси</li><li>✓ Знижки постійним клієнтам</li>
+                  <li>✓ Індивідуальні оптові ціни</li><li>✓ Рахунки для безготівкової оплати</li><li>✓ Особистий кабінет і статуси</li><li>✓ Замовлення і ТТН у Telegram</li>
                 </ul>
                 <Link href="/register?b2b=1" className="mt-3 flex h-11 items-center justify-center rounded-xl bg-leaf text-[15px] font-semibold text-white hover:brightness-110">Отримати оптові ціни</Link>
               </div>
@@ -152,11 +150,9 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
         </div>
 
         <aside className="self-start rounded-[22px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:col-span-2 xl:col-span-1">
-          <Side d={I.truck} t="Самовивіз по Україні">Безкоштовно при замовленні від 3 000 грн. {it.w ? <>Товар є на <b className="text-ink">{it.w}</b> складах у різних містах.</> : null} Місце отримання узгоджує менеджер.</Side>
+          <Side d={I.truck} t="Самовивіз">{it.w ? <>Товар є на <b className="text-ink">{it.w}</b> складах у різних містах. </> : null}Місце і час отримання узгоджує менеджер.</Side>
           <Side d={I.truck} t="Доставка по Україні">На відділення «Нова Пошта» або САТ за тарифами перевізника. По Києву — власним транспортом.</Side>
-          <Side d={I.wallet} t="Оплата">Готівкою, безготівково з ПДВ, накладений платіж, термінал при самовивозі.</Side>
-          <Side d={I.wallet} t="Оплата онлайн"><span className="flex flex-wrap gap-1.5">{["Visa", "Mastercard", "Apple Pay", "Google Pay"].map((x) => <span key={x} className="rounded-md bg-paper px-2 py-0.5 text-[12px] font-semibold text-ink">{x}</span>)}</span></Side>
-          <Side d={I.wallet} t="Оплата частинами">Від ПриватБанку та monobank, для бізнесу — розстрочка за договором.</Side>
+          <Side d={I.wallet} t="Оплата">Накладений платіж, безготівково за рахунком або готівкою при самовивозі.</Side>
           <Side d={I.shield} t="Гарантія">Офіційна гарантія виробника і сервісні центри по Україні.</Side>
         </aside>
       </div>

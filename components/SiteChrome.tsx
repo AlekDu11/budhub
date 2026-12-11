@@ -2,6 +2,7 @@
 import { usePathname } from "next/navigation";
 import { CallbackModal, PromoToast } from "./Widgets";
 import { Assistant } from "./Assistant";
+import { QuickOrder } from "./QuickOrder";
 
 export function SiteChrome() {
   const path = usePathname();
@@ -9,6 +10,7 @@ export function SiteChrome() {
   return (
     <>
       <CallbackModal />
+      <QuickOrder />
       {!admin && path !== "/register" && <Assistant />}
       {!admin && path !== "/register" && <PromoToast />}
     </>

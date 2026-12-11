@@ -13,9 +13,6 @@ export function Footer() {
         <div>
           <Logo light />
           <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed">Мото-, вело- та електротранспорт, агро- і садова техніка, генератори і насоси з наявності. Доставка по всій Україні.</p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            {["Visa", "Mastercard", "Apple Pay", "Google Pay"].map((x) => <span key={x} className="rounded-md bg-white/10 px-2 py-1 text-[12px] font-semibold text-white">{x}</span>)}
-          </div>
         </div>
         <nav className="text-[15px] leading-8" aria-label="Каталог">
           <div className="mb-1 font-semibold text-white">Каталог</div>
