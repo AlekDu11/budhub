@@ -1,3 +1,4 @@
 {
-  "ignoreCommand": "git log -1 --pretty=%s | grep -q '^budpostach: перевірено'"
+  "ignoreCommand": "git log -1 --pretty=%s | grep -q '^budpostach: перевірено'",
+  "crons": [{ "path": "/api/cron/prices", "schedule": "20 7 * * *" }]
 }

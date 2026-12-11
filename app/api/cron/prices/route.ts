@@ -1,0 +1,37 @@
+// Daily price update trigger. Vercel Cron calls this every morning (see vercel.json) and it starts
+// the "prices from optbudtorg" GitHub workflow, because GitHub's own schedule fires unreliably.
+// Safe to call by anyone: it does nothing if a price run already started in the last 6 hours.
+import { NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
+
+const REPO = "AlekDu11/budhub";
+const WORKFLOW = "prices.yml";
+const GAP_MS = 6 * 3600 * 1000;
+
+export async function GET() {
+  const token = process.env.GH_DISPATCH_TOKEN;
+  if (!token) return NextResponse.json({ ok: false, error: "no-token" }, { status: 503 });
+  const headers = {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${token}`,
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "diyatorg-cron",
+  };
+  const base = `https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}`;
+
+  const list = await fetch(`${base}/runs?per_page=1`, { headers, cache: "no-store" });
+  if (!list.ok) return NextResponse.json({ ok: false, error: `runs ${list.status}` }, { status: 502 });
+  const last = ((await list.json()) as { workflow_runs?: { created_at: string }[] }).workflow_runs?.[0];
+  if (last && Date.now() - Date.parse(last.created_at) < GAP_MS) {
+    return NextResponse.json({ ok: true, skipped: true, last: last.created_at });
+  }
+
+  const run = await fetch(`${base}/dispatches`, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: "main" }),
+  });
+  if (!run.ok) return NextResponse.json({ ok: false, error: `dispatch ${run.status}` }, { status: 502 });
+  return NextResponse.json({ ok: true, started: true });
+}
