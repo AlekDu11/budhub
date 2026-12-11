@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { track } from "./GoogleAnalytics";
 import { haptic } from "./TelegramApp";
 
-type User = { id?: number; name: string; phone: string; company?: string; email?: string; edrpou?: string; city?: string; np?: string; b2b?: boolean; discount?: number; tg_user?: string } | null;
+type User = { id?: number; name: string; phone: string; company?: string; email?: string; edrpou?: string; city?: string; np?: string; b2b?: boolean; discount?: number; tg_user?: string; role?: string } | null;
 /** One cart line. `d` is the catalog section for supplier items (empty for demo items). */
 export type CartLine = { c: string; d: string; name: string; price: number; reg: number; qty: number; img?: string };
 type Ctx = {

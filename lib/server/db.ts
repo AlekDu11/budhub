@@ -3,7 +3,18 @@ import { neon } from "@neondatabase/serverless";
 /** Postgres (Neon via Vercel Storage). Tables are created on first use, so no separate migration step is needed. */
 const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 export const hasDb = !!url;
-const sql = url ? neon(url) : null;
+// LOCAL_PG=1 runs against a plain local Postgres for testing on a developer machine (never set on Vercel)
+const sql = !url ? null : process.env.LOCAL_PG === "1" ? localSql(url) : neon(url);
+
+function localSql(u: string) {
+  let pool: { query: (t: string, v: unknown[]) => Promise<{ rows: unknown[] }> } | null = null;
+  return (async (strings: TemplateStringsArray, ...vals: unknown[]) => {
+    const pg = (await import(/* webpackIgnore: true */ "pg" as string)) as { default: { Pool: new (o: object) => NonNullable<typeof pool> } };
+    pool ??= new pg.default.Pool({ connectionString: u });
+    const text = strings.reduce((a, s, i) => a + (i ? `$${i}` : "") + s, "");
+    return (await pool.query(text, vals)).rows;
+  }) as unknown as ReturnType<typeof neon>;
+}
 let ready: Promise<void> | null = null;
 
 async function init(q: NonNullable<typeof sql>) {
@@ -17,7 +28,8 @@ async function init(q: NonNullable<typeof sql>) {
     delivery text not null default '', city text not null default '', pay text not null default '', note text not null default '',
     lines jsonb not null, total int not null, status text not null default 'new', ttn text not null default '',
     created_at timestamptz not null default now())`;
-  await q`alter sequence orders_id_seq restart with 10001`.catch(() => {});
+  // order numbers start at 10001 and never go back (a plain «restart» here would reuse numbers after the first order)
+  await q`select setval('orders_id_seq', greatest(10000, (select coalesce(max(id), 0) from orders)))`;
   await q`create table if not exists leads (
     id serial primary key, customer_id int references customers(id), name text not null default '', phone text not null,
     topic text not null default '', created_at timestamptz not null default now())`;
@@ -31,6 +43,17 @@ async function init(q: NonNullable<typeof sql>) {
   await q`alter table reviews alter column order_id drop not null`;
   await q`alter table reviews add column if not exists verified boolean not null default false`;
   await q`create unique index if not exists reviews_customer_code on reviews (customer_id, code)`;
+  // CRM: staff roles, invitations, order history, lead handling
+  await q`alter table customers add column if not exists role text not null default ''`;
+  await q`alter table orders add column if not exists msg_id bigint`;
+  await q`alter table orders add column if not exists manager_note text not null default ''`;
+  await q`alter table orders add column if not exists updated_at timestamptz`;
+  await q`alter table leads add column if not exists status text not null default 'new'`;
+  await q`alter table leads add column if not exists note text not null default ''`;
+  await q`alter table leads add column if not exists handled_by int`;
+  await q`create table if not exists staff_invites (code text primary key, role text not null, created_by int, created_at timestamptz not null default now(), used_by int, used_at timestamptz)`;
+  await q`create table if not exists order_events (id serial primary key, order_id int not null, actor text not null default '', kind text not null, text text not null default '', created_at timestamptz not null default now())`;
+  await q`create index if not exists order_events_order on order_events (order_id)`;
   await q`create table if not exists login_tokens (token text primary key, customer_id int references customers(id), created_at timestamptz not null default now())`;
 }
 

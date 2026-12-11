@@ -80,6 +80,14 @@ function Cabinet() {
   const [saved, setSaved] = useState(false);
   useEffect(() => {
     if (!user) return;
+    // back to where the login started (a CRM invitation, for example)
+    try {
+      const a = JSON.parse(localStorage.getItem("after_login") || "null") as { u: string; t: number } | null;
+      if (a && a.u.startsWith("/") && Date.now() - a.t < 30 * 60 * 1000) { localStorage.removeItem("after_login"); router.replace(a.u); }
+    } catch {}
+  }, [user, router]);
+  useEffect(() => {
+    if (!user) return;
     // orders from the server; ones placed on this device before logging in are shown too
     fetch("/api/me").then((r) => r.json()).then((j) => {
       const mine: Order[] = (j.orders ?? []).map((o: Order & { at: string | number }) => ({ ...o, at: Number(o.at) }));
@@ -130,6 +138,9 @@ function Cabinet() {
           {tabs.map(([k, t, ic]) => (
             <button key={k} onClick={() => setTab(k)} aria-current={tab === k} className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-3 text-left text-[15px] ${tab === k ? "bg-temper-soft font-semibold text-temper" : "text-graphite hover:bg-paper hover:text-ink"}`}><Ico d={ic} className="h-[18px] w-[18px]" />{t}</button>
           ))}
+          {(user.role === "owner" || user.role === "manager") && (
+            <Link href="/admin" className="flex items-center gap-2.5 whitespace-nowrap rounded-xl bg-ink px-3.5 py-3 text-[15px] font-semibold text-white hover:bg-graphite"><Ico d={I.grid} className="h-[18px] w-[18px]" />CRM магазину</Link>
+          )}
           <Link href="/favorites" className="flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-3 text-[15px] text-graphite hover:bg-paper hover:text-ink"><Ico d={I.heart} className="h-[18px] w-[18px]" />Обране</Link>
           <button onClick={() => { signOut(); router.push("/"); }} className="flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-3 text-left text-[15px] text-graphite hover:bg-paper hover:text-ink"><Ico d={I.close} className="h-[18px] w-[18px]" />Вийти</button>
         </nav>

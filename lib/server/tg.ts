@@ -10,17 +10,21 @@ let me: Promise<string> | null = null;
 /** The bot's @username, for the login widget. */
 export const botName = () => (BOT_TOKEN ? (me ??= api("getMe").then((j) => j?.result?.username ?? "")) : Promise.resolve(""));
 
-export const send = (chat: string | number, text: string, markup?: unknown) => api("sendMessage", { chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true, ...(markup ? { reply_markup: markup } : {}) });
+export const send = (chat: string | number, text: string, markup?: unknown, replyTo?: number) =>
+  api("sendMessage", { chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true, ...(markup ? { reply_markup: markup } : {}), ...(replyTo ? { reply_parameters: { message_id: replyTo, allow_sending_without_reply: true } } : {}) });
 export const tg = api;
 
 /** The managers' chat: TELEGRAM_CHAT_ID, or the chat connected with /connect. */
 export const ordersChat = async () => process.env.TELEGRAM_CHAT_ID || (hasDb ? await setting("orders_chat").catch(() => "") : "");
 
 /** Sends to the managers' chat. */
-export async function notify(text: string, markup?: unknown) {
-  if (!BOT_TOKEN) return;
+/** Sends to the managers' chat; returns the sent message id (0 when there is no chat). */
+export async function notify(text: string, markup?: unknown): Promise<number> {
+  if (!BOT_TOKEN) return 0;
   const chat = await ordersChat();
-  if (chat) await send(chat, text, markup);
+  if (!chat) return 0;
+  const r = await send(chat, text, markup);
+  return Number(r?.result?.message_id) || 0;
 }
 
 /** Order statuses: what managers press in the chat and what the customer sees. */
@@ -77,6 +81,7 @@ export async function setupProfile() {
   await api("setMyCommands", { scope: { type: "all_group_chats" }, commands: [
     { command: "stats", description: "Підсумки за сьогодні" },
     { command: "connect", description: "Отримувати замовлення в цей чат" },
+    { command: "invite", description: "Посилання для входу в CRM" },
   ] });
   // the «Магазин» button next to the message field opens the shop as a Mini App inside Telegram
   await api("setChatMenuButton", { menu_button: { type: "web_app", text: "Магазин", web_app: { url: "https://www.diyatorg.com/" } } });

@@ -2,6 +2,10 @@ import { hookSecret, send, ordersChat, STATUS, orderKeyboard, esc, notify } from
 import { newToken } from "@/lib/server/login";
 import { setSetting, setting, hasDb, db } from "@/lib/server/db";
 import { confirmToken } from "@/lib/server/login";
+import { updateOrder } from "@/lib/server/orders";
+import { createInvite } from "@/lib/server/staff";
+
+const who = (f?: { first_name?: string; last_name?: string; username?: string }) => [f?.first_name, f?.last_name].filter(Boolean).join(" ") || (f?.username ? `@${f.username}` : "Telegram");
 
 const SHOP = { url: "https://www.diyatorg.com/" };
 const MENU = { keyboard: [[{ text: "🛍 Відкрити магазин", web_app: SHOP }], [{ text: "📦 Мої замовлення" }, { text: "💬 Написати менеджеру" }]], resize_keyboard: true, is_persistent: true };
@@ -53,7 +57,7 @@ export async function POST(req: Request) {
   const ttn = text.replace(/\s/g, "").match(/^(\d{14}|\d{11,13})$/);
   const orderNo = (m.reply_to_message?.text ?? "").match(/№(\d+)/);
   if (ttn && orderNo && hasDb && String(chat) === (await ordersChat())) {
-    await setStatus(Number(orderNo[1]), "shipped", ttn[1]);
+    await updateOrder(Number(orderNo[1]), { ttn: ttn[1], status: "shipped" }, who(from), "tg");
     await send(chat, `🚚 Замовлення №${orderNo[1]}: ТТН ${ttn[1]} збережено, клієнта повідомлено.`);
     return Response.json({ ok: true });
   }
@@ -67,11 +71,18 @@ export async function POST(req: Request) {
   }
   if (/^\/connect/.test(text) && hasDb) {
     const cur = await setting("orders_chat");
-    if (!cur || cur === String(chat)) { await setSetting("orders_chat", String(chat)); await send(chat, "✅ Цей чат підключено: сюди приходитимуть замовлення, заявки, відгуки і питання покупців з сайту diyatorg.com.\n\n• Статус замовлення — кнопками під ним\n• ТТН — відповіддю на повідомлення із замовленням\n• Відповідь покупцю — відповіддю на його повідомлення\n• /stats — підсумки за сьогодні"); }
+    if (!cur || cur === String(chat)) { await setSetting("orders_chat", String(chat)); await send(chat, "✅ Цей чат підключено: сюди приходитимуть замовлення, заявки, відгуки і питання покупців з сайту diyatorg.com.\n\n• Статус замовлення — кнопками під ним\n• ТТН — відповіддю на повідомлення із замовленням\n• Відповідь покупцю — відповіддю на його повідомлення\n• /stats — підсумки за сьогодні\n• /invite — посилання для входу в CRM на сайті"); }
     else await send(chat, "Замовлення вже надходять в інший чат. Щоб перенести їх сюди, напишіть розробнику сайту.");
     return Response.json({ ok: true });
   }
   if (/^\/stats/.test(text) && isOrders && hasDb) { await stats(chat); return Response.json({ ok: true }); }
+  // «/invite» in the managers' chat: a one-time link that gives CRM access (owner); «/invite manager» — manager
+  if (/^\/invite/.test(text) && isOrders && hasDb) {
+    const role = /manager|менеджер/i.test(text) ? "manager" : "owner";
+    const inv = await createInvite(role, null);
+    await send(chat, `🔑 Запрошення в CRM DIYA TORG (${role === "owner" ? "власник" : "менеджер"}), одноразове, діє 3 дні:\n${inv.url}\n\nВідкрийте його й увійдіть через Telegram. Кожному учаснику — своє посилання: /invite ще раз. Для менеджера: /invite manager`);
+    return Response.json({ ok: true });
+  }
   if (m.chat.type !== "private" || !hasDb) return Response.json({ ok: true });
 
   // customer menu in the private chat
@@ -104,26 +115,16 @@ async function finishLogin(chat: number, token: string, customerId: number) {
 }
 
 /** Status button pressed in the managers' chat. */
-async function onButton(cq: { id: string; data?: string; message?: { chat: { id: number }; message_id: number } }) {
+async function onButton(cq: { id: string; data?: string; from?: { first_name?: string; last_name?: string; username?: string }; message?: { chat: { id: number }; message_id: number } }) {
   const ans = (text: string) => tgApi("answerCallbackQuery", { callback_query_id: cq.id, text });
   const mm = (cq.data ?? "").match(/^st:(\d+):(\w+)$/);
   if (!mm || !hasDb || !cq.message || String(cq.message.chat.id) !== (await ordersChat())) { await ans("Недоступно"); return Response.json({ ok: true }); }
   const id = Number(mm[1]), st = mm[2];
   if (!STATUS.some(([k]) => k === st)) { await ans("Невідомий статус"); return Response.json({ ok: true }); }
-  await setStatus(id, st);
+  await updateOrder(id, { status: st }, who(cq.from), "tg");
   await tgApi("editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: orderKeyboard(id, st) });
   await ans(`№${id}: ${STATUS.find(([k]) => k === st)![1]}`);
   return Response.json({ ok: true });
-}
-
-/** Saves the status (and TTN) and tells the customer in Telegram, if they logged in with it. */
-async function setStatus(id: number, st: string, ttn = "") {
-  const q = await db();
-  const r = (await q`update orders set status = ${st}, ttn = case when ${ttn} <> '' then ${ttn} else ttn end where id = ${id}
-    returning ttn, (select tg_id from customers c where c.id = orders.customer_id) as tg`) as { ttn: string; tg: string | null }[];
-  const o = r[0];
-  const msg = STATUS.find(([k]) => k === st)?.[2];
-  if (o?.tg && msg) await send(o.tg, esc(msg.replace("{id}", String(id)).replace("{ttn}", o.ttn ? ` ТТН Нової Пошти: ${o.ttn}` : "")));
 }
 
 /** Orders and the website login need a known phone; ask for it once. */

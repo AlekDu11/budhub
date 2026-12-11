@@ -7,7 +7,7 @@ const TgIcon = () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" st
  * Login through our Telegram bot: opens Telegram, the user taps «Поділитися номером», and this page logs in by itself.
  * On a computer without the Telegram app, the official login window is offered as well.
  */
-export function TelegramLogin({ onNoBot }: { onNoBot?: () => void }) {
+export function TelegramLogin({ onNoBot, next = "/cabinet" }: { onNoBot?: () => void; next?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [bot, setBot] = useState<string | null>(null);
   const [wait, setWait] = useState<{ t: string; url: string } | null>(null);
@@ -18,10 +18,10 @@ export function TelegramLogin({ onNoBot }: { onNoBot?: () => void }) {
   // once Telegram is opened, check every 2 s whether the bot confirmed the login
   useEffect(() => {
     if (!wait) return;
-    const iv = setInterval(() => fetch(`/api/auth/tg-poll?t=${wait.t}`).then((r) => r.json()).then((j) => { if (j.ok) { clearInterval(iv); window.location.href = "/cabinet"; } }).catch(() => {}), 2000);
+    const iv = setInterval(() => fetch(`/api/auth/tg-poll?t=${wait.t}`).then((r) => r.json()).then((j) => { if (j.ok) { clearInterval(iv); window.location.href = next; } }).catch(() => {}), 2000);
     const stop = setTimeout(() => clearInterval(iv), 15 * 60 * 1000);
     return () => { clearInterval(iv); clearTimeout(stop); };
-  }, [wait]);
+  }, [wait, next]);
 
   useEffect(() => {
     if (!alt || !bot || !box.current) return;
@@ -36,7 +36,12 @@ export function TelegramLogin({ onNoBot }: { onNoBot?: () => void }) {
     box.current.appendChild(s);
   }, [alt, bot]);
 
+  // logins that finish in another tab land in the cabinet, which then forwards here (e.g. back to a CRM invitation)
+  const remember = () => { if (next !== "/cabinet") try { localStorage.setItem("after_login", JSON.stringify({ u: next, t: Date.now() })); } catch {} };
+  useEffect(() => { if (alt) remember(); }, [alt]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const start = async () => {
+    remember();
     const tab = window.open("", "_blank");
     const j = await fetch("/api/auth/tg-start", { method: "POST" }).then((r) => r.json()).catch(() => null);
     if (!j?.url) { tab?.close(); return; }

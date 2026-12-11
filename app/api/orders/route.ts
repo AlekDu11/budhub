@@ -1,5 +1,6 @@
 import { db, hasDb } from "@/lib/server/db";
 import { notify, esc, orderKeyboard, send } from "@/lib/server/tg";
+import { logOrder } from "@/lib/server/orders";
 import { sessionId } from "@/lib/server/session";
 import { catItems } from "@/lib/serverData";
 import { isTechId } from "@/lib/tech";
@@ -39,11 +40,17 @@ export async function POST(req: Request) {
     }
     if (cid) await q`update customers set phone = case when phone = '' then ${phone} else phone end, city = case when city = '' then ${o.city} else city end where id = ${cid}`;
   }
-  await notify(
+  const msgId = await notify(
     `🛒 <b>Нове замовлення${id ? ` №${id}` : ""}</b>\n${esc(name)}, ${esc(phone)}\n` +
       lines.map((l) => `• ${esc(l.name)} — ${l.qty} × ${fmt(l.price)} грн (арт. ${l.c.split(":")[1]})`).join("\n") +
       `\n<b>Разом: ${fmt(total)} грн</b>\n${esc(o.delivery)}${o.city ? `, ${esc(o.city)}` : ""}\n${esc(o.pay)}${o.note ? `\n💬 ${esc(o.note)}` : ""}${id ? "\n\nСтатус — кнопками нижче. Номер ТТН — відповіддю на це повідомлення." : ""}`,
     id ? orderKeyboard(id) : undefined,
-  ).catch(() => {});
+  ).catch(() => 0);
+  if (id) {
+    // the chat message id lets the CRM keep that message's status buttons in step
+    const q = await db();
+    if (msgId) await q`update orders set msg_id = ${msgId} where id = ${id}`.catch(() => {});
+    await logOrder(id, name, "created", "Замовлення з сайту").catch(() => {});
+  }
   return Response.json({ id, total });
 }

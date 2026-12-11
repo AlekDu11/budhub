@@ -1,51 +1,147 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { createContext, useContext, useEffect } from "react";
 import { Logo } from "./Header";
+import { Ico, I } from "./Icons";
+import { TelegramLogin } from "./TelegramLogin";
+import { useApi } from "@/lib/crm";
 
-const items = [
-  { href: "/admin", label: "Огляд" },
-  { href: "/admin/leads", label: "Заявки і клієнти" },
-  { href: "/admin/prices", label: "Прайси постачальників" },
-  { href: "/admin/integrations", label: "Месенджери та інтеграції" },
-];
+export type StaffInfo = { id: number; name: string; role: "owner" | "manager"; tg_user: string };
+type Me = { state: "ok" | "guest" | "noaccess" | "nodb"; staff?: StaffInfo; badges?: { orders: number; leads: number } };
 
-export function AdminShell({ title, sub, actions, children }: { title: string; sub?: string; actions?: React.ReactNode; children: React.ReactNode }) {
+const MeCtx = createContext<{ staff: StaffInfo | null; refresh: () => void }>({ staff: null, refresh: () => {} });
+/** The team member using the CRM; `refresh` updates the menu counters after a change. */
+export const useStaff = () => useContext(MeCtx);
+
+const ICON = {
+  overview: "M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z",
+  orders: I.cart,
+  leads: I.phone,
+  customers: I.user,
+  reviews: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",
+  team: "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
+};
+
+export function AdminShell({ title, sub, actions, back, children }: { title: string; sub?: string; actions?: React.ReactNode; back?: { href: string; label: string }; children: React.ReactNode }) {
   const path = usePathname();
+  const { data: me, reload } = useApi<Me>("/api/admin/me", 20000);
+
+  if (!me) return <div className="min-h-screen bg-paper" aria-busy="true" />;
+  if (me.state !== "ok" || !me.staff) return <Gate state={me.state} />;
+
+  const owner = me.staff.role === "owner";
+  const items: { href: string; label: string; icon: string; badge?: number }[] = [
+    { href: "/admin", label: "Огляд", icon: ICON.overview },
+    { href: "/admin/orders", label: "Замовлення", icon: ICON.orders, badge: me.badges?.orders },
+    { href: "/admin/leads", label: "Заявки", icon: ICON.leads, badge: me.badges?.leads },
+    { href: "/admin/customers", label: "Клієнти", icon: ICON.customers },
+    { href: "/admin/reviews", label: "Відгуки", icon: ICON.reviews },
+    ...(owner ? [{ href: "/admin/team", label: "Команда", icon: ICON.team }] : []),
+  ];
+  const active = (h: string) => (h === "/admin" ? path === h : path.startsWith(h));
+
   return (
-    <div className="flex min-h-screen flex-wrap bg-paper">
-      <aside className="w-full border-b border-rule bg-card px-4 py-4 lg:min-h-screen lg:w-[248px] lg:border-b-0 lg:border-r lg:px-5 lg:py-6">
-        <div className="flex items-center justify-between lg:block">
-          <Logo />
-          <div className="text-[13px] text-graphite lg:mt-1.5">Кабінет партнера</div>
-        </div>
-        <label htmlFor="co-switch" className="mt-6 hidden text-[13px] text-graphite lg:block">Напрямок</label>
-        <select id="co-switch" className="mt-1.5 hidden h-11 w-full rounded-xl border border-rule bg-paper px-3 text-[14.5px] font-medium lg:block">
-          <option>Усі напрямки</option>
-          <option>Металопрокат</option>
-          <option>Фасади та утеплення</option>
-          <option>Будматеріали</option>
-        </select>
-        <nav className="mt-4 flex gap-1 overflow-x-auto lg:mt-6 lg:flex-col" aria-label="Адмінка">
-          {items.map((i) => (
-            <Link key={i.href} href={i.href} className={`whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[15px] ${path === i.href ? "bg-ink font-medium text-white" : "text-graphite hover:bg-paper hover:text-ink"}`}>{i.label}</Link>
-          ))}
-        </nav>
-        <div className="mt-10 hidden rounded-2xl bg-paper p-4 text-[13.5px] leading-relaxed text-graphite lg:block">
-          Ви увійшли як <b className="text-ink">власник</b> і бачите всі напрямки. Менеджер бачить тільки свій.
-          <Link href="/" className="mt-3 block font-medium text-temper">Відкрити сайт</Link>
-        </div>
-      </aside>
-      <main className="min-w-0 flex-[999_1_640px] px-5 py-8 md:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="font-display text-[clamp(28px,3vw,38px)] font-semibold tracking-[-0.03em]">{title}</h1>
-            {sub && <p className="mt-1 text-[15px] text-graphite">{sub}</p>}
+    <MeCtx.Provider value={{ staff: me.staff, refresh: reload }}>
+      <div className="flex min-h-screen flex-col bg-paper lg:flex-row">
+        <aside className="sticky top-0 z-20 border-b border-rule bg-card lg:h-screen lg:w-[244px] lg:flex-none lg:border-b-0 lg:border-r">
+          <div className="flex items-center justify-between px-4 pt-3 lg:block lg:px-5 lg:pt-6">
+            <Logo />
+            <span className="rounded-full bg-ink px-2.5 py-1 text-[12px] font-semibold text-white lg:mt-3 lg:inline-block">CRM</span>
           </div>
-          {actions}
-        </div>
-        <div className="mt-8">{children}</div>
-      </main>
+          <nav className="flex gap-1 overflow-x-auto px-3 py-2 lg:mt-5 lg:flex-col lg:px-3 lg:py-0" aria-label="Розділи CRM">
+            {items.map((i) => (
+              <Link key={i.href} href={i.href} aria-current={active(i.href) ? "page" : undefined}
+                className={`flex flex-none items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] ${active(i.href) ? "bg-ink font-semibold text-white" : "text-graphite hover:bg-paper hover:text-ink"}`}>
+                <Ico d={i.icon} className="h-[18px] w-[18px] flex-none" />
+                <span className="whitespace-nowrap">{i.label}</span>
+                {!!i.badge && <span className={`ml-auto rounded-full px-2 py-0.5 text-[12px] font-bold tabular-nums ${active(i.href) ? "bg-white text-ink" : "bg-warn-soft text-warn"}`}>{i.badge}</span>}
+              </Link>
+            ))}
+          </nav>
+          <div className="mx-3 mt-8 hidden rounded-2xl bg-paper p-4 text-[13.5px] leading-relaxed text-graphite lg:block">
+            <div className="font-semibold text-ink">{me.staff.name || (me.staff.tg_user ? `@${me.staff.tg_user}` : "Без імені")}</div>
+            <div>{owner ? "Власник" : "Менеджер"}</div>
+            <Link href="/" className="mt-3 block font-medium text-temper hover:underline">Відкрити сайт</Link>
+            <Link href="/cabinet" className="mt-1 block font-medium text-temper hover:underline">Мій кабінет</Link>
+          </div>
+        </aside>
+        <main className="min-w-0 flex-1 px-4 pb-16 pt-6 md:px-8 lg:px-10 lg:pt-8">
+          {back && <Link href={back.href} className="mb-3 inline-flex items-center gap-1 text-[14px] font-medium text-graphite hover:text-ink"><Ico d="M15 18l-6-6 6-6" className="h-4 w-4" />{back.label}</Link>}
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="font-display text-[clamp(26px,3vw,34px)] font-semibold tracking-[-0.03em]">{title}</h1>
+              {sub && <p className="mt-1 text-[15px] text-graphite">{sub}</p>}
+            </div>
+            {actions}
+          </div>
+          <div className="mt-6">{children}</div>
+        </main>
+      </div>
+    </MeCtx.Provider>
+  );
+}
+
+/** What a visitor without access sees instead of the CRM. */
+function Gate({ state }: { state: Me["state"] }) {
+  return (
+    <main className="grid min-h-screen place-items-center bg-paper px-5">
+      <div className="w-full max-w-[440px] rounded-[24px] bg-card p-7 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+        <Logo />
+        <h1 className="mt-6 font-display text-[26px] font-semibold tracking-[-0.02em]">CRM для команди</h1>
+        {state === "guest" && (
+          <>
+            <p className="mt-2 text-[15px] leading-relaxed text-graphite">Тут замовлення, заявки і клієнти магазину. Увійдіть через Telegram — той самий акаунт, яким вас додали до команди.</p>
+            <div className="mt-6"><TelegramLogin next="/admin" /></div>
+          </>
+        )}
+        {state === "noaccess" && (
+          <>
+            <p className="mt-2 text-[15px] leading-relaxed text-graphite">У вашого акаунта поки немає доступу до CRM. Попросіть у власника посилання-запрошення: у Telegram-групі замовлень він надсилає боту команду <b className="text-ink">/invite</b>.</p>
+            <Link href="/cabinet" className="mt-6 inline-flex h-11 items-center rounded-xl bg-paper px-5 text-[15px] font-semibold hover:bg-rule-soft">Мій кабінет</Link>
+          </>
+        )}
+        {state === "nodb" && <p className="mt-2 text-[15px] text-graphite">База даних не підключена.</p>}
+      </div>
+    </main>
+  );
+}
+
+/** Small white panel used across the CRM screens. */
+export function Panel({ title, action, children, className = "" }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`rounded-[20px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] ${className}`}>
+      {(title || action) && <div className="mb-4 flex items-center justify-between gap-3">{title && <h2 className="font-display text-[17px] font-semibold">{title}</h2>}{action}</div>}
+      {children}
+    </section>
+  );
+}
+
+/** Segmented filter with counters. */
+export function Tabs({ value, onChange, items }: { value: string; onChange: (v: string) => void; items: { k: string; t: string; n?: number }[] }) {
+  return (
+    <div className="flex gap-1 overflow-x-auto rounded-2xl bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)]" role="tablist">
+      {items.map((i) => (
+        <button key={i.k} role="tab" aria-selected={value === i.k} onClick={() => onChange(i.k)}
+          className={`flex h-10 flex-none items-center gap-2 rounded-xl px-3.5 text-[14.5px] font-medium ${value === i.k ? "bg-ink text-white" : "text-graphite hover:bg-paper hover:text-ink"}`}>
+          {i.t}{i.n !== undefined && <span className={`tabular-nums text-[13px] ${value === i.k ? "text-white/70" : "text-mist"}`}>{i.n}</span>}
+        </button>
+      ))}
     </div>
   );
+}
+
+export function Pill({ tone, children }: { tone: string; children: React.ReactNode }) {
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] font-semibold ${tone}`}>{children}</span>;
+}
+
+export function Empty({ children }: { children: React.ReactNode }) {
+  return <div className="rounded-[20px] border-2 border-dashed border-rule px-6 py-12 text-center text-[15px] leading-relaxed text-graphite">{children}</div>;
+}
+
+/** Short confirmation at the bottom of the screen; hides itself after 3 s. */
+export function Toast({ msg, onDone }: { msg: string; onDone: () => void }) {
+  useEffect(() => { if (!msg) return; const t = setTimeout(onDone, 3000); return () => clearTimeout(t); }, [msg, onDone]);
+  if (!msg) return null;
+  return <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-ink px-5 py-3 text-[15px] text-white shadow-lg">{msg}</div>;
 }

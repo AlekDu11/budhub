@@ -1,0 +1,96 @@
+"use client";
+import { useCallback, useState } from "react";
+import { AdminShell, Panel, Pill, Toast, useStaff } from "@/components/AdminShell";
+import { useApi, when, send } from "@/lib/crm";
+
+type M = { id: number; name: string; phone: string; tg_user: string; role: "owner" | "manager" };
+type Inv = { code: string; role: string; at: number; by: string | null };
+type Res = { members: M[]; invites: Inv[]; me: number };
+
+export default function Team() {
+  const { staff } = useStaff();
+  const { data, reload } = useApi<Res>(staff?.role === "owner" ? "/api/admin/team" : null, 0);
+  const [link, setLink] = useState<{ url: string; role: string } | null>(null);
+  const [msg, setMsg] = useState("");
+  const clear = useCallback(() => setMsg(""), []);
+
+  const invite = async (role: "owner" | "manager") => {
+    try { const r = await send("/api/admin/team", { role }, "POST"); setLink({ url: r.url, role }); await reload(); } catch { setMsg("Не вдалося створити запрошення"); }
+  };
+  const copy = async () => {
+    if (!link) return;
+    try { await navigator.clipboard.writeText(link.url); setMsg("Посилання скопійовано"); }
+    catch { (document.getElementById("invite-url") as HTMLInputElement | null)?.select(); setMsg("Виділіть посилання і скопіюйте вручну"); }
+  };
+  const setRole = async (m: M, role: string) => {
+    if (!role && !confirm(`Забрати доступ до CRM у ${m.name || "цього учасника"}?`)) return;
+    try { await send(`/api/admin/team/${m.id}`, { role }); await reload(); setMsg(role ? "Роль змінено" : "Доступ забрано"); } catch { setMsg("Не вдалося зберегти"); }
+  };
+  const revoke = async (code: string) => {
+    try { await send(`/api/admin/team/${code}`, {}, "DELETE"); await reload(); setMsg("Запрошення скасовано"); } catch { setMsg("Не вдалося скасувати"); }
+  };
+
+  if (staff && staff.role !== "owner") return <AdminShell title="Команда"><p className="text-graphite">Цей розділ бачать тільки власники.</p></AdminShell>;
+  return (
+    <AdminShell title="Команда" sub="Хто має доступ до CRM. Власники бачать усе і керують командою, менеджери працюють із замовленнями, заявками і клієнтами.">
+      <div className="grid gap-4 xl:grid-cols-[1fr_400px]">
+        <Panel title="Учасники">
+          {!data ? <div className="h-32 animate-pulse rounded-xl bg-rule-soft" /> : (
+            <ul className="-my-2 divide-y divide-rule-soft">
+              {data.members.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold">{m.name || "Без імені"}{m.id === data.me && <span className="font-normal text-mist"> (ви)</span>}</span>
+                    <span className="text-[13px] tabular-nums text-graphite">{[m.phone, m.tg_user && `@${m.tg_user}`].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  {m.id === data.me ? <Pill tone="bg-ink text-white">{m.role === "owner" ? "Власник" : "Менеджер"}</Pill> : (
+                    <>
+                      <select value={m.role} onChange={(e) => setRole(m, e.target.value)} aria-label="Роль" className="h-10 rounded-xl bg-paper px-3 text-[14.5px] font-medium">
+                        <option value="owner">Власник</option>
+                        <option value="manager">Менеджер</option>
+                      </select>
+                      <button onClick={() => setRole(m, "")} className="h-10 rounded-xl px-3 text-[14px] font-semibold text-graphite hover:bg-paper hover:text-ink">Забрати доступ</button>
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <div className="space-y-4">
+          <Panel title="Запросити в команду">
+            <p className="text-[14.5px] leading-relaxed text-graphite">Створіть посилання і надішліть його людині в Telegram. Вона відкриває його, входить через Telegram — і отримує доступ. Кожне посилання одноразове і діє 3 дні.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button onClick={() => invite("owner")} className="h-11 rounded-xl bg-ink px-4 text-[15px] font-semibold text-white">Запросити власника</button>
+              <button onClick={() => invite("manager")} className="h-11 rounded-xl bg-paper px-4 text-[15px] font-semibold hover:bg-rule-soft">Запросити менеджера</button>
+            </div>
+            {link && (
+              <div className="mt-4 rounded-2xl bg-temper-soft p-4">
+                <p className="text-[14px] font-semibold text-temper-deep">Посилання для {link.role === "owner" ? "власника" : "менеджера"}:</p>
+                <input id="invite-url" readOnly value={link.url} onFocus={(e) => e.target.select()} className="mt-2 h-11 w-full rounded-xl bg-white px-3 text-[14px]" />
+                <div className="mt-2 flex gap-2">
+                  <button onClick={copy} className="h-10 rounded-xl bg-temper px-4 text-[14.5px] font-semibold text-white">Скопіювати</button>
+                  <a href={`https://t.me/share/url?url=${encodeURIComponent(link.url)}&text=${encodeURIComponent("Запрошення в CRM DIYA TORG")}`} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-xl bg-white px-4 text-[14.5px] font-semibold">Надіслати в Telegram</a>
+                </div>
+              </div>
+            )}
+          </Panel>
+          {!!data?.invites.length && (
+            <Panel title="Невикористані запрошення">
+              <ul className="-my-2 divide-y divide-rule-soft">
+                {data.invites.map((i) => (
+                  <li key={i.code} className="flex items-center gap-3 py-2.5 text-[14px]">
+                    <span className="flex-1">{i.role === "owner" ? "Власник" : "Менеджер"}<span className="block text-[12.5px] text-mist">{when(i.at)}{i.by ? ` · ${i.by}` : " · з Telegram-групи"}</span></span>
+                    <button onClick={() => revoke(i.code)} className="h-9 rounded-xl px-3 font-semibold text-graphite hover:bg-paper hover:text-ink">Скасувати</button>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+        </div>
+      </div>
+      <Toast msg={msg} onDone={clear} />
+    </AdminShell>
+  );
+}
