@@ -100,6 +100,7 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
                         <span className="line-clamp-2 text-[14px] font-semibold leading-snug">{h[2]}</span>
                         <span className="mt-0.5 flex items-center gap-2 text-[12px] text-mist">
                           <span className={`rounded px-1.5 font-semibold ${h[6] ? "bg-[#E8F7EE] text-leaf" : "bg-warn-soft text-warn"}`}>{h[6] ? "В наявності" : "Під замовлення"}</span>
+                          <span className="tnum">код {h[0]}</span>
                         </span>
                       </span>
                       <span className="tnum flex-none text-right">

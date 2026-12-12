@@ -57,6 +57,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
       <h1 className="mt-4 font-display text-[clamp(26px,2.8vw,36px)] font-semibold leading-tight tracking-[-0.025em]">{name}</h1>
       {!!reviews?.count && <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-[14.5px] hover:text-temper"><Stars value={reviews.avg} size={16} /><b className="tnum">{reviews.avg.toFixed(1)}</b><span className="text-graphite">{reviewsLabel(reviews.count)}</span></a>}
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13.5px] text-graphite">
+        <span>Код товару: <b className="tnum font-semibold text-ink">{it.c}</b></span>
         <span>{it.b}{it.co ? ` · ${it.co}` : ""}</span>
       </div>
 
@@ -151,7 +152,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
 
         <aside className="self-start rounded-[22px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:col-span-2 xl:col-span-1">
           <Side d={I.truck} t="Самовивіз">{it.w ? <>Товар є на <b className="text-ink">{it.w}</b> складах у різних містах. </> : null}Місце і час отримання узгоджує менеджер.</Side>
-          <Side d={I.truck} t="Доставка по Україні">На відділення «Нова Пошта» або САТ за тарифами перевізника. По Києву — власним транспортом.</Side>
+          <Side d={I.truck} t="Доставка по Україні">Новою Поштою по всій Україні. По Києву й області — власним транспортом за попереднім розрахунком. Доставку оплачує покупець.</Side>
           <Side d={I.wallet} t="Оплата">Накладений платіж, безготівково за рахунком або готівкою при самовивозі.</Side>
           <Side d={I.shield} t="Гарантія">Офіційна гарантія виробника і сервісні центри по Україні.</Side>
         </aside>
@@ -170,7 +171,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
           </div>
           <h2 id="chars" className="mt-10 scroll-mt-36 font-display text-[22px] font-semibold">Характеристики</h2>
           <dl className="mt-4 divide-y divide-rule-soft rounded-2xl bg-card text-[14.5px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
-            {([...chars, ["Бренд", it.b], ["Категорія", it.s], ...(it.co ? [["Країна-виробник", it.co]] : [])] as [string, string][]).filter((x, i, a) => x[1] && a.findIndex((y) => y[0] === x[0]) === i).map(([k, v]) => (
+            {([["Код товару", String(it.c)], ...chars, ["Бренд", it.b], ["Категорія", it.s], ...(it.co ? [["Країна-виробник", it.co]] : [])] as [string, string][]).filter((x, i, a) => x[1] && a.findIndex((y) => y[0] === x[0]) === i).map(([k, v]) => (
               <div key={k} className="grid grid-cols-2 gap-4 px-5 py-3"><dt className="text-graphite">{k}</dt><dd className="font-medium">{v}</dd></div>
             ))}
           </dl>

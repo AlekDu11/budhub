@@ -57,7 +57,7 @@ export default function Page() {
       </ul>
 
       <h2>8. Реквізити продавця</h2>
-      <p>{seller}<br />Код: {or(COMPANY.edrpou, "ЄДРПОУ / РНОКПП")}<br />Адреса: {or(COMPANY.legalAddress, "юридична адреса")}<br />Телефон: {hasPhone() ? phoneText() : "[телефон]"}{COMPANY.email && <><br />Email: {COMPANY.email}</>}</p>
+      <p>{seller}<br />Код: {or(COMPANY.edrpou, "ЄДРПОУ / РНОКПП")}<br />Адреса: {or(COMPANY.legalAddress, "юридична адреса")}{hasPhone() && <><br />Телефон: {phoneText()}</>}{COMPANY.vat && <><br />{COMPANY.vat[0].toUpperCase() + COMPANY.vat.slice(1)}</>}{COMPANY.email && <><br />Email: {COMPANY.email}</>}</p>
     </LegalPage>
   );
 }

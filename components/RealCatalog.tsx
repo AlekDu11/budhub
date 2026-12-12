@@ -3,6 +3,7 @@ import { itemHref } from "@/lib/seo";
 import { openCallback } from "@/lib/leadStore";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { loadState, saveState, useScrollRestore } from "@/lib/backRestore";
 import { fmt } from "@/lib/data";
 import { techCat, techImg, isTechId, priceDate, type TechId, techHref } from "@/lib/tech";
 import { useAuth } from "./auth";
@@ -177,20 +178,31 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const { user } = useAuth();
   const { items, meta } = useItems(d);
   const { get, ready } = useMedia();
-  const [q, setQ] = useState(q0);
-  const [subs, setSubs] = useState<string[]>(sub0 ? [sub0] : []);
-  const [brands, setBrands] = useState<string[]>([]);
-  const [onlyStock, setOnlyStock] = useState(true);
-  const [onlySale, setOnlySale] = useState(false);
-  const [onlyPhoto, setOnlyPhoto] = useState(false);
-  const [sort, setSort] = useState<Sort>("pop");
-  const [view, setView] = useState<"grid" | "table">("grid");
-  const [page, setPage] = useState(1);
-  const [allSubs, setAllSubs] = useState(false);
+  // after «Back» from a product page: the same filters, depth and scroll as before
+  const KEY = `cat:${d}:${sub0}:${q0}`;
+  type Saved = { q: string; subs: string[]; brands: string[]; onlyStock: boolean; onlySale: boolean; onlyPhoto: boolean; sort: Sort; view: "grid" | "table"; page: number; allSubs: boolean };
+  const [sv] = useState(() => loadState<Saved>(KEY));
+  const [q, setQ] = useState(sv?.q ?? q0);
+  const [subs, setSubs] = useState<string[]>(sv?.subs ?? (sub0 ? [sub0] : []));
+  const [brands, setBrands] = useState<string[]>(sv?.brands ?? []);
+  const [onlyStock, setOnlyStock] = useState(sv?.onlyStock ?? true);
+  const [onlySale, setOnlySale] = useState(sv?.onlySale ?? false);
+  const [onlyPhoto, setOnlyPhoto] = useState(sv?.onlyPhoto ?? false);
+  const [sort, setSort] = useState<Sort>(sv?.sort ?? "pop");
+  const [view, setView] = useState<"grid" | "table">(sv?.view ?? "grid");
+  const [page, setPage] = useState(sv?.page ?? 1);
+  const [allSubs, setAllSubs] = useState(sv?.allSubs ?? false);
   const [showF, setShowF] = useState(false);
   const cover = useCovers();
-  useEffect(() => { setSubs(sub0 ? [sub0] : []); setBrands([]); setPage(1); }, [d, sub0]);
-  useEffect(() => setPage(1), [q, subs, brands, onlyStock, onlySale, onlyPhoto, sort]);
+  // reset to page 1 only when the section or a filter really changes (not on the first render, so «Back» keeps the depth)
+  const dKey = `${d}|${sub0}`;
+  const prevD = useRef(dKey);
+  useEffect(() => { if (prevD.current === dKey) return; prevD.current = dKey; setSubs(sub0 ? [sub0] : []); setBrands([]); setPage(1); }, [dKey, sub0]);
+  const fKey = JSON.stringify([q, subs, brands, onlyStock, onlySale, onlyPhoto, sort]);
+  const prevF = useRef(fKey);
+  useEffect(() => { if (prevF.current === fKey) return; prevF.current = fKey; setPage(1); }, [fKey]);
+  useEffect(() => saveState(KEY, { q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, view, page, allSubs }), [KEY, q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, view, page, allSubs]);
+  useScrollRestore(KEY, !!items && ready);
 
   const list = useMemo(() => {
     if (!items) return [];
@@ -356,7 +368,10 @@ export function useItemsFor(cats: string[]) {
 
 /** Grid of supplier items with "show more". */
 export function ItemGrid({ list, empty }: { list: { it: Item; d: TechId }[] | null; empty?: React.ReactNode }) {
-  const [n, setN] = useState(24);
+  const [key] = useState(() => (typeof window === "undefined" ? "" : `grid:${location.pathname}${location.search}`));
+  const [n, setN] = useState(() => loadState<number>(key) ?? 24);
+  useEffect(() => saveState(key, n), [key, n]);
+  useScrollRestore(key, !!list);
   if (!list) return <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-rule-soft" />)}</div>;
   if (!list.length) return <>{empty}</>;
   return (
