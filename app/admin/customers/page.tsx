@@ -30,7 +30,7 @@ export default function Customers() {
                   <Link href={`/admin/customers/${c.id}`} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-5 py-3.5 hover:bg-paper md:grid-cols-[1.4fr_1fr_90px_130px_150px] md:items-center">
                     <span className="min-w-0">
                       <span className="flex items-center gap-2"><span className="truncate text-[15px] font-medium">{c.name || "Без імені"}</span>{c.b2b && <Pill tone="bg-temper-soft text-temper-deep">B2B</Pill>}{c.role && <Pill tone="bg-ink text-white">Команда</Pill>}</span>
-                      <span className="text-[13px] text-graphite">{[c.company, c.city].filter(Boolean).join(", ") || `з нами з ${new Date(c.at).toLocaleDateString("uk-UA")}`}</span>
+                      <span className="text-[13px] text-graphite">{[c.company, c.city].filter(Boolean).join(", ") || `з нами з ${new Date(Number(c.at)).toLocaleDateString("uk-UA")}`}</span>
                     </span>
                     <span className="order-3 min-w-0 text-[13.5px] tabular-nums text-graphite md:order-none">{c.phone || "—"}{c.tg_user && <span className="block">@{c.tg_user}</span>}</span>
                     <span className="text-right font-semibold tabular-nums">{c.orders}<span className="text-[13px] font-normal text-mist md:hidden"> замовл.</span></span>

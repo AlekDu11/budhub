@@ -30,7 +30,7 @@ export default function CustomerPage({ params }: { params: Promise<{ id: string 
   if (error && !data) return <AdminShell title="Клієнт" back={{ href: "/admin/customers", label: "Усі клієнти" }}><p className="text-graphite">Клієнта не знайдено.</p></AdminShell>;
   return (
     <AdminShell title={c ? c.name || "Без імені" : "Клієнт"} back={{ href: "/admin/customers", label: "Усі клієнти" }}
-      sub={c ? `З нами з ${new Date(c.at).toLocaleDateString("uk-UA")} · ${data!.orders.length} замовл. на ${money(spent)}` : undefined}>
+      sub={c ? `З нами з ${new Date(Number(c.at)).toLocaleDateString("uk-UA")} · ${data!.orders.length} замовл. на ${money(spent)}` : undefined}>
       {!c ? <div className="h-64 animate-pulse rounded-[20px] bg-rule-soft" /> : (
         <div className="grid gap-4 xl:grid-cols-[1fr_360px]">
           <div className="space-y-4">

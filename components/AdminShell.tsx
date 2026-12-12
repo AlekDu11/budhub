@@ -10,9 +10,15 @@ import { useApi } from "@/lib/crm";
 export type StaffInfo = { id: number; name: string; role: "owner" | "manager"; tg_user: string; title: string };
 type Me = { state: "ok" | "guest" | "noaccess" | "nodb"; staff?: StaffInfo; badges?: { orders: number; leads: number; tasks: number }; claimable?: boolean };
 
-const MeCtx = createContext<{ staff: StaffInfo | null; refresh: () => void }>({ staff: null, refresh: () => {} });
+const MeCtx = createContext<{ me: Me | null; staff: StaffInfo | null; refresh: () => void }>({ me: null, staff: null, refresh: () => {} });
 /** The team member using the CRM; `refresh` updates the menu counters after a change. */
 export const useStaff = () => useContext(MeCtx);
+
+/** Loads who is using the CRM once for all /admin pages (in app/admin/layout.tsx), so every page knows the role. */
+export function AdminProvider({ children }: { children: React.ReactNode }) {
+  const { data, reload } = useApi<Me>("/api/admin/me", 20000);
+  return <MeCtx.Provider value={{ me: data, staff: data?.state === "ok" ? data.staff ?? null : null, refresh: reload }}>{children}</MeCtx.Provider>;
+}
 
 const ICON = {
   overview: "M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z",
@@ -26,7 +32,7 @@ const ICON = {
 
 export function AdminShell({ title, sub, actions, back, children }: { title: string; sub?: string; actions?: React.ReactNode; back?: { href: string; label: string }; children: React.ReactNode }) {
   const path = usePathname();
-  const { data: me, reload } = useApi<Me>("/api/admin/me", 20000);
+  const { me } = useContext(MeCtx);
 
   if (!me) return <div className="min-h-screen bg-paper" aria-busy="true" />;
   if (me.state !== "ok" || !me.staff) return <Gate state={me.state} claimable={!!me.claimable} />;
@@ -44,7 +50,7 @@ export function AdminShell({ title, sub, actions, back, children }: { title: str
   const active = (h: string) => (h === "/admin" ? path === h : path.startsWith(h));
 
   return (
-    <MeCtx.Provider value={{ staff: me.staff, refresh: reload }}>
+    <>
       <div className="flex min-h-screen flex-col bg-paper lg:flex-row">
         <aside className="sticky top-0 z-20 border-b border-rule bg-card lg:h-screen lg:w-[244px] lg:flex-none lg:border-b-0 lg:border-r">
           <div className="flex items-center justify-between px-4 pt-3 lg:block lg:px-5 lg:pt-6">
@@ -81,7 +87,7 @@ export function AdminShell({ title, sub, actions, back, children }: { title: str
           <div className="mt-6">{children}</div>
         </main>
       </div>
-    </MeCtx.Provider>
+    </>
   );
 }
 
