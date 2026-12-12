@@ -30,7 +30,7 @@ export async function GET(_: Request, { params }: P) {
   return Response.json({ member: m, stats: Object.fromEntries(Object.entries(st).map(([k, v]) => [k, Number(v)])), feed, me: s.id, owner: s.role === "owner" });
 }
 
-/** Changes a member's role, or takes access away (role ""). Owners cannot remove themselves, and one owner always stays. */
+/** Adds a registered customer to the team, changes a member's role, or takes access away (role ""). Owners cannot change themselves, so one owner always stays. */
 export async function PATCH(req: Request, { params }: P) {
   const s = await guard(true);
   if (!s) return denied();
@@ -39,7 +39,9 @@ export async function PATCH(req: Request, { params }: P) {
   const role = b.role === "owner" || b.role === "manager" ? b.role : "";
   if (id === s.id) return Response.json({ error: "self" }, { status: 400 });
   const q = await db();
-  await q`update customers set role = ${role} where id = ${id} and role in ('owner', 'manager')`;
+  // owners can add any registered customer to the team, change a member's role, or take access away
+  const r = (await q`update customers set role = ${role} where id = ${id} returning id`) as unknown[];
+  if (!r.length) return Response.json({ error: "none" }, { status: 404 });
   return Response.json({ ok: true });
 }
 

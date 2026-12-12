@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AdminShell, Panel, Pill, Toast, useStaff } from "@/components/AdminShell";
 import { Avatar } from "@/components/TaskParts";
 import { useApi, when, send } from "@/lib/crm";
@@ -65,8 +65,9 @@ export default function Team() {
         </Panel>
 
         {owner && <div className="space-y-4">
-          <Panel title="Запросити в команду">
-            <p className="text-[14.5px] leading-relaxed text-graphite">Створіть посилання і надішліть його людині в Telegram. Вона відкриває його, входить через Telegram — і отримує доступ. Кожне посилання одноразове і діє 3 дні.</p>
+          <AddFromCustomers onAdded={async (t) => { await reload(); setMsg(t); }} />
+          <Panel title="Або надіслати запрошення">
+            <p className="text-[14.5px] leading-relaxed text-graphite">Якщо людина ще не зареєстрована на сайті: створіть посилання і надішліть їй. Вона відкриває його, входить і отримує доступ. Кожне посилання одноразове і діє 3 дні.</p>
             <div className="mt-4 flex flex-wrap gap-2">
               <button onClick={() => invite("owner")} className="h-11 rounded-xl bg-ink px-4 text-[15px] font-semibold text-white">Запросити власника</button>
               <button onClick={() => invite("manager")} className="h-11 rounded-xl bg-paper px-4 text-[15px] font-semibold hover:bg-rule-soft">Запросити менеджера</button>
@@ -98,5 +99,38 @@ export default function Team() {
       </div>
       <Toast msg={msg} onDone={clear} />
     </AdminShell>
+  );
+}
+
+type Cust = { id: number; name: string; phone: string; tg_user: string; role: string; at: number };
+
+/** Owners pick anyone who already registered on the site and give them a role — no invitation needed. */
+function AddFromCustomers({ onAdded }: { onAdded: (msg: string) => void }) {
+  const [q, setQ] = useState("");
+  const [term, setTerm] = useState("");
+  useEffect(() => { const t = setTimeout(() => setTerm(q.trim()), 300); return () => clearTimeout(t); }, [q]);
+  const { data, reload } = useApi<{ customers: Cust[] }>(`/api/admin/customers?q=${encodeURIComponent(term)}`, 0);
+  const people = (data?.customers ?? []).filter((c) => !c.role).sort((a, b) => b.at - a.at).slice(0, 8);
+  const add = async (c: Cust, role: "owner" | "manager") => {
+    try { await send(`/api/admin/team/${c.id}`, { role }); await reload(); onAdded(`${c.name || "Користувача"} додано в команду`); } catch { onAdded("Не вдалося додати"); }
+  };
+  return (
+    <Panel title="Додати з зареєстрованих">
+      <p className="text-[14.5px] leading-relaxed text-graphite">Людина вже зареєструвалась на сайті? Знайдіть її і призначте роль — доступ з'явиться одразу.</p>
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ім'я, телефон, email або @telegram" aria-label="Пошук користувача"
+        className="mt-3 h-11 w-full rounded-xl bg-paper px-3.5 text-[15px] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-temper)]" />
+      <ul className="mt-2 divide-y divide-rule-soft">
+        {!data ? <li className="py-3 text-[14px] text-mist">Завантажуємо…</li> : !people.length ? <li className="py-3 text-[14px] text-graphite">{term ? "Нікого не знайдено." : "Поки немає зареєстрованих поза командою."}</li> : people.map((c) => (
+          <li key={c.id} className="flex flex-wrap items-center gap-2 py-2.5">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[14.5px] font-semibold">{c.name || "Без імені"}</span>
+              <span className="text-[12.5px] tabular-nums text-graphite">{[c.phone, c.tg_user && `@${c.tg_user}`].filter(Boolean).join(" · ") || "без контактів"} · {when(c.at)}</span>
+            </span>
+            <button onClick={() => add(c, "owner")} className="h-9 rounded-lg bg-ink px-3 text-[13.5px] font-semibold text-white">Власник</button>
+            <button onClick={() => add(c, "manager")} className="h-9 rounded-lg bg-paper px-3 text-[13.5px] font-semibold hover:bg-rule-soft">Менеджер</button>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   );
 }

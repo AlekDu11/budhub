@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
-import { AdminShell, Panel, Pill, Empty, Toast } from "@/components/AdminShell";
+import { AdminShell, Panel, Pill, Empty, Toast, useStaff } from "@/components/AdminShell";
 import { useApi, money, when, statusOf, leadOf, telHref, send } from "@/lib/crm";
 
 type Cust = { id: number; name: string; phone: string; email: string; tg_user: string; tg: boolean; company: string; edrpou: string; city: string; np: string; b2b: boolean; discount: number; role: string; at: number };
@@ -10,6 +10,11 @@ type Res = { customer: Cust; orders: { id: number; total: number; status: string
 export default function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data, error, reload } = useApi<Res>(`/api/admin/customers/${id}`, 0);
+  const { staff, refresh } = useStaff();
+  const setRole = async (role: string) => {
+    if (!role && !confirm("Забрати доступ до CRM?")) return;
+    try { await send(`/api/admin/team/${id}`, { role }); await reload(); refresh(); setMsg(role ? "Роль у команді збережено" : "Доступ забрано"); } catch { setMsg("Не вдалося зберегти"); }
+  };
   const [b2b, setB2b] = useState(false);
   const [disc, setDisc] = useState("0");
   const [msg, setMsg] = useState("");
@@ -69,6 +74,16 @@ export default function CustomerPage({ params }: { params: Promise<{ id: string 
               </dl>
               {c.role && <p className="mt-3"><Pill tone="bg-ink text-white">Команда: {c.role === "owner" ? "власник" : "менеджер"}</Pill></p>}
             </Panel>
+            {staff?.role === "owner" && staff.id !== c.id && (
+              <Panel title="Доступ до CRM">
+                <p className="text-[14px] text-graphite">{c.role ? `Зараз: ${c.role === "owner" ? "власник" : "менеджер"}.` : "Не в команді."}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {c.role !== "owner" && <button onClick={() => setRole("owner")} className="h-10 rounded-xl bg-ink px-4 text-[14.5px] font-semibold text-white">Зробити власником</button>}
+                  {c.role !== "manager" && <button onClick={() => setRole("manager")} className="h-10 rounded-xl bg-paper px-4 text-[14.5px] font-semibold hover:bg-rule-soft">Зробити менеджером</button>}
+                  {c.role && <button onClick={() => setRole("")} className="h-10 rounded-xl px-3 text-[14.5px] font-semibold text-graphite hover:bg-paper">Забрати доступ</button>}
+                </div>
+              </Panel>
+            )}
             <Panel title="Умови для клієнта">
               <label className="flex items-center gap-3 text-[15px]">
                 <input type="checkbox" checked={b2b} onChange={(e) => setB2b(e.target.checked)} className="h-5 w-5 accent-[var(--color-temper)]" />
