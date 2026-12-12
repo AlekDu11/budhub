@@ -10,6 +10,8 @@ export const revalidate = 3600;
 const SITE = "https://www.diyatorg.com";
 const x = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
 const abs = (u: string) => (u.startsWith("http") ? u : SITE + u);
+/** Google Shopping does not allow motor vehicles (Merchant Center rejected them as «Транспортні засоби»), so they stay on the site only. */
+const NO_SHOPPING = new Set(["Мотоцикли", "Квадроцикли", "Скутери", "Електроскутери", "Електротрицикли", "Електроквадроцикли", "Електромотоцикли"]);
 
 export async function GET() {
   const md = (await media()) ?? {};
@@ -18,7 +20,7 @@ export async function GET() {
   for (const cat of techCats) {
     for (const it of (await catItems(cat.id)) ?? []) {
       const m = md[String(it.c)];
-      if (!it.p || !m?.i?.length) continue;
+      if (!it.p || !m?.i?.length || NO_SHOPPING.has(it.s)) continue;
       const seo = describe(it, cat.name, cat.id);
       const text = (ds[String(it.c)] || `${seo.lead} ${seo.extra ?? ""}`).replace(/\s+/g, " ").trim().slice(0, 4900);
       const price = it.sp && it.sp < it.p ? it.sp : 0;
