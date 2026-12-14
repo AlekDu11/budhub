@@ -69,7 +69,9 @@ export async function descSample(n = 6) {
 export async function retryFailed() {
   const q = await sql();
   const r = (await q`update descs set fails = 0 where text = '' and fails >= 2 returning code`) as unknown[];
-  return r.length;
+  // identical texts on different products: keep the first, rewrite the rest
+  const d = (await q`delete from descs a using descs b where a.text <> '' and a.text = b.text and a.code > b.code returning a.code`) as unknown[];
+  return r.length + d.length;
 }
 
 export async function descStats() {
