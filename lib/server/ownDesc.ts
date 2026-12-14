@@ -58,6 +58,13 @@ export async function descSample(n = 6) {
   return (await q`select code, text, draft, why, fails, model from descs order by created_at desc limit ${n}`) as { code: number; text: string; draft: string; why: string; fails: number; model: string }[];
 }
 
+/** Give products that failed twice another chance (after the prompt or the checks change). */
+export async function retryFailed() {
+  const q = await sql();
+  const r = (await q`update descs set fails = 0 where text = '' and fails >= 2 returning code`) as unknown[];
+  return r.length;
+}
+
 export async function descStats() {
   const q = await sql();
   const r = (await q`select count(*) filter (where text <> '')::int as done, count(*) filter (where text = '' and fails >= 2)::int as failed, max(created_at) as last from descs`) as { done: number; failed: number; last: string | null }[];
@@ -90,6 +97,9 @@ export function reject(orig: string, text: string) {
   if (/[ыэъё]/i.test(t)) return "russian";
   // nothing about delivery, discounts or the shop: those terms live in one place on the page
   for (const w of [/доставк/i, /гаранті/i, /знижк/i, /купуйте|замовляйте/i, /наш(ому|ого|ий)? магазин/i, /diya ?torg/i]) if (w.test(t) && !w.test(orig)) return "promises";
-  if (overlap(orig, t) > 0.3) return "copy";
+  // the prose must be our own words; spec lists may keep technical terms, so they get more room
+  const prose = t.split("\n").filter((l) => !l.trim().startsWith("•")).join(" ");
+  if (overlap(orig, prose) > 0.3 || overlap(orig, t) > 0.5) return "copy";
+  if (/^\s*•[^a-zа-яіїєґ\n]*[A-ZА-ЯІЇЄҐ]{4,} [A-ZА-ЯІЇЄҐ]{4,}/m.test(t)) return "caps";
   return "";
 }

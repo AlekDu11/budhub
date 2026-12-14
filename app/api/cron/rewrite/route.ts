@@ -6,8 +6,9 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { catItems, descs } from "@/lib/serverData";
 import { readCatalogText } from "@/lib/server/catalogStore";
-import { handledCodes, saveDesc, failDesc, reject, descStats, descSample, overlap } from "@/lib/server/ownDesc";
+import { handledCodes, saveDesc, failDesc, reject, descStats, descSample, overlap, retryFailed } from "@/lib/server/ownDesc";
 import { itemHref } from "@/lib/seo";
+import { guard } from "@/lib/server/staff";
 import { techCats } from "@/lib/tech";
 import { db } from "@/lib/server/db";
 
@@ -25,6 +26,10 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     if (url.searchParams.get("status") === "1") return NextResponse.json({ ok: true, ...(await progress()) });
+    if (url.searchParams.get("retry") === "1") {
+      if (!(await guard(true))) return NextResponse.json({ ok: false, error: "auth" }, { status: 401 });
+      return NextResponse.json({ ok: true, reset: await retryFailed() });
+    }
     if (url.searchParams.get("sample") === "1") {
       const src = (await descs()) ?? {};
       const rows = (await descSample(Number(url.searchParams.get("n")) || 6)).map((r) => ({ ...r, orig: src[String(r.code)] ?? "", overlap: overlap(src[String(r.code)] ?? "", r.text || r.draft) }));
@@ -66,7 +71,8 @@ const PROMPT = `Ти редактор інтернет-магазину. Пер�
 - Зміни будову тексту: інший порядок, інші речення, інші слова. Не копіюй фрази з оригіналу довше за три слова, крім назв, моделей і цифр.
 - Пиши просто й корисно для покупця: для чого товар, чим зручний, кому підійде.
 - Не пиши про доставку, ціну, знижки, гарантію магазину, наявність і не закликай купити.
-- Формат: звичайний текст, 2–4 короткі абзаци, розділені порожнім рядком. Якщо в оригіналі є перелік (особливості, комплектація), подай його рядками, що починаються з «• ».
+- Формат: звичайний текст, 2–4 короткі абзаци, розділені порожнім рядком. Якщо в оригіналі є перелік (особливості, комплектація), подай його рядками, що починаються з «• ». Пункти переліку теж переформулюй своїми словами (цифри, назви і терміни залиш), пиши їх звичайним регістром, не ВЕЛИКИМИ літерами.
+- Без загальних фраз без змісту («стильний», «надійний», «сучасний»), якщо їх не підтверджує факт з оригіналу.
 - Обсяг приблизно як в оригіналі, але не довше 1500 символів.
 - Пиши тільки українською, без російських слів.
 Відповідь — JSON-масив об'єктів {"c": код товару, "t": новий опис}.`;
