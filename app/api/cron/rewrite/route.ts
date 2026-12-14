@@ -78,7 +78,8 @@ const PROMPT = `Ти редактор інтернет-магазину. Пер�
 - Якщо в запиті кілька схожих товарів (наприклад, одна модель різних кольорів), опис кожного має бути інакшим: інший початок, інший порядок і інші формулювання; згадай колір чи відмінність саме цього товару.
 Відповідь — JSON-масив об'єктів {"c": код товару, "t": новий опис}.`;
 
-async function gemini(key: string, batch: Row[]): Promise<{ model: string; out: Map<number, string> } | "limit"> {
+let busy = "";
+async function gemini(key: string, batch: Row[]): Promise<{ model: string; out: Map<number, string> } | "limit" | "busy"> {
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: PROMPT }] },
     contents: [{ role: "user", parts: [{ text: JSON.stringify(batch.map((r) => ({ c: r.c, назва: r.n, бренд: r.b, розділ: r.s, оригінал: r.text.slice(0, 4000) }))) }] }],
@@ -93,15 +94,15 @@ async function gemini(key: string, batch: Row[]): Promise<{ model: string; out: 
       method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body,
     });
     if (r.status === 429) return "limit";
-    if (r.status === 404 || r.status === 400) continue; // model name not available for this key — try the next
-    if (!r.ok) throw new Error(`gemini ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    // model name not available for this key, or Google is overloaded right now — try the next model
+    if (!r.ok) { busy = `${model} ${r.status}`; continue; }
     const j = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
     const txt = j.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "[]";
     const out = new Map<number, string>();
     try { for (const x of JSON.parse(txt) as { c: number; t: string }[]) if (x && typeof x.t === "string") out.set(Number(x.c), x.t.trim()); } catch { /* broken JSON: all fail */ }
     return { model, out };
   }
-  throw new Error("no-gemini-model");
+  return "busy";
 }
 
 async function run() {
@@ -123,6 +124,7 @@ async function run() {
     const batch = todo.slice(i * PER_CALL, (i + 1) * PER_CALL);
     const res = await gemini(key, batch);
     if (res === "limit") { limit = true; break; }
+    if (res === "busy") return NextResponse.json({ ok: true, saved, busy }); // Google is overloaded: the next run continues
     for (const r of batch) {
       const t = res.out.get(r.c) ?? "";
       const why = !t ? "missing" : reject(r.text, t) || ((await takenText(r.c, t)) ? "duplicate" : "");

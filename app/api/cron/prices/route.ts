@@ -8,6 +8,7 @@ import { fetchRows, build, type Item } from "@/lib/server/catalogImport";
 import { readCatalogText, writeCatalog, hasBlob } from "@/lib/server/catalogStore";
 import { guard } from "@/lib/server/staff";
 import { techCats } from "@/lib/tech";
+import { itemHref } from "@/lib/seo";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -37,26 +38,36 @@ async function run(dry: boolean) {
 
   // the current catalog: warehouse counts and descriptions carry over, and we count what changed
   const before = new Map<number, Item>();
-  for (const c of techCats) for (const x of parse<Item[]>(dry ? await disk(c.id) : await readCatalogText(c.id)) ?? []) before.set(x.c, x);
+  const beforeCat = new Map<number, string>();
+  for (const c of techCats) for (const x of parse<Item[]>(dry ? await disk(c.id) : await readCatalogText(c.id)) ?? []) { before.set(x.c, x); beforeCat.set(x.c, c.id); }
   const rows = await fetchRows(login, password);
   const { files, meta: m } = build(rows, new Map([...before].map(([c, x]) => [c, { w: x.w, d: x.d }])));
 
   let price = 0, stock = 0, added = 0, same = 0;
   const now = new Set<number>();
+  const changed: string[] = []; // product pages to refresh; the rest stay cached
   for (const c of techCats) for (const x of (files[c.id] as Item[] | undefined) ?? []) {
     now.add(x.c);
     const b = before.get(x.c);
+    if (!b || JSON.stringify(b) !== JSON.stringify(x)) changed.push(itemHref(c.id, x));
     if (!b) { added++; continue; }
     if (b.p !== x.p || b.sp !== x.sp) price++;
     if (b.q !== x.q) stock++;
     if (JSON.stringify(b) === JSON.stringify(x)) same++;
   }
-  const removed = [...before.keys()].filter((c) => !now.has(c)).length;
-  const summary = { rows: rows.length, items: now.size, price, stock, added, removed, same, counts: m.counts };
+  const gone = [...before.keys()].filter((c) => !now.has(c));
+  const removed = gone.length;
+  const summary = { rows: rows.length, items: now.size, price, stock, added, removed, same, pages: changed.length, counts: m.counts };
   if (dry) return NextResponse.json({ ok: true, dry: true, ...summary });
 
   await writeCatalog(files);
   // product pages, the Google feed and the catalog pick up the new prices on their next visit
-  revalidatePath("/", "layout");
+  // only pages whose price, stock or name changed are rendered again — not all 16 000 at once
+  if (changed.length + removed > 3000) revalidatePath("/", "layout");
+  else {
+    for (const h of changed) revalidatePath(h);
+    for (const c of gone) { const b = before.get(c); const d = beforeCat.get(c); if (b && d) revalidatePath(itemHref(d, b)); }
+    for (const p of ["/merchant.xml", "/sitemap.xml", "/llms.txt"]) revalidatePath(p);
+  }
   return NextResponse.json({ ok: true, ...summary, updated: m.updated });
 }

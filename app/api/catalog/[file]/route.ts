@@ -11,7 +11,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
   return new Response(text, {
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=3600",
+      "cache-control": "public, max-age=300, s-maxage=1800, stale-while-revalidate=86400",
       "access-control-allow-origin": "https://optbudtorg.org",
     },
   });
