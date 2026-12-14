@@ -1,7 +1,6 @@
 name: prices from optbudtorg
 on:
-  schedule:
-    - cron: "15 7 * * *"  # 9:15 за Києвом взимку (10:15 влітку), щодня
+  # запускає Vercel Cron щодня о 9:20 за Києвом (app/api/cron/prices); розклад GitHub прибрано — він спрацьовував уночі із запізненням
   workflow_dispatch:
 permissions:
   contents: write
