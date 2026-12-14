@@ -1,11 +1,17 @@
 /** @type {import('next').NextConfig} */
 export default {
   images: { remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }] },
-  outputFileTracingIncludes: { "/p/[d]/[slug]": ["./public/data/*.json"], "/sitemap.xml": ["./public/data/*.json"] },
+  outputFileTracingIncludes: { "/p/[d]/[slug]": ["./public/data/*.json"], "/sitemap.xml": ["./public/data/*.json"], "/api/catalog/[file]": ["./public/data/{agro,gen,garden,water,climate,appliances,home,household,tools,transport,plumbing,auto,bmat,sport,dishes,hand,search,promo,new,hits,meta}.json"], "/api/cron/prices": ["./public/data/{agro,gen,garden,water,climate,appliances,home,household,tools,transport,plumbing,auto,bmat,sport,dishes,hand,search,promo,new,hits,meta}.json"], "/merchant.xml": ["./public/data/*.json"] },
+  // the live catalog (prices, stock) is served from Vercel Blob through /api/catalog, so it updates without a rebuild
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/data/:file(agro|gen|garden|water|climate|appliances|home|household|tools|transport|plumbing|auto|bmat|sport|dishes|hand|search|promo|new|hits|meta).json", destination: "/api/catalog/:file" }],
+    };
+  },
   // the public catalog files can be read by our price-sync page on the supplier's site
   async headers() {
     return [
-      { source: "/data/:file*", headers: [{ key: "Access-Control-Allow-Origin", value: "https://optbudtorg.org" }, { key: "Cache-Control", value: "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400" }] },
+      { source: "/data/:file*", headers: [{ key: "Access-Control-Allow-Origin", value: "https://optbudtorg.org" }, { key: "Cache-Control", value: "public, max-age=120, s-maxage=300, stale-while-revalidate=3600" }] },
       // product photos and category images rarely change: keep them in browser cache for 30 days
       { source: "/img/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=604800" }] },
     ];
