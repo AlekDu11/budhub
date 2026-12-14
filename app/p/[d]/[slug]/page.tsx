@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ItemView } from "@/components/ItemView";
 import { catItems, media, descs } from "@/lib/serverData";
+import { ownDesc } from "@/lib/server/ownDesc";
 import { describe, itemSlug, itemHref, withPrices } from "@/lib/seo";
 import { isTechId, techCat, techHref } from "@/lib/tech";
 
@@ -22,8 +23,10 @@ async function find(d: string, slug: string) {
   const md = raw ? { ...raw, i: raw.i.map((p) => (p.startsWith("http") ? p : p.startsWith("/") ? SITE + p : (m?._base ?? "") + p)) } : undefined;
   const cat = techCat(d);
   const seo = describe(it, cat.name, d);
-  const text = (await descs())?.[String(it.c)];
-  if (text) seo.extra = text.replace(/^Опис\s+/, "").replace(/\s*(Особливості|Переваги|Комплектація|Характеристики|Призначення|Застосування)\s*:/g, "\n\n$1:").trim();
+  const own = await ownDesc(it.c);
+  const text = own ? null : (await descs())?.[String(it.c)];
+  if (own) seo.extra = own;
+  else if (text) seo.extra = text.replace(/^Опис\s+/, "").replace(/\s*(Особливості|Переваги|Комплектація|Характеристики|Призначення|Застосування)\s*:/g, "\n\n$1:").trim();
   return { d, it, md, cat, seo };
 }
 

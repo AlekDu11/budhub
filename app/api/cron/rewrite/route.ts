@@ -1,0 +1,124 @@
+// Rewrites supplier product descriptions into our own text with Gemini (GEMINI_API_KEY), a few products per run.
+// Vercel Cron calls it every 3 minutes (see vercel.json); it stops by itself when everything is rewritten
+// or when the daily free limit of the key is used up, and goes on with the next run.
+// ?status=1 shows progress. Hits, promo and new products go first.
+import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { catItems, descs } from "@/lib/serverData";
+import { readCatalogText } from "@/lib/server/catalogStore";
+import { handledCodes, saveDesc, failDesc, reject, descStats } from "@/lib/server/ownDesc";
+import { itemHref } from "@/lib/seo";
+import { techCats } from "@/lib/tech";
+import { db } from "@/lib/server/db";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 120;
+
+const PER_CALL = 5; // products per Gemini request
+const CALLS = 2; // requests per run: 2 every 3 minutes stays under the free per-minute and per-day limits
+const GAP_MS = 100 * 1000;
+const MODELS = (process.env.GEMINI_REWRITE_MODEL || "gemini-flash-lite-latest,gemini-flash-latest").split(",").map((s) => s.trim()).filter(Boolean);
+
+type Row = { c: number; d: string; n: string; b: string; s: string; text: string };
+
+export async function GET(req: Request) {
+  try {
+    const url = new URL(req.url);
+    if (url.searchParams.get("status") === "1") return NextResponse.json({ ok: true, ...(await progress()) });
+    return await run();
+  } catch (e) {
+    return NextResponse.json({ ok: false, error: String((e as Error)?.message || e).slice(0, 300) }, { status: 500 });
+  }
+}
+
+async function progress() {
+  const all = Object.keys((await descs()) ?? {}).length;
+  return { total: all, ...(await descStats()) };
+}
+
+/** Products that still have only the supplier text, best sellers first. */
+async function queue(): Promise<Row[]> {
+  const src = (await descs()) ?? {};
+  const done = await handledCodes();
+  const first = new Set<number>();
+  for (const f of ["hits", "promo", "new"]) {
+    try { for (const x of JSON.parse((await readCatalogText(f)) ?? "[]") as { c: number }[]) first.add(x.c); } catch { /* list missing */ }
+  }
+  const rows: (Row & { p: number })[] = [];
+  for (const cat of techCats) {
+    for (const it of (await catItems(cat.id)) ?? []) {
+      const text = src[String(it.c)];
+      if (!text || done.has(it.c)) continue;
+      rows.push({ c: it.c, d: cat.id, n: it.n, b: it.b, s: it.s, text, p: it.p });
+    }
+  }
+  return rows.sort((a, b) => Number(first.has(b.c)) - Number(first.has(a.c)) || b.p - a.p);
+}
+
+const PROMPT = `Ти редактор інтернет-магазину. Перепиши опис кожного товару українською мовою своїми словами, щоб текст був унікальним і не збігався з оригіналом.
+Правила:
+- Збережи всі факти з оригіналу: призначення, характеристики, цифри, матеріали, комплектацію, функції захисту. Нічого не вигадуй і не додавай фактів, яких немає в оригіналі.
+- Зміни будову тексту: інший порядок, інші речення, інші слова. Не копіюй фрази з оригіналу довше за три слова, крім назв, моделей і цифр.
+- Пиши просто й корисно для покупця: для чого товар, чим зручний, кому підійде.
+- Не пиши про доставку, ціну, знижки, гарантію магазину, наявність і не закликай купити.
+- Формат: звичайний текст, 2–4 короткі абзаци, розділені порожнім рядком. Якщо в оригіналі є перелік (особливості, комплектація), подай його рядками, що починаються з «• ».
+- Обсяг приблизно як в оригіналі, але не довше 1500 символів.
+- Пиши тільки українською, без російських слів.
+Відповідь — JSON-масив об'єктів {"c": код товару, "t": новий опис}.`;
+
+async function gemini(key: string, batch: Row[]): Promise<{ model: string; out: Map<number, string> } | "limit"> {
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: PROMPT }] },
+    contents: [{ role: "user", parts: [{ text: JSON.stringify(batch.map((r) => ({ c: r.c, назва: r.n, бренд: r.b, розділ: r.s, оригінал: r.text.slice(0, 4000) }))) }] }],
+    generationConfig: {
+      temperature: 0.8,
+      responseMimeType: "application/json",
+      responseSchema: { type: "ARRAY", items: { type: "OBJECT", properties: { c: { type: "INTEGER" }, t: { type: "STRING" } }, required: ["c", "t"] } },
+    },
+  });
+  for (const model of MODELS) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body,
+    });
+    if (r.status === 429) return "limit";
+    if (r.status === 404 || r.status === 400) continue; // model name not available for this key — try the next
+    if (!r.ok) throw new Error(`gemini ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    const j = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+    const txt = j.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "[]";
+    const out = new Map<number, string>();
+    try { for (const x of JSON.parse(txt) as { c: number; t: string }[]) if (x && typeof x.t === "string") out.set(Number(x.c), x.t.trim()); } catch { /* broken JSON: all fail */ }
+    return { model, out };
+  }
+  throw new Error("no-gemini-model");
+}
+
+async function run() {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return NextResponse.json({ ok: false, error: "no-gemini-key" }, { status: 503 });
+
+  // one run at a time, however it was started
+  const q = await db();
+  const last = (await q`select value from settings where key = 'rewrite_at'`) as { value: string }[];
+  if (last[0] && Date.now() - Number(last[0].value) < GAP_MS) return NextResponse.json({ ok: true, skipped: true });
+  await q`insert into settings (key, value) values ('rewrite_at', ${String(Date.now())}) on conflict (key) do update set value = excluded.value`;
+
+  const todo = await queue();
+  if (!todo.length) return NextResponse.json({ ok: true, finished: true, ...(await progress()) });
+
+  let saved = 0, failed = 0, limit = false;
+  const reasons: Record<string, number> = {};
+  for (let i = 0; i < CALLS && i * PER_CALL < todo.length; i++) {
+    const batch = todo.slice(i * PER_CALL, (i + 1) * PER_CALL);
+    const res = await gemini(key, batch);
+    if (res === "limit") { limit = true; break; }
+    for (const r of batch) {
+      const t = res.out.get(r.c) ?? "";
+      const why = t ? reject(r.text, t) : "missing";
+      if (why) { failed++; reasons[why] = (reasons[why] ?? 0) + 1; await failDesc(r.c); continue; }
+      await saveDesc(r.c, t, res.model);
+      saved++;
+      revalidatePath(itemHref(r.d, { c: r.c, n: r.n }));
+    }
+  }
+  return NextResponse.json({ ok: true, saved, failed, reasons, limit, left: todo.length - saved, next: todo[saved + failed]?.n ?? "" });
+}

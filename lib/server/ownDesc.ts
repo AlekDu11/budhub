@@ -1,0 +1,87 @@
+// Our own product descriptions, rewritten from the supplier text so the site has no copied text.
+// Stored in Postgres (table descs). Pages use them first, the supplier text only until a product is rewritten.
+import { db, hasDb } from "./db";
+
+let ready: Promise<void> | null = null;
+async function sql() {
+  const q = await db();
+  ready ??= (async () => {
+    await q`create table if not exists descs (code int primary key, text text not null default '', fails int not null default 0, model text not null default '', created_at timestamptz not null default now())`;
+  })().catch((e) => { ready = null; throw e; });
+  await ready;
+  return q;
+}
+
+/** The rewritten description of one product, or null when it is not ready yet. */
+export async function ownDesc(code: number): Promise<string | null> {
+  if (!hasDb) return null;
+  try {
+    const q = await sql();
+    const r = (await q`select text from descs where code = ${code} and text <> ''`) as { text: string }[];
+    return r[0]?.text || null;
+  } catch { return null; }
+}
+
+/** All rewritten descriptions (for the Google feed). */
+export async function ownDescAll(): Promise<Record<string, string>> {
+  if (!hasDb) return {};
+  try {
+    const q = await sql();
+    const r = (await q`select code, text from descs where text <> ''`) as { code: number; text: string }[];
+    return Object.fromEntries(r.map((x) => [String(x.code), x.text]));
+  } catch { return {}; }
+}
+
+/** Codes already handled: rewritten, or failed twice (left with the supplier text). */
+export async function handledCodes(): Promise<Set<number>> {
+  const q = await sql();
+  const r = (await q`select code from descs where text <> '' or fails >= 2`) as { code: number }[];
+  return new Set(r.map((x) => Number(x.code)));
+}
+
+export async function saveDesc(code: number, text: string, model: string) {
+  const q = await sql();
+  await q`insert into descs (code, text, model) values (${code}, ${text}, ${model})
+    on conflict (code) do update set text = excluded.text, model = excluded.model, created_at = now()`;
+}
+
+export async function failDesc(code: number) {
+  const q = await sql();
+  await q`insert into descs (code, fails) values (${code}, 1) on conflict (code) do update set fails = descs.fails + 1`;
+}
+
+export async function descStats() {
+  const q = await sql();
+  const r = (await q`select count(*) filter (where text <> '')::int as done, count(*) filter (where text = '' and fails >= 2)::int as failed, max(created_at) as last from descs`) as { done: number; failed: number; last: string | null }[];
+  return r[0];
+}
+
+// ——— checks on a rewritten text ———
+
+const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean);
+
+/** Share of the new text's 4-word phrases that also appear in the original (0 = all new wording). */
+export function overlap(orig: string, text: string) {
+  const g = (w: string[]) => { const s = new Set<string>(); for (let i = 0; i + 4 <= w.length; i++) s.add(w.slice(i, i + 4).join(" ")); return s; };
+  const a = g(words(orig)), b = g(words(text));
+  if (!b.size) return 1;
+  let n = 0;
+  for (const x of b) if (a.has(x)) n++;
+  return n / b.size;
+}
+
+/** Why a rewritten text is not usable, or "" when it is fine. */
+export function reject(orig: string, text: string) {
+  const t = text.trim();
+  const o = Math.min(orig.length, 4000);
+  if (t.length < Math.min(200, o * 0.5)) return "short";
+  if (t.length > o * 2 + 600) return "long";
+  const letters = t.replace(/[^\p{L}]/gu, "");
+  const cyr = letters.replace(/[^Ѐ-ӿ]/g, "").length;
+  if (cyr < letters.length * 0.7) return "language";
+  if (/[ыэъё]/i.test(t)) return "russian";
+  // nothing about delivery, discounts or the shop: those terms live in one place on the page
+  for (const w of [/доставк/i, /гаранті/i, /знижк/i, /купуйте|замовляйте/i, /наш(ому|ого|ий)? магазин/i, /diya ?torg/i]) if (w.test(t) && !w.test(orig)) return "promises";
+  if (overlap(orig, t) > 0.3) return "copy";
+  return "";
+}

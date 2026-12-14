@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 export default {
   images: { remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com" }] },
-  outputFileTracingIncludes: { "/p/[d]/[slug]": ["./public/data/*.json"], "/sitemap.xml": ["./public/data/*.json"], "/api/catalog/[file]": ["./public/data/{agro,gen,garden,water,climate,appliances,home,household,tools,transport,plumbing,auto,bmat,sport,dishes,hand,search,promo,new,hits,meta}.json"], "/api/cron/prices": ["./public/data/{agro,gen,garden,water,climate,appliances,home,household,tools,transport,plumbing,auto,bmat,sport,dishes,hand,search,promo,new,hits,meta}.json"], "/merchant.xml": ["./public/data/*.json"] },
+  outputFileTracingIncludes: { "/p/[d]/[slug]": ["./public/data/*.json"], "/sitemap.xml": ["./public/data/*.json"], "/api/catalog/[file]": ["./public/data/{agro,gen,garden,water,climate,appliances,home,household,tools,transport,plumbing,auto,bmat,sport,dishes,hand,search,promo,new,hits,meta}.json"], "/api/cron/prices": ["./public/data/{agro,gen,garden,water,climate,appliances,home,household,tools,transport,plumbing,auto,bmat,sport,dishes,hand,search,promo,new,hits,meta}.json"], "/merchant.xml": ["./public/data/*.json"], "/api/cron/rewrite": ["./public/data/{agro,gen,garden,water,climate,appliances,home,household,tools,transport,plumbing,auto,bmat,sport,dishes,hand,promo,new,hits,desc}.json"] },
   // the live catalog (prices, stock) is served from Vercel Blob through /api/catalog, so it updates without a rebuild
   async rewrites() {
     return {

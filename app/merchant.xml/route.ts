@@ -1,3 +1,4 @@
+import { ownDescAll } from "@/lib/server/ownDesc";
 import { techCats } from "@/lib/tech";
 import { catItems, media, descs } from "@/lib/serverData";
 import { describe, itemHref } from "@/lib/seo";
@@ -15,7 +16,7 @@ const NO_SHOPPING = new Set(["Мотоцикли", "Квадроцикли", "С
 
 export async function GET() {
   const md = (await media()) ?? {};
-  const ds = (await descs()) ?? {};
+  const ds = { ...((await descs()) ?? {}), ...(await ownDescAll()) };
   const out: string[] = [];
   for (const cat of techCats) {
     for (const it of (await catItems(cat.id)) ?? []) {
