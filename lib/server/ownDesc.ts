@@ -7,6 +7,8 @@ async function sql() {
   const q = await db();
   ready ??= (async () => {
     await q`create table if not exists descs (code int primary key, text text not null default '', fails int not null default 0, model text not null default '', created_at timestamptz not null default now())`;
+    await q`alter table descs add column if not exists draft text not null default ''`;
+    await q`alter table descs add column if not exists why text not null default ''`;
   })().catch((e) => { ready = null; throw e; });
   await ready;
   return q;
@@ -45,9 +47,15 @@ export async function saveDesc(code: number, text: string, model: string) {
     on conflict (code) do update set text = excluded.text, model = excluded.model, created_at = now()`;
 }
 
-export async function failDesc(code: number) {
+export async function failDesc(code: number, draft = "", why = "") {
   const q = await sql();
-  await q`insert into descs (code, fails) values (${code}, 1) on conflict (code) do update set fails = descs.fails + 1`;
+  await q`insert into descs (code, fails, draft, why) values (${code}, 1, ${draft}, ${why}) on conflict (code) do update set fails = descs.fails + 1, draft = excluded.draft, why = excluded.why, created_at = now()`;
+}
+
+/** Latest results, for checking the quality by eye. */
+export async function descSample(n = 6) {
+  const q = await sql();
+  return (await q`select code, text, draft, why, fails, model from descs order by created_at desc limit ${n}`) as { code: number; text: string; draft: string; why: string; fails: number; model: string }[];
 }
 
 export async function descStats() {

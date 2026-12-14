@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { catItems, descs } from "@/lib/serverData";
 import { readCatalogText } from "@/lib/server/catalogStore";
-import { handledCodes, saveDesc, failDesc, reject, descStats } from "@/lib/server/ownDesc";
+import { handledCodes, saveDesc, failDesc, reject, descStats, descSample, overlap } from "@/lib/server/ownDesc";
 import { itemHref } from "@/lib/seo";
 import { techCats } from "@/lib/tech";
 import { db } from "@/lib/server/db";
@@ -25,6 +25,11 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     if (url.searchParams.get("status") === "1") return NextResponse.json({ ok: true, ...(await progress()) });
+    if (url.searchParams.get("sample") === "1") {
+      const src = (await descs()) ?? {};
+      const rows = (await descSample(Number(url.searchParams.get("n")) || 6)).map((r) => ({ ...r, orig: src[String(r.code)] ?? "", overlap: overlap(src[String(r.code)] ?? "", r.text || r.draft) }));
+      return NextResponse.json({ ok: true, rows });
+    }
     return await run();
   } catch (e) {
     return NextResponse.json({ ok: false, error: String((e as Error)?.message || e).slice(0, 300) }, { status: 500 });
@@ -114,7 +119,7 @@ async function run() {
     for (const r of batch) {
       const t = res.out.get(r.c) ?? "";
       const why = t ? reject(r.text, t) : "missing";
-      if (why) { failed++; reasons[why] = (reasons[why] ?? 0) + 1; await failDesc(r.c); continue; }
+      if (why) { failed++; reasons[why] = (reasons[why] ?? 0) + 1; await failDesc(r.c, t, why); continue; }
       await saveDesc(r.c, t, res.model);
       saved++;
       revalidatePath(itemHref(r.d, { c: r.c, n: r.n }));
