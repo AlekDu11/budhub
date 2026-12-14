@@ -9,7 +9,7 @@ import { openQuickOrder } from "@/components/QuickOrder";
 import { openCallback } from "@/lib/leadStore";
 import { fmt } from "@/lib/data";
 import { techCat, techHref, type TechId } from "@/lib/tech";
-import { unitPrice, OPT_QTY } from "@/lib/pricing";
+import { unitPrice } from "@/lib/pricing";
 import { withPrices, type describe } from "@/lib/seo";
 
 export type Seo = ReturnType<typeof describe>;
@@ -42,8 +42,6 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
   const cross = (items ?? []).filter((x) => x.s !== it.s && x.q > 0).sort((a, b) => withPhoto(b) - withPhoto(a) || b.w - a.w).slice(0, 4);
   const off = it.sp ? Math.round((1 - it.sp / it.p) * 100) : 0;
   const name = seo.name || shortName(it.n);
-  const dd = (n: number) => { const x = new Date(); x.setDate(x.getDate() + n); if (x.getDay() === 0) x.setDate(x.getDate() + 1); return x.toLocaleDateString("uk-UA", { day: "numeric", month: "long" }); };
-  const delivery = it.q > 0 ? `${dd(1)} – ${dd(3)}` : "після підтвердження менеджером";
   const key = `${d}:${it.c}`;
   const fav = favs.includes(key);
 
@@ -62,7 +60,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.15fr_1fr] xl:grid-cols-[1.2fr_1fr_320px]">
-        <div className="flex gap-3 self-start">
+        <div className="flex gap-3 self-start lg:sticky lg:top-[184px]">
           {md && md.i.length > 1 && (
             <div className="hidden flex-col gap-2 sm:flex">
               {md.i.map((src, k) => (
@@ -76,7 +74,6 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
             {md ? <img src={url(md.i[ph] ?? md.i[0])} alt={name} className="h-full w-full object-contain p-6" /> : <DirIcon id={d} className="h-28 w-28" />}
             <span className="absolute left-4 top-4 flex flex-col items-start gap-1">
               {off > 0 && <span className="rounded-md bg-temper px-2.5 py-1 text-[13px] font-semibold text-white">Акція −{off}%</span>}
-              {it.w > 25 && <span className="rounded-md bg-ink px-2.5 py-1 text-[13px] font-semibold text-white">Топ продажів</span>}
             </span>
             {!md && <span className="absolute bottom-4 left-4 right-4 text-center text-[13px] text-mist">Фото підключимо з каталогу</span>}
           </div>
@@ -85,8 +82,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
         <div className="self-start">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`flex items-center gap-1.5 text-[14.5px] font-semibold ${it.q ? "text-ok" : "text-warn"}`}><span className={`h-2 w-2 rounded-full ${it.q ? "bg-ok" : "bg-warn"}`} />{it.q ? "Є в наявності" : "Під замовлення"}</span>
-            {it.q > 0 && it.q <= 10 && <span className="flex items-center gap-1.5 rounded-md bg-[#FFF1E6] px-2 py-0.5 text-[12.5px] font-semibold text-[#B4530A]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#E8590C]" />Залишилось {it.q} шт — встигніть купити</span>}
-            {it.w >= 40 && <span className="rounded-md bg-ink px-2 py-0.5 text-[12.5px] font-semibold text-white">Популярний вибір</span>}
+            {it.q > 0 && it.q <= 10 && <span className="rounded-md bg-paper px-2 py-0.5 text-[12.5px] font-medium text-graphite">Залишилось {it.q} шт</span>}
           </div>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
             {!it.p ? <span className="block"><span className="block font-display text-[28px] font-semibold leading-none tracking-[-0.02em]">Ціна за запитом</span><span className="mt-1.5 block text-[13.5px] text-graphite">Менеджер назве ціну й термін поставки</span></span> : <span className="block">
@@ -116,29 +112,18 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
           {qty > 1 && it.p > 0 && <p className="tnum mt-2 text-[14px] text-graphite">Разом: <b className="text-ink">{fmt(price * qty)} грн</b></p>}
 
           <ul className="mt-4 space-y-2 rounded-[18px] bg-card p-4 text-[14px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
-            <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Доставка Новою Поштою орієнтовно <b>{delivery}</b>{it.w > 1 ? `, відправка з найближчого з ${it.w} складів` : ""}</span></li>
-            <li className="flex items-start gap-2.5"><Ico d={I.shield} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Офіційна гарантія · обмін і повернення 14 днів</span></li>
+            <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Доставка Новою Поштою по всій Україні, самовивіз зі складу в Києві</span></li>
+            <li className="flex items-start gap-2.5"><Ico d={I.shield} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Гарантія виробника · обмін і повернення згідно із законом</span></li>
           </ul>
 
 
           <div className="mt-4 rounded-[20px] bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)]">
-            <div className="flex items-center gap-2 text-[15px] font-semibold"><Ico d={I.wallet} className="h-[18px] w-[18px] text-temper" />Берете кілька штук або оптом?</div>
-            <ul className="mt-3 space-y-2 text-[14px] text-graphite">
-              {[`Від ${OPT_QTY} штук — персональна оптова ціна від менеджера`, "Для компаній — рахунок для безготівкової оплати"].map((t) => (
-                <li key={t} className="flex items-start gap-2.5"><Ico d="M5 12l5 5 9-10" className="mt-0.5 h-4 w-4 flex-none text-leaf" />{t}</li>
-              ))}
-            </ul>
-            <button onClick={() => openCallback(`Знижка за кількість: ${name} (арт. ${it.c}), ${qty} шт`)} className="mt-3 h-11 w-full rounded-xl border-2 border-ink text-[14.5px] font-semibold hover:bg-paper">Дізнатися ціну за кількість</button>
-            {!user && (
-              <div className="mt-3 rounded-xl bg-ink p-4 text-white">
-                <p className="text-[15px] font-semibold">Ви підприємець або купуєте оптом?</p>
-                <p className="mt-1 text-[13.5px] text-white/80">Зареєструйтесь — менеджер запропонує індивідуальні оптові ціни на весь каталог.</p>
-                <ul className="mt-2 grid gap-1 text-[13.5px] text-white/80 sm:grid-cols-2">
-                  <li>✓ Індивідуальні оптові ціни</li><li>✓ Рахунки для безготівкової оплати</li><li>✓ Особистий кабінет і статуси</li><li>✓ Замовлення і ТТН у Telegram</li>
-                </ul>
-                <Link href="/register?b2b=1" className="mt-3 flex h-11 items-center justify-center rounded-xl bg-leaf text-[15px] font-semibold text-white hover:brightness-110">Отримати оптові ціни</Link>
-              </div>
-            )}
+            <div className="flex items-center gap-2 text-[15px] font-semibold"><Ico d={I.wallet} className="h-[18px] w-[18px] text-temper" />Купуєте оптом або для бізнесу?</div>
+            <p className="mt-2 text-[14px] text-graphite">Для підприємців — знижки після консультації з менеджером. Компаніям виставляємо рахунок з ПДВ.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button onClick={() => openCallback(`Ціна за кількість: ${name} (арт. ${it.c}), ${qty} шт`)} className="h-11 flex-1 whitespace-nowrap rounded-xl border-2 border-ink px-4 text-[14.5px] font-semibold hover:bg-paper">Дізнатися ціну за кількість</button>
+              {!user && <Link href="/register?b2b=1" className="flex h-11 flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-leaf px-4 text-[14.5px] font-semibold text-white hover:brightness-110">Зареєструватися як підприємець</Link>}
+            </div>
           </div>
 
           <div className="mt-5 rounded-[20px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)]">
@@ -150,11 +135,11 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
           </div>
         </div>
 
-        <aside className="self-start rounded-[22px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:col-span-2 xl:col-span-1">
-          <Side d={I.truck} t="Самовивіз">{it.w ? <>Товар є на <b className="text-ink">{it.w}</b> складах у різних містах. </> : null}Місце і час отримання узгоджує менеджер.</Side>
+        <aside className="self-start rounded-[22px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:col-span-2 xl:sticky xl:top-[184px] xl:col-span-1">
+          <Side d={I.truck} t="Самовивіз">Зі складу в Києві, вул. Миропільська, 8. Час отримання узгоджує менеджер.</Side>
           <Side d={I.truck} t="Доставка по Україні">Новою Поштою по всій Україні. По Києву й області — власним транспортом за попереднім розрахунком. Доставку оплачує покупець.</Side>
           <Side d={I.wallet} t="Оплата">Накладений платіж, безготівково за рахунком або готівкою при самовивозі.</Side>
-          <Side d={I.shield} t="Гарантія">Офіційна гарантія виробника і сервісні центри по Україні.</Side>
+          <Side d={I.shield} t="Гарантія">Гарантія виробника. Обмін і повернення — згідно із законом про захист прав споживачів.</Side>
         </aside>
       </div>
 

@@ -113,7 +113,6 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
       <span className="pointer-events-none absolute left-5 top-5 flex flex-col items-start gap-1">
         {off > 0 && <span className="rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Акція −{off}%</span>}
         {it.z ? <span className="rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Розпродаж</span> : null}
-        {it.w > 40 && <span className="rounded-md bg-ink px-2 py-0.5 text-[12px] font-semibold text-white">Топ продажів</span>}
         {it.q > 0 && it.q <= 5 && <span className="rounded-md bg-[#FFF1E6] px-2 py-0.5 text-[12px] font-semibold text-[#B4530A]">Залишилось {it.q} шт</span>}
       </span>
       <button onClick={() => toggleFav(key)} aria-pressed={fav} aria-label="В обране" className={`absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-[0_1px_4px_rgba(0,0,0,.08)] ${fav ? "text-temper" : "text-graphite hover:text-ink"}`}>
