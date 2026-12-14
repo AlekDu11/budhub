@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ownDescAll } from "@/lib/server/ownDesc";
 import { techCats } from "@/lib/tech";
 import { catItems, media, descs } from "@/lib/serverData";
@@ -16,11 +18,14 @@ const NO_SHOPPING = new Set(["Мотоцикли", "Квадроцикли", "С
 
 export async function GET() {
   const md = (await media()) ?? {};
+  // Google drops photos under 500×500 from 31.01.2027 (list made by scanning our images)
+  const small = new Set<string>(JSON.parse(await readFile(path.join(process.cwd(), "public", "data", "small-img.json"), "utf8").catch(() => "[]")));
   const ds = { ...((await descs()) ?? {}), ...(await ownDescAll()) };
   const out: string[] = [];
   for (const cat of techCats) {
     for (const it of (await catItems(cat.id)) ?? []) {
-      const m = md[String(it.c)];
+      const raw = md[String(it.c)];
+      const m = raw ? { ...raw, i: raw.i.filter((u: string) => !small.has(u)) } : raw;
       if (!it.p || !m?.i?.length || NO_SHOPPING.has(it.s)) continue;
       const seo = describe(it, cat.name, cat.id);
       const text = (ds[String(it.c)] || `${seo.lead} ${seo.extra ?? ""}`).replace(/\s+/g, " ").trim().slice(0, 4900);
