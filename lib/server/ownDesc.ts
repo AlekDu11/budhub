@@ -41,6 +41,13 @@ export async function handledCodes(): Promise<Set<number>> {
   return new Set(r.map((x) => Number(x.code)));
 }
 
+/** True when another product already has exactly this text (colour variants must not share one description). */
+export async function takenText(code: number, text: string) {
+  const q = await sql();
+  const r = (await q`select 1 from descs where text = ${text} and code <> ${code} limit 1`) as unknown[];
+  return r.length > 0;
+}
+
 export async function saveDesc(code: number, text: string, model: string) {
   const q = await sql();
   await q`insert into descs (code, text, model) values (${code}, ${text}, ${model})

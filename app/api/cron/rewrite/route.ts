@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { catItems, descs } from "@/lib/serverData";
 import { readCatalogText } from "@/lib/server/catalogStore";
-import { handledCodes, saveDesc, failDesc, reject, descStats, descSample, overlap, retryFailed } from "@/lib/server/ownDesc";
+import { handledCodes, saveDesc, failDesc, reject, descStats, descSample, overlap, retryFailed, takenText } from "@/lib/server/ownDesc";
 import { itemHref } from "@/lib/seo";
 import { guard } from "@/lib/server/staff";
 import { techCats } from "@/lib/tech";
@@ -75,6 +75,7 @@ const PROMPT = `Ти редактор інтернет-магазину. Пер�
 - Без загальних фраз без змісту («стильний», «надійний», «сучасний»), якщо їх не підтверджує факт з оригіналу.
 - Обсяг приблизно як в оригіналі, але не довше 1500 символів.
 - Пиши тільки українською, без російських слів.
+- Якщо в запиті кілька схожих товарів (наприклад, одна модель різних кольорів), опис кожного має бути інакшим: інший початок, інший порядок і інші формулювання; згадай колір чи відмінність саме цього товару.
 Відповідь — JSON-масив об'єктів {"c": код товару, "t": новий опис}.`;
 
 async function gemini(key: string, batch: Row[]): Promise<{ model: string; out: Map<number, string> } | "limit"> {
@@ -124,7 +125,7 @@ async function run() {
     if (res === "limit") { limit = true; break; }
     for (const r of batch) {
       const t = res.out.get(r.c) ?? "";
-      const why = t ? reject(r.text, t) : "missing";
+      const why = !t ? "missing" : reject(r.text, t) || ((await takenText(r.c, t)) ? "duplicate" : "");
       if (why) { failed++; reasons[why] = (reasons[why] ?? 0) + 1; await failDesc(r.c, t, why); continue; }
       await saveDesc(r.c, t, res.model);
       saved++;
