@@ -31,6 +31,20 @@ export async function POST(req: Request) {
   const chat = m?.chat?.id;
   if (!chat) return Response.json({ ok: true });
   const from = m?.from;
+  // «Підключити Telegram» from the cabinet: «/start link_<code>» ties this Telegram to the logged-in account
+  const link = text.match(/^\/start link_([\w-]{16,40})/);
+  if (link && hasDb && m.chat.type === "private") {
+    const v = await setting(`tglink_${link[1]}`);
+    const [cid, at] = v.split(".").map(Number);
+    const q = await db();
+    if (!cid || Date.now() - at > 30 * 60 * 1000) { await send(chat, "Посилання застаріло. Натисніть «Підключити Telegram» у кабінеті ще раз."); return Response.json({ ok: true }); }
+    const other = (await q`select id from customers where tg_id = ${from.id} and id <> ${cid}`) as { id: number }[];
+    if (other[0]) { await send(chat, "Цей Telegram уже прив'язаний до іншого акаунта на diyatorg.com. Напишіть менеджеру — допоможемо об'єднати."); return Response.json({ ok: true }); }
+    await q`update customers set tg_id = ${from.id}, tg_user = ${from.username ?? ""} where id = ${cid}`;
+    await q`delete from settings where key = ${`tglink_${link[1]}`}`;
+    await tgApi("sendMessage", { chat_id: chat, text: "✅ Telegram підключено. Сюди приходитимуть статуси замовлень, рахунки і номери ТТН.", reply_markup: MENU });
+    return Response.json({ ok: true });
+  }
   // phone login: «/start login_<code>» → ask for the number → confirm the code
   const login = text.match(/^\/start login_([\w-]{20,40})/);
   if (login && hasDb && m.chat.type === "private") {

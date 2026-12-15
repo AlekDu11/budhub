@@ -25,6 +25,7 @@ export default function Customers() {
       <div className="flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Пошук: назва, ім'я, телефон, email" aria-label="Пошук клієнта" className={`${inp} w-72`} />
         <button onClick={() => setArch(!arch)} className={btnOut + " h-10"}>{arch ? "← Активні клієнти" : "Архів"}</button>
+        <Link href="/admin/team" className={btnOut + " h-10 ml-auto"}>Команда</Link>
       </div>
       <div className="mt-3">
         {!data ? <div className="h-48 animate-pulse rounded-lg bg-white" /> : !data.customers.length ? <Empty>{term ? `Нічого не знайдено за «${term}».` : arch ? "Архів порожній." : "Клієнтів ще немає."}</Empty> : (

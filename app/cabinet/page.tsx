@@ -1,86 +1,42 @@
 "use client";
 import { itemHref } from "@/lib/seo";
-import { Suspense, useEffect, useState } from "react";
+import { Fragment, Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useAuth } from "@/components/auth";
-import { Ico, I } from "@/components/Icons";
-import { readOrders, stepOf, ttnOf, STEPS, type Order } from "@/lib/orders";
-import { fmt } from "@/lib/data";
 
-type Tab = "orders" | "docs" | "profile" | "tg";
-const tabs: [Tab, string, string][] = [["orders", "Мої замовлення", I.cart], ["docs", "Рахунки і документи", I.wallet], ["profile", "Профіль і доставка", I.user]];
-const tone = (st: number) => (st >= 5 ? "bg-ok-soft text-ok" : st >= 4 ? "bg-temper-soft text-temper-deep" : st >= 2 ? "bg-warn-soft text-warn" : "bg-rule-soft text-ink");
-const date = (t: number) => new Date(t).toLocaleString("uk-UA", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+type Line = { c: string; name: string; price: number; qty: number; disc?: number };
+type Ord = { id: number; at: number; lines: Line[]; total: number; status: string; note: string; ttn: string; inv_no: number | null; inv_at: number | null; wb_no: number | null; wb_at: number | null };
+type Often = { c: string; d: string; code: number; name: string; times: number; qty: number; price: number | null; reg: number | null; stock: number };
 
-function OrderCard({ o, now, open, onToggle }: { o: Order; now: number; open: boolean; onToggle: () => void }) {
-  const st = stepOf(o, now);
-  return (
-    <article className="rounded-[22px] bg-card shadow-[inset_0_0_0_1px_var(--color-rule)]">
-      <button onClick={onToggle} aria-expanded={open} className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 p-5 text-left">
-        <span className="tnum font-display text-[18px] font-semibold">№{o.id}</span>
-        <span className="text-[14px] text-graphite">{date(o.at)}</span>
-        <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${o.status === "cancelled" ? "bg-rule-soft text-graphite" : tone(st)}`}>{o.status === "cancelled" ? "Скасовано" : STEPS[st].t}</span>
-        <span className="flex -space-x-2">{o.lines.slice(0, 4).map((l) => <span key={l.c} className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white ring-2 ring-card">{l.img ? <img src={l.img} alt="" className="h-full w-full object-contain p-0.5" /> : <Ico d={I.cart} className="h-4 w-4 text-mist" />}</span>)}</span>
-        <span className="tnum ml-auto font-display text-[18px] font-semibold">{fmt(o.total)} грн</span>
-        <Ico d={open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} className="h-5 w-5 text-mist" />
-      </button>
-      {open && (
-        <div className="grid gap-6 border-t border-rule-soft p-5 lg:grid-cols-[1fr_320px]">
-          <div>
-            <ul className="divide-y divide-rule-soft">
-              {o.lines.map((l) => {
-                const [d, c] = l.c.split(":");
-                return (
-                  <li key={l.c} className="flex items-center gap-3 py-2.5">
-                    <span className="grid h-12 w-12 flex-none place-items-center overflow-hidden rounded-lg bg-white shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">{l.img ? <img src={l.img} alt="" className="h-full w-full object-contain p-1" /> : null}</span>
-                    <Link href={itemHref(d, { c: Number(c), n: l.name })} className="flex-1 text-[14.5px] font-medium hover:text-temper">{l.name}</Link>
-                    <span className="tnum text-[14px] text-graphite">{l.qty} × {fmt(l.price)} грн</span>
-                  </li>
-                );
-              })}
-            </ul>
-            <dl className="mt-3 grid gap-2 text-[14px] sm:grid-cols-2">
-              <div><dt className="text-mist">Доставка</dt><dd className="font-medium">{o.delivery}{o.city ? `, ${o.city}` : ""}</dd></div>
-              <div><dt className="text-mist">Оплата</dt><dd className="font-medium">{o.pay}</dd></div>
-              {st >= 4 && !!ttnOf(o) && <div><dt className="text-mist">ТТН Нової Пошти</dt><dd className="tnum font-medium text-temper">{ttnOf(o)}</dd></div>}
-            </dl>
-            <div className="mt-4 flex flex-wrap gap-2">
-              {st >= 2 && <button className="flex h-10 items-center gap-2 rounded-xl bg-paper px-4 text-[14px] font-semibold hover:bg-rule-soft"><Ico d={I.wallet} className="h-4 w-4" />Рахунок PDF</button>}
-              {st === 2 && <button className="h-10 rounded-xl bg-temper px-4 text-[14px] font-semibold text-white hover:bg-temper-deep">Оплатити онлайн</button>}
-              {st >= 5 && <button className="flex h-10 items-center gap-2 rounded-xl bg-paper px-4 text-[14px] font-semibold hover:bg-rule-soft">Видаткова накладна</button>}
-              <a href="#" className="flex h-10 items-center gap-2 rounded-xl bg-paper px-4 text-[14px] font-semibold hover:bg-rule-soft"><Ico d={I.tg} className="h-4 w-4" />Написати менеджеру</a>
-            </div>
-          </div>
-          <ol className="relative space-y-4 border-l-2 border-rule pl-6">
-            {STEPS.map((x, i) => (
-              <li key={x.t} className="relative">
-                <span className={`absolute -left-[33px] top-0.5 grid h-5 w-5 place-items-center rounded-full ${i <= st ? "bg-leaf text-white" : "bg-card ring-2 ring-rule"}`}>{i <= st && <Ico d="M5 12l5 5 9-10" className="h-3 w-3" sw={3} />}</span>
-                <p className={`text-[14.5px] font-semibold ${i <= st ? "" : "text-mist"}`}>{x.t}</p>
-                {i === st && <p className="mt-0.5 text-[13px] leading-relaxed text-graphite">{x.d}</p>}
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-    </article>
-  );
-}
+const th = "bg-[#e8f0fb] px-3 py-2.5 text-left text-[12.5px] font-semibold text-[#374151]";
+const td = "border-t border-[#edf1f5] px-3 py-2.5 align-top";
+const card = "rounded-lg border border-[#dde3ea] bg-white p-4";
+const small = "inline-flex h-8 items-center rounded-md border border-[#d5dbe3] bg-white px-2.5 text-[13px] font-medium text-[#2563eb] underline-offset-2 hover:border-[#2563eb] hover:underline";
+const m2 = (n: number) => `${n.toLocaleString("uk-UA", { maximumFractionDigits: 2 })} ₴`;
+const dt = (t: number) => new Date(Number(t)).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Kyiv" });
+const ST: Record<string, [string, string]> = {
+  new: ["Нове", "bg-[#fef3c7] text-[#92400e]"], confirmed: ["Підтверджено", "bg-[#dcfce7] text-[#15803d]"], work: ["В роботі", "bg-[#dbeafe] text-[#1d4ed8]"],
+  invoiced: ["В роботі", "bg-[#dbeafe] text-[#1d4ed8]"], paid: ["В роботі", "bg-[#dbeafe] text-[#1d4ed8]"], shipped: ["Відправлено", "bg-[#e0e7ff] text-[#4338ca]"],
+  done: ["Виконано", "bg-[#e5e7eb] text-[#374151]"], cancelled: ["Скасовано", "bg-[#fde8e8] text-[#c81e1e]"],
+};
 
+/** The client's cabinet, in the look of the team's optbudtorg cabinet: Telegram, numbers, documents, order history, «Часто замовляєте». */
 function Cabinet() {
-  const { user, signOut, signIn, favs, lines } = useAuth();
+  const { user, signOut, signIn, addToCart } = useAuth();
   const router = useRouter();
   const welcome = useSearchParams().get("welcome") === "1";
-  const [tab, setTab] = useState<Tab>("orders");
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<Ord[] | null>(null);
+  const [often, setOften] = useState<Often[]>([]);
+  const [tg, setTg] = useState(false);
+  const [qty, setQty] = useState<Record<string, string>>({});
   const [open, setOpen] = useState<number | null>(null);
-  const [now, setNow] = useState(Date.now());
   const [saved, setSaved] = useState(false);
+  const [added, setAdded] = useState("");
   useEffect(() => {
     if (!user) return;
-    // back to where the login started (a CRM invitation, for example)
     try {
       const a = JSON.parse(localStorage.getItem("after_login") || "null") as { u: string; t: number } | null;
       if (a && a.u.startsWith("/") && Date.now() - a.t < 30 * 60 * 1000) { localStorage.removeItem("after_login"); router.replace(a.u); }
@@ -88,21 +44,14 @@ function Cabinet() {
   }, [user, router]);
   useEffect(() => {
     if (!user) return;
-    // orders from the server; ones placed on this device before logging in are shown too
-    fetch("/api/me").then((r) => r.json()).then((j) => {
-      const mine: Order[] = (j.orders ?? []).map((o: Order & { at: string | number }) => ({ ...o, at: Number(o.at) }));
-      const ids = new Set(mine.map((o) => o.id));
-      const all = [...mine, ...readOrders().filter((o) => !ids.has(o.id))].sort((a, b) => b.at - a.at);
-      setOrders(all); setOpen(all[0]?.id ?? null);
-    }).catch(() => setOrders(readOrders()));
-    const t = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(t);
+    fetch("/api/me").then((r) => r.json()).then((j) => { setOrders(j.orders ?? []); setOften(j.often ?? []); setTg(!!j.user?.tg); }).catch(() => setOrders([]));
   }, [user]);
 
   if (!user)
     return (
       <main className="mx-auto max-w-[560px] px-5 py-24 text-center">
-        <h1 className="font-display text-[36px] font-semibold tracking-[-0.03em]">Кабінет клієнта</h1>
-        <p className="mt-3 text-[16px] text-graphite">Увійдіть, щоб бачити замовлення, рахунки, ТТН і ціни зі знижкою.</p>
+        <h1 className="font-display text-[36px] font-semibold tracking-[-0.03em]">Мій кабінет</h1>
+        <p className="mt-3 text-[16px] text-graphite">Увійдіть, щоб бачити замовлення, рахунки і видаткові.</p>
         <div className="mt-8 flex justify-center gap-3">
           <Link href="/register?login=1" className="rounded-xl border border-ink px-6 py-3 text-[15px] font-semibold">Увійти</Link>
           <Link href="/register" className="rounded-xl bg-temper px-6 py-3 text-[15px] font-semibold text-white">Зареєструватися</Link>
@@ -110,91 +59,129 @@ function Cabinet() {
       </main>
     );
 
-  const active = orders.filter((o) => stepOf(o, now) < 5);
-  const spent = orders.reduce((s, o) => s + o.total, 0);
+  const list = orders ?? [];
+  const ok = list.filter((o) => o.status !== "cancelled");
+  const sum = ok.reduce((s, o) => s + Number(o.total), 0);
+  const docs = list.flatMap((o) => [
+    o.inv_no ? { k: `i${o.inv_no}`, href: `/api/me/orders/${o.id}/doc?kind=invoice`, t: `Рахунок на оплату № ${o.inv_no}`, at: o.inv_at, id: o.id } : null,
+    o.wb_no ? { k: `w${o.wb_no}`, href: `/api/me/orders/${o.id}/doc?kind=waybill`, t: `Видаткова накладна № ${o.wb_no}`, at: o.wb_at, id: o.id } : null,
+  ].filter(Boolean) as { k: string; href: string; t: string; at: number | null; id: number }[]);
+  const connect = async () => {
+    const r = await fetch("/api/me/tg-link", { method: "POST" }).then((x) => x.json()).catch(() => null);
+    if (r?.url) window.open(r.url, "_blank"); else alert("Не вдалося відкрити Telegram. Спробуйте пізніше.");
+  };
+  const add = (f: Often) => {
+    const n = Math.max(1, Number(qty[f.c] ?? f.qty) || 1);
+    if (!f.price) return;
+    addToCart({ c: f.c, d: f.d, name: f.name, price: f.price, reg: f.reg ?? f.price, qty: n });
+    setAdded(f.c); setTimeout(() => setAdded(""), 1500);
+  };
+
   return (
-    <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
-      {welcome && (
-        <div className="mb-6 flex flex-wrap items-center gap-4 rounded-2xl bg-leaf-soft px-5 py-4 text-leaf">
-          <p className="flex-1 text-[15px]">Готово, ви увійшли. Заповніть профіль — і наступні замовлення оформлюватимуться швидше.</p>
-          <Link href="/catalog" className="rounded-xl bg-leaf px-5 py-2.5 text-[15px] font-semibold text-white">До каталогу</Link>
-        </div>
-      )}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[14px] text-graphite">Особистий кабінет</p>
-          <h1 className="font-display text-[clamp(28px,3vw,40px)] font-semibold tracking-[-0.03em]">Вітаємо, {user.name}</h1>
-        </div>
-        <span className="rounded-2xl bg-leaf-soft px-4 py-2 text-[14px] text-leaf"><b>Оптові ціни — у вашого менеджера</b>{orders.length > 0 && <span className="block text-[13px]">Постійний клієнт: на повторне замовлення — індивідуальна знижка від менеджера</span>}</span>
+    <main className="crm mx-auto max-w-[1000px] px-4 pb-10 pt-6 text-[#1f2937]">
+      {welcome && <div className="mb-4 rounded-lg bg-[#dcfce7] px-4 py-3 text-[14.5px] text-[#15803d]">Готово, ви увійшли. Заповніть дані нижче — і наступні замовлення оформлюватимуться швидше.</div>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[22px] font-bold">Мій кабінет</h1>
+        <span className="flex flex-wrap gap-2">
+          {(user.role === "owner" || user.role === "manager") && <Link href="/admin" className="inline-flex h-9 items-center rounded-lg bg-[#2563eb] px-3 text-[13.5px] font-semibold text-white">Адмінка</Link>}
+          <Link href="/catalog" className="inline-flex h-9 items-center rounded-lg border border-[#d5dbe3] bg-white px-3 text-[13.5px] font-medium text-[#2563eb]">Каталог</Link>
+          <button onClick={() => { signOut(); router.push("/"); }} className="inline-flex h-9 items-center rounded-lg border border-[#d5dbe3] bg-white px-3 text-[13.5px] font-medium text-[#2563eb]">Вийти</button>
+        </span>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[["Активні замовлення", String(active.length)], ["Усього замовлень", String(orders.length)], ["Сума покупок", `${fmt(spent)} грн`], ["В обраному / у кошику", `${favs.length} / ${lines.length}`]].map(([t, v]) => (
-          <div key={t} className="rounded-2xl bg-card p-4 shadow-[inset_0_0_0_1px_var(--color-rule)]"><div className="text-[13px] text-graphite">{t}</div><div className="tnum mt-1 font-display text-[22px] font-semibold">{v}</div></div>
+
+      <section className={`${card} mt-3`}>
+        <h2 className="text-[15px] font-bold">Сповіщення в Telegram</h2>
+        {tg ? <p className="mt-1 text-[14px] text-[#15803d]">Підключено{user.tg_user ? ` (@${user.tg_user})` : ""}: статуси замовлень, рахунки і ТТН приходять у Telegram.</p> : <>
+          <p className="mt-1 text-[14px] text-[#6b7280]">Отримуйте повідомлення про зміну статусу замовлень і нові рахунки прямо в Telegram.</p>
+          <button onClick={connect} className="mt-3 inline-flex h-10 items-center rounded-lg bg-[#2563eb] px-4 text-[14px] font-semibold text-white hover:bg-[#1d4ed8]">Підключити Telegram</button>
+        </>}
+      </section>
+
+      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {[[String(list.length), "замовлень"], [m2(sum), "загальна сума"], [ok.length ? m2(Math.round((sum / ok.length) * 100) / 100) : "—", "середній чек"], [list[0] ? new Date(Number(list[0].at)).toLocaleDateString("uk-UA") : "—", "останнє замовлення"]].map(([v, k]) => (
+          <div key={k} className="rounded-lg border border-[#dde3ea] bg-white px-3.5 py-3"><div className="text-[20px] font-bold tabular-nums">{v}</div><div className="text-[12.5px] text-[#6b7280]">{k}</div></div>
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[250px_1fr]">
-        <nav className="flex gap-1 self-start overflow-x-auto rounded-2xl bg-card p-2 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:flex-col" aria-label="Кабінет">
-          {tabs.map(([k, t, ic]) => (
-            <button key={k} onClick={() => setTab(k)} aria-current={tab === k} className={`flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-3 text-left text-[15px] ${tab === k ? "bg-temper-soft font-semibold text-temper" : "text-graphite hover:bg-paper hover:text-ink"}`}><Ico d={ic} className="h-[18px] w-[18px]" />{t}</button>
-          ))}
-          {(user.role === "owner" || user.role === "manager") && (
-            <Link href="/admin" className="flex items-center gap-2.5 whitespace-nowrap rounded-xl bg-ink px-3.5 py-3 text-[15px] font-semibold text-white hover:bg-graphite"><Ico d={I.grid} className="h-[18px] w-[18px]" />CRM магазину</Link>
-          )}
-          <Link href="/favorites" className="flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-3 text-[15px] text-graphite hover:bg-paper hover:text-ink"><Ico d={I.heart} className="h-[18px] w-[18px]" />Обране</Link>
-          <button onClick={() => { signOut(); router.push("/"); }} className="flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 py-3 text-left text-[15px] text-graphite hover:bg-paper hover:text-ink"><Ico d={I.close} className="h-[18px] w-[18px]" />Вийти</button>
-        </nav>
+      <section className={`${card} mt-3`}>
+        <h2 className="mb-3 text-[15px] font-bold">Рахунки</h2>
+        {!docs.length ? <p className="text-[14px] text-[#6b7280]">Рахунки й видаткові з'являться тут, щойно менеджер їх виставить.</p> : (
+          <div className="overflow-x-auto rounded-lg border border-[#dde3ea]"><table className="w-full border-collapse text-[14px]">
+            <thead><tr><th className={th}>Файл</th><th className={th}>Дата</th><th className={th}>Замовлення</th></tr></thead>
+            <tbody>{docs.map((d) => <tr key={d.k}><td className={td}><a href={d.href} target="_blank" rel="noreferrer" className="text-[#2563eb] hover:underline">{d.t}</a></td><td className={`${td} tabular-nums`}>{d.at ? dt(d.at) : "—"}</td><td className={td}>№{d.id}</td></tr>)}</tbody>
+          </table></div>
+        )}
+      </section>
 
-        <section className="min-w-0">
-          {tab === "orders" && (orders.length ? (
-            <div className="space-y-3">
-              {orders.map((o) => <OrderCard key={o.id} o={o} now={now} open={open === o.id} onToggle={() => setOpen(open === o.id ? null : o.id)} />)}
-            </div>
-          ) : (
-            <div className="rounded-[22px] bg-card p-10 text-center shadow-[inset_0_0_0_1px_var(--color-rule)]">
-              <p className="font-display text-[22px] font-semibold">Замовлень поки немає</p>
-              <p className="mt-2 text-[15px] text-graphite">Оберіть товар, додайте в кошик і оформіть — замовлення з'явиться тут зі статусами.</p>
-              <Link href="/catalog" className="mt-5 inline-block rounded-xl bg-temper px-6 py-3 text-[15px] font-semibold text-white">До каталогу</Link>
-            </div>
-          ))}
+      <section className={`${card} mt-3`}>
+        <h2 className="mb-3 text-[15px] font-bold">Історія замовлень</h2>
+        {!orders ? <div className="h-24 animate-pulse rounded-lg bg-[#f1f5f9]" /> : !list.length ? (
+          <p className="text-[14px] text-[#6b7280]">Замовлень поки немає. <Link href="/catalog" className="text-[#2563eb] hover:underline">Перейти до каталогу</Link></p>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border border-[#dde3ea]"><table className="w-full border-collapse text-[14px]">
+            <thead><tr><th className={th}>№</th><th className={th}>Дата</th><th className={th}>Статус</th><th className={`${th} text-right`}>Позицій</th><th className={`${th} text-right`}>Сума</th><th className={th}>Коментар</th><th className={th} /></tr></thead>
+            <tbody>{list.map((o) => {
+              const st = ST[o.status] ?? ST.new;
+              return (
+                <Fragment key={o.id}>
+                  <tr className="cursor-pointer hover:bg-[#f8fafc]" onClick={() => setOpen(open === o.id ? null : o.id)}>
+                    <td className={`${td} font-bold`}>{o.id}</td><td className={`${td} whitespace-nowrap tabular-nums`}>{dt(o.at)}</td>
+                    <td className={td}><span className={`rounded-full px-2.5 py-0.5 text-[12px] font-medium ${st[1]}`}>{st[0]}</span>{o.ttn && <span className="mt-1 block text-[12.5px] text-[#6b7280]">ТТН {o.ttn}</span>}</td>
+                    <td className={`${td} text-right`}>{o.lines.length}</td><td className={`${td} whitespace-nowrap text-right font-bold tabular-nums`}>{m2(Number(o.total))}</td>
+                    <td className={`${td} text-[13.5px]`}>{o.note}</td>
+                    <td className={td} onClick={(e) => e.stopPropagation()}><span className="flex justify-end gap-1.5">
+                      <a href={`/api/me/orders/${o.id}/xlsx`} className={small}>Excel</a>
+                      {o.inv_no && <a href={`/api/me/orders/${o.id}/doc?kind=invoice`} target="_blank" rel="noreferrer" className={small}>Рахунок</a>}
+                      {o.wb_no && <a href={`/api/me/orders/${o.id}/doc?kind=waybill`} target="_blank" rel="noreferrer" className={small}>Видаткова</a>}
+                    </span></td>
+                  </tr>
+                  {open === o.id && (
+                    <tr><td colSpan={7} className="border-t border-[#edf1f5] bg-[#f8fafc] px-3 py-2">
+                      <ul className="text-[13.5px]">{o.lines.map((l) => { const [d, c] = l.c.split(":"); return <li key={l.c} className="flex justify-between gap-3 py-1"><Link href={itemHref(d, { c: Number(c), n: l.name })} className="hover:text-[#2563eb]"><span className="text-[#6b7280]">{c}</span> · {l.name}</Link><span className="whitespace-nowrap tabular-nums">{l.qty} × {m2(Math.round(l.price * (1 - (l.disc ?? 0) / 100) * 100) / 100)}</span></li>; })}</ul>
+                    </td></tr>
+                  )}
+                </Fragment>
+              );
+            })}</tbody>
+          </table></div>
+        )}
+      </section>
 
-          {tab === "docs" && (
-            <div className="rounded-[22px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">
-              <h2 className="font-display text-[20px] font-semibold">Рахунки і документи</h2>
-              <ul className="mt-4 divide-y divide-rule-soft text-[14.5px]">
-                {orders.flatMap((o) => { const st = stepOf(o, now); return [st >= 2 && { n: `Рахунок до замовлення №${o.id}`, s: st >= 3 ? "Оплачено" : "Очікує оплати" }, st >= 5 && { n: `Видаткова накладна №${o.id}`, s: "Підписано" }].filter(Boolean) as { n: string; s: string }[]; }).map((x) => (
-                  <li key={x.n} className="flex items-center gap-3 py-3"><Ico d={I.wallet} className="h-5 w-5 text-temper" /><span className="flex-1 font-medium">{x.n}</span><span className="text-[13px] text-graphite">{x.s}</span><button className="rounded-lg bg-paper px-3 py-1.5 text-[13px] font-semibold">PDF</button></li>
-                ))}
-              </ul>
-              {!orders.some((o) => stepOf(o, now) >= 2) && <p className="mt-2 text-[14.5px] text-graphite">Документи з'являться, коли менеджер виставить рахунок.</p>}
-            </div>
-          )}
-
-          {tab === "profile" && (
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-              fetch("/api/me", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(f) }).then((r) => { if (r.ok) { signIn({ ...user, ...f }); setSaved(true); } });
-            }} onChange={() => setSaved(false)} className="max-w-[560px] space-y-3 rounded-[22px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">
-              <h2 className="font-display text-[20px] font-semibold">Профіль і доставка</h2>
-              {([["name", "Ім'я та прізвище", user.name, ""], ["phone", "Телефон", user.phone, "+380 67 123 45 67"], ["email", "Email", user.email, "для рахунків і документів"], ["city", "Місто", user.city, "Київ"], ["np", "Відділення Нової Пошти", user.np, "№ 25 або адреса для кур'єра"], ["company", "Компанія або ФОП", user.company, "ТОВ «…» або ФОП Іваненко"], ["edrpou", "ЄДРПОУ / ІПН (для рахунків з ПДВ)", user.edrpou, "12345678"]] as const).map(([k, l, v, ph]) => (
-                <label key={k} className="block text-[14px] text-graphite">{l}<input name={k} defaultValue={v ?? ""} placeholder={ph} className="mt-1 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] text-ink" /></label>
-              ))}
-              <button className="h-11 rounded-xl bg-temper px-6 text-[15px] font-semibold text-white">{saved ? "Збережено ✓" : "Зберегти"}</button>
-              {user.tg_user && <p className="text-[13px] text-mist">Вхід через Telegram: @{user.tg_user}</p>}
-            </form>
-          )}
-
-          {tab === "tg" && (
-            <div className="max-w-[560px] rounded-[22px] bg-card p-6 shadow-[inset_0_0_0_1px_var(--color-rule)]">
-              <h2 className="font-display text-[20px] font-semibold">Telegram-сповіщення</h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-graphite">Бот надсилатиме статус замовлення, рахунок, номер ТТН і персональні акції.</p>
-              <ul className="mt-4 space-y-2 text-[14.5px]">{["Нові рахунки й оплата", "Відправка і номер ТТН", "Акції по ваших категоріях"].map((x) => <li key={x} className="flex items-center gap-2"><Ico d="M5 12l5 5 9-10" className="h-4 w-4 text-leaf" />{x}</li>)}</ul>
-              <a href="#" className="mt-5 inline-flex h-11 items-center gap-2 rounded-xl bg-[#229ED9] px-5 text-[15px] font-semibold text-white"><Ico d={I.tg} className="h-5 w-5" />Підключити Telegram</a>
-            </div>
-          )}
+      {often.length > 0 && (
+        <section className={`${card} mt-3`}>
+          <h2 className="mb-3 text-[15px] font-bold">Часто замовляєте</h2>
+          <div className="overflow-x-auto rounded-lg border border-[#dde3ea]"><table className="w-full border-collapse text-[14px]">
+            <thead><tr><th className={th}>Код</th><th className={th}>Найменування</th><th className={`${th} text-right`}>Разів</th><th className={`${th} text-right`}>Ціна зараз</th><th className={`${th} text-right`}>Залишок</th><th className={th}>Додати в кошик</th></tr></thead>
+            <tbody>{often.map((f) => (
+              <tr key={f.c}>
+                <td className={`${td} text-[#6b7280]`}>{f.code}</td>
+                <td className={td}><Link href={itemHref(f.d, { c: f.code, n: f.name })} className="hover:text-[#2563eb]">{f.name}</Link></td>
+                <td className={`${td} text-right text-[#2563eb]`}>{f.times}</td>
+                <td className={`${td} text-right font-bold tabular-nums`}>{f.price ? f.price.toLocaleString("uk-UA") : "—"}</td>
+                <td className={`${td} text-right font-semibold tabular-nums ${f.stock > 0 ? "text-[#15803d]" : "text-[#c81e1e]"}`}>{f.stock > 0 ? f.stock.toLocaleString("uk-UA") : "немає"}</td>
+                <td className={td}><span className="flex gap-1.5">
+                  <input aria-label={`Кількість: ${f.name}`} inputMode="numeric" value={qty[f.c] ?? String(f.qty || 1)} onChange={(e) => setQty({ ...qty, [f.c]: e.target.value })} className="h-9 w-20 rounded-md border border-[#d5dbe3] px-2 text-[14px] tabular-nums" />
+                  <button onClick={() => add(f)} disabled={!f.price} aria-label={`Додати в кошик: ${f.name}`} className={`h-9 w-9 rounded-md text-[16px] font-bold text-white disabled:opacity-40 ${added === f.c ? "bg-[#16a34a]" : "bg-[#2563eb] hover:bg-[#1d4ed8]"}`}>{added === f.c ? "✓" : "+"}</button>
+                </span></td>
+              </tr>
+            ))}</tbody>
+          </table></div>
         </section>
-      </div>
+      )}
+
+      <form onSubmit={(e) => {
+        e.preventDefault();
+        const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+        fetch("/api/me", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify(f) }).then((r) => { if (r.ok) { signIn({ ...user, ...f }); setSaved(true); } });
+      }} onChange={() => setSaved(false)} className={`${card} mt-3`}>
+        <h2 className="text-[15px] font-bold">Мої дані</h2>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          {([["company", "ФОП / компанія", user.company, "ТОВ «…» або ФОП Іваненко"], ["name", "Контактна особа", user.name, ""], ["phone", "Телефон", user.phone, "+380 67 123 45 67"], ["email", "Email", user.email, "для рахунків і документів"], ["edrpou", "ЄДРПОУ / ІПН", user.edrpou, "для рахунків з ПДВ"], ["city", "Місто", user.city, "Київ"], ["np", "Відділення Нової Пошти", user.np, "№ 25 або адреса для кур'єра"]] as const).map(([k, l, v, ph]) => (
+            <label key={k} className="block"><span className="text-[12.5px] text-[#6b7280]">{l}</span><input name={k} defaultValue={v ?? ""} placeholder={ph} className="mt-1 h-10 w-full rounded-lg border border-[#d5dbe3] px-3 text-[14px] outline-none focus:border-[#2563eb]" /></label>
+          ))}
+        </div>
+        <button className="mt-3 inline-flex h-10 items-center rounded-lg bg-[#2563eb] px-4 text-[14px] font-semibold text-white">{saved ? "Збережено ✓" : "Зберегти"}</button>
+      </form>
     </main>
   );
 }

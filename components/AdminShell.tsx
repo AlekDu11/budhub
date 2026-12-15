@@ -20,8 +20,8 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 }
 
 
-const TABS: { href: string; label: string; badge?: "orders" | "tasks" }[] = [
-  { href: "/admin/customers", label: "Клієнти" },
+const TABS: { href: string; label: string; badge?: "orders" | "tasks"; also?: string }[] = [
+  { href: "/admin/customers", label: "Клієнти", also: "/admin/team" },
   { href: "/admin/orders", label: "Замовлення", badge: "orders" },
   { href: "/admin/invoices", label: "Рахунки" },
   { href: "/admin/analytics", label: "Аналітика" },
@@ -55,7 +55,7 @@ export function AdminShell({ title, sub, actions, back, children }: { title?: st
       <div className="mx-auto max-w-[1400px] px-3 pb-16 pt-3 md:px-4">
         <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Розділи CRM">
           {TABS.map((t) => {
-            const on = path.startsWith(t.href);
+            const on = path.startsWith(t.href) || (!!t.also && path.startsWith(t.also));
             const n = t.badge ? me.badges?.[t.badge] : 0;
             return (
               <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined}
