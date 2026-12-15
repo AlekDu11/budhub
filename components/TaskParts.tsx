@@ -77,7 +77,7 @@ export function NewTask({ to, order, onDone, onCancel }: { to?: number; order?: 
   const [due, setDue] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  const field = "w-full rounded-xl bg-paper px-3.5 text-[15px] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-temper)]";
+  const field = "w-full rounded-lg border border-[#d5dbe3] bg-white px-3.5 text-[15px] outline-none focus:border-[#2563eb]";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,7 +110,7 @@ export function NewTask({ to, order, onDone, onCancel }: { to?: number; order?: 
       </div>
       {err && <p role="alert" className="text-[14px] text-[#B42318]">{err}</p>}
       <div className="flex gap-2">
-        <button disabled={busy} className="h-12 rounded-xl bg-ink px-6 text-[15px] font-semibold text-white disabled:opacity-60">Поставити задачу</button>
+        <button disabled={busy} className="h-10 rounded-lg bg-[#2563eb] px-4 text-[14px] font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-60">Поставити задачу</button>
         {onCancel && <button type="button" onClick={onCancel} className="h-12 rounded-xl px-5 text-[15px] font-semibold text-graphite hover:bg-paper">Скасувати</button>}
       </div>
     </form>

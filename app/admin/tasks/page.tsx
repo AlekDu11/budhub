@@ -20,7 +20,7 @@ function Tasks() {
 
   return (
     <AdminShell title="Задачі" sub="Ставте задачі собі й одне одному. Кружечок зліва — позначити виконаною."
-      actions={!adding && <button onClick={() => setAdding(true)} className="h-12 rounded-xl bg-ink px-5 text-[15px] font-semibold text-white hover:bg-graphite">+ Нова задача</button>}>
+      actions={!adding && <button onClick={() => setAdding(true)} className="h-10 rounded-lg bg-[#2563eb] px-4 text-[14px] font-semibold text-white hover:bg-[#1d4ed8]">+ Нова задача</button>}>
       {adding && (
         <Panel title="Нова задача" className="mb-4 max-w-[720px]">
           <NewTask onDone={async () => { setAdding(false); await changed(); }} onCancel={() => setAdding(false)} />

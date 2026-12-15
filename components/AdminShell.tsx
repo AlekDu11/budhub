@@ -41,14 +41,14 @@ export function AdminShell({ title, sub, actions, back, children }: { title?: st
   const name = me.staff.name || (me.staff.tg_user ? `@${me.staff.tg_user}` : "Без імені");
 
   return (
-    <div className="crm min-h-screen bg-[#f4f6f9] text-[#1f2937]">
+    <div className="crm min-h-screen overflow-x-hidden bg-[#f4f6f9] text-[#1f2937]">
       <header className="sticky top-0 z-20 border-b border-[#e3e8ef] bg-white">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-2 px-3 py-2.5 md:px-4">
-          <Link href="/admin/orders" className="mr-auto text-[17px] font-bold">DIYA TORG · CRM</Link>
+          <Link href="/admin/orders" className="mr-auto text-[16px] font-bold md:text-[17px]">DIYA TORG · CRM</Link>
           <a href="/catalog" target="_blank" rel="noreferrer" className={btnOut}>Каталог</a>
           <Link href="/cabinet" className={btnOut}>Кабінет</Link>
           <Link href="/admin/orders" className={`${btnOut} ring-2 ring-[#2563eb]`}>Адмінка</Link>
-          <span className="px-1 text-[14px] text-[#6b7280]">{name}</span>
+          <span className="hidden px-1 text-[14px] text-[#6b7280] sm:inline">{name}</span>
           <button onClick={async () => { await fetch("/api/logout", { method: "POST" }).catch(() => {}); window.location.href = "/"; }} className={btnOut}>Вийти</button>
         </div>
       </header>

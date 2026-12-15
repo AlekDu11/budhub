@@ -30,8 +30,11 @@ function Orders() {
   const all = ids.length > 0 && ids.every((i) => sel.includes(i));
 
   const run = async (body: Record<string, unknown>, done: string) => {
-    try { await send("/api/admin/orders", { ids: sel, ...body }, "POST"); setSel([]); await reload(); refresh(); setMsg(done); }
-    catch { setMsg("Не вдалося. Спробуйте ще раз."); }
+    try {
+      const r = (await send("/api/admin/orders", { ids: sel, ...body }, "POST")) as { kept?: number };
+      setSel([]); await reload(); refresh();
+      setMsg(r.kept ? `${done}. ${r.kept} замовл. з відгуками покупців залишено` : done);
+    } catch (e) { setMsg(e === 400 && body.delete ? "Ці замовлення мають відгуки покупців — їх не можна видалити" : "Не вдалося. Спробуйте ще раз."); }
   };
 
   return (

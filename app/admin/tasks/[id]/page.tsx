@@ -51,15 +51,15 @@ export default function TaskPage({ params }: { params: Promise<{ id: string }> }
             <Panel title="Опис" action={!edit && <button onClick={() => setEdit(true)} className="text-[14px] font-semibold text-temper hover:underline">Редагувати</button>}>
               {edit ? (
                 <div className="space-y-3">
-                  <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Назва задачі" className="h-12 w-full rounded-xl bg-paper px-3.5 text-[16px] font-medium outline-none focus:shadow-[inset_0_0_0_2px_var(--color-temper)]" />
-                  <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={5} aria-label="Подробиці" className="w-full resize-y rounded-xl bg-paper p-3.5 text-[15px] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-temper)]" />
+                  <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Назва задачі" className="h-12 w-full rounded-lg border border-[#d5dbe3] bg-white px-3.5 text-[16px] font-medium outline-none focus:border-[#2563eb]" />
+                  <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={5} aria-label="Подробиці" className="w-full resize-y rounded-lg border border-[#d5dbe3] bg-white p-3.5 text-[15px] outline-none focus:border-[#2563eb]" />
                   <div className="flex gap-2">
-                    <button onClick={async () => { await save({ title, body }, "Збережено"); setEdit(false); }} className="h-11 rounded-xl bg-ink px-5 text-[15px] font-semibold text-white">Зберегти</button>
+                    <button onClick={async () => { await save({ title, body }, "Збережено"); setEdit(false); }} className="h-10 rounded-lg bg-[#2563eb] px-4 text-[14px] font-semibold text-white hover:bg-[#1d4ed8]">Зберегти</button>
                     <button onClick={() => setEdit(false)} className="h-11 rounded-xl px-4 text-[15px] font-semibold text-graphite hover:bg-paper">Скасувати</button>
                   </div>
                 </div>
               ) : t.body ? <p className="whitespace-pre-line text-[15.5px] leading-relaxed">{t.body}</p> : <p className="text-[15px] text-mist">Подробиць немає.</p>}
-              {t.order_id && <Link href={`/admin/orders/${t.order_id}`} className="mt-4 inline-flex h-10 items-center rounded-xl bg-paper px-4 text-[14.5px] font-semibold hover:bg-rule-soft">Відкрити замовлення №{t.order_id}</Link>}
+              {t.order_id && <Link href={`/admin/orders/${t.order_id}`} className="mt-4 inline-flex h-10 items-center rounded-lg border border-[#d5dbe3] bg-white px-4 text-[14.5px] font-semibold hover:bg-rule-soft">Відкрити замовлення №{t.order_id}</Link>}
             </Panel>
 
             <Panel title={`Коментарі${data.comments.length ? ` · ${data.comments.length}` : ""}`}>
@@ -79,8 +79,8 @@ export default function TaskPage({ params }: { params: Promise<{ id: string }> }
               <form onSubmit={comment} className="flex gap-2">
                 <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="Написати коментар…" aria-label="Коментар"
                   onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) comment(e); }}
-                  className="min-w-0 flex-1 resize-y rounded-xl bg-paper p-3 text-[15px] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-temper)]" />
-                <button disabled={!text.trim()} className="h-11 self-end rounded-xl bg-ink px-5 text-[15px] font-semibold text-white disabled:opacity-40">Надіслати</button>
+                  className="min-w-0 flex-1 resize-y rounded-lg border border-[#d5dbe3] bg-white p-3 text-[15px] outline-none focus:border-[#2563eb]" />
+                <button disabled={!text.trim()} className="h-10 self-end rounded-lg bg-[#2563eb] px-4 text-[14px] font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-40">Надіслати</button>
               </form>
             </Panel>
           </div>
@@ -101,12 +101,12 @@ export default function TaskPage({ params }: { params: Promise<{ id: string }> }
                 <span><span className="block text-[15px] font-semibold">{t.assignee_name || "—"}</span><span className="text-[13px] text-graphite">{t.assignee_title}</span></span>
               </Link>
               <label htmlFor="tk-who" className="mt-4 block text-[13.5px] text-graphite">Передати іншому</label>
-              <select id="tk-who" value={t.assignee} onChange={(e) => save({ assignee: Number(e.target.value) }, "Задачу передано")} className="mt-1 h-11 w-full rounded-xl bg-paper px-3 text-[15px]">
+              <select id="tk-who" value={t.assignee} onChange={(e) => save({ assignee: Number(e.target.value) }, "Задачу передано")} className="mt-1 h-11 w-full rounded-lg border border-[#d5dbe3] bg-white px-3 text-[15px]">
                 {team.map((m) => <option key={m.id} value={m.id}>{m.name || "Без імені"}{m.title ? ` — ${m.title}` : ""}</option>)}
               </select>
               <label htmlFor="tk-due" className="mt-4 block text-[13.5px] text-graphite">Термін</label>
               <div className="mt-1 flex items-center gap-2">
-                <input id="tk-due" type="date" value={t.due ?? ""} onChange={(e) => save({ due: e.target.value }, e.target.value ? "Термін змінено" : "Термін прибрано")} className="h-11 flex-1 rounded-xl bg-paper px-3 text-[15px]" />
+                <input id="tk-due" type="date" value={t.due ?? ""} onChange={(e) => save({ due: e.target.value }, e.target.value ? "Термін змінено" : "Термін прибрано")} className="h-11 flex-1 rounded-lg border border-[#d5dbe3] bg-white px-3 text-[15px]" />
                 <Due due={t.due} done={t.status === "done"} />
               </div>
             </Panel>
