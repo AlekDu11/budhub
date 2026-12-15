@@ -1,4 +1,5 @@
 "use client";
+import { FEATURED_COVER, featuredRank } from "@/lib/featured";
 import { itemHref } from "@/lib/seo";
 import { openCallback } from "@/lib/leadStore";
 import Link from "next/link";
@@ -49,11 +50,12 @@ let coversCache: Promise<Record<string, Record<string, string>>> | null = null;
 /** Cover photo of every section and subcategory: its most popular product that has a photo. */
 export function useCovers() {
   const [c, setC] = useState<Record<string, Record<string, string>>>({});
+  const { get } = useMedia();
   useEffect(() => {
     coversCache ??= fetch("/data/covers.json").then((r) => r.json()).catch(() => ({}));
     coversCache.then(setC);
   }, []);
-  return (d: string, sub = "_") => c[d]?.[sub] ?? "";
+  return (d: string, sub = "_") => { const f = FEATURED_COVER[d]?.[sub]; return (f && get(f)?.i[0]) || c[d]?.[sub] || ""; };
 }
 
 /** A catalog section as a card with the photo of its most popular product. */
@@ -207,7 +209,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     if (!items) return [];
     const s = q.trim().toLowerCase();
     const r = items.filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!onlyPhoto || !!get(it.c)) && (!s || (it.n + " " + it.d + " " + it.c).toLowerCase().includes(s)));
-    if (sort === "pop") r.sort((a, b) => Number(!!get(b.c)) - Number(!!get(a.c)) || b.w - a.w || b.q - a.q);
+    if (sort === "pop") r.sort((a, b) => featuredRank(a.c) - featuredRank(b.c) || Number(!!get(b.c)) - Number(!!get(a.c)) || b.w - a.w || b.q - a.q);
     const pr = (x: Item) => x.sp || x.p || 1e12;
     if (sort === "cheap") r.sort((a, b) => pr(a) - pr(b));
     if (sort === "dear") r.sort((a, b) => (b.sp || b.p) - (a.sp || a.p));

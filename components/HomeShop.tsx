@@ -1,4 +1,5 @@
 "use client";
+import { featuredRank } from "@/lib/featured";
 import Link from "next/link";
 import { useState } from "react";
 import { useList, useItems, useMedia, ItemRail, Card, CatCard, type Item } from "./RealCatalog";
@@ -48,7 +49,7 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
   const byPhoto = (xs: { it: Item; d: TechId }[] | null, n: number, min = 0) => (xs ?? []).filter((x) => x.it.p >= min).sort((a, b) => photo(b.it) - photo(a.it)).slice(0, n);
 
   if (part === "top") {
-    const pop = (items ?? []).filter((x) => x.q > 0).sort((a, b) => photo(b) - photo(a) || b.w - a.w).slice(0, 12).map((it) => ({ it, d: tabs[tab].id }));
+    const pop = (items ?? []).filter((x) => x.q > 0).sort((a, b) => featuredRank(a.c) - featuredRank(b.c) || photo(b) - photo(a) || b.w - a.w).slice(0, 12).map((it) => ({ it, d: tabs[tab].id }));
     return (
       <>
         <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14">
