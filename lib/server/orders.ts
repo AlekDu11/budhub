@@ -23,7 +23,7 @@ export async function updateOrder(id: number, ch: Change, actor: string, from: "
   const ttn = ch.ttn !== undefined ? ch.ttn.replace(/\s/g, "").slice(0, 20) : cur.ttn;
   // a new TTN means the parcel went out
   let status = ch.status ?? cur.status;
-  if (ch.ttn && ttn && ttn !== cur.ttn && !ch.status && ["new", "confirmed", "invoiced", "paid"].includes(cur.status)) status = "shipped";
+  if (ch.ttn && ttn && ttn !== cur.ttn && !ch.status && ["new", "confirmed", "work", "invoiced", "paid"].includes(cur.status)) status = "shipped";
   if (status !== "new" && !STATUS.some(([k]) => k === status)) return null;
 
   await q`update orders set status = ${status}, ttn = ${ttn}, manager_note = coalesce(${ch.note ?? null}, manager_note), updated_at = now() where id = ${id}`;

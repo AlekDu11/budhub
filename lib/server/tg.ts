@@ -30,10 +30,9 @@ export async function notify(text: string, markup?: unknown): Promise<number> {
 /** Order statuses: what managers press in the chat and what the customer sees. */
 export const STATUS: [string, string, string][] = [
   ["confirmed", "✅ Підтверджено", "Ваше замовлення №{id} підтверджено менеджером."],
-  ["invoiced", "🧾 Рахунок", "До замовлення №{id} виставлено рахунок. Деталі — в кабінеті на diyatorg.com."],
-  ["paid", "💳 Оплачено", "Оплату за замовлення №{id} отримано, дякуємо!"],
+  ["work", "🛠 В роботі", "Замовлення №{id} в роботі — збираємо товар."],
   ["shipped", "🚚 Відправлено", "Замовлення №{id} відправлено.{ttn}"],
-  ["done", "✔️ Отримано", "Замовлення №{id} отримано. Дякуємо за покупку в DIYA TORG!"],
+  ["done", "✔️ Виконано", "Замовлення №{id} виконано. Дякуємо за покупку в DIYA TORG!"],
   ["cancelled", "✖️ Скасовано", "Замовлення №{id} скасовано. Якщо це помилка — напишіть нам."],
 ];
 export const orderKeyboard = (id: number, current = "new") => ({

@@ -96,7 +96,7 @@ export default function TaskPage({ params }: { params: Promise<{ id: string }> }
               {t.done_at && t.status === "done" && <p className="mt-3 text-[13.5px] text-graphite">Виконано {when(t.done_at)}</p>}
             </Panel>
             <Panel title="Хто робить">
-              <Link href={`/admin/team/${t.assignee}`} className="flex items-center gap-3 hover:text-temper">
+              <Link href={`/admin/customers/${t.assignee}`} className="flex items-center gap-3 hover:text-temper">
                 <Avatar name={t.assignee_name} />
                 <span><span className="block text-[15px] font-semibold">{t.assignee_name || "—"}</span><span className="text-[13px] text-graphite">{t.assignee_title}</span></span>
               </Link>

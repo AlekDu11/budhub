@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
-import { AdminShell, Panel, Pill, Toast, useStaff } from "@/components/AdminShell";
+import { AdminShell, Panel, Pill, Toast, useStaff, btn, btnOut, inp } from "@/components/AdminShell";
 import { TaskRow, NewTask, type Task } from "@/components/TaskParts";
-import { useApi, money, when, statusOf, ORDER_STATUS, telHref, send } from "@/lib/crm";
-import { GoodsEditor, DocsPanel } from "@/components/OrderDocs";
+import { useApi, when, statusOf, ORDER_STATUS, send } from "@/lib/crm";
+import { GoodsEditor, DocsPanel, DocButtons, short } from "@/components/OrderDocs";
 import type { Buyer } from "@/lib/docs";
 
 type Line = { c: string; name: string; price: number; qty: number; disc?: number; img?: string };
@@ -36,77 +36,61 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
   const c = data?.customer;
   const st = o ? statusOf(o.status) : null;
 
+  const repeat = async () => {
+    if (!confirm("Створити нове замовлення з тими самими товарами?")) return;
+    const r = await fetch(`/api/admin/orders/${id}/repeat`, { method: "POST" }).then((x) => x.json()).catch(() => null);
+    if (r?.id) window.location.href = `/admin/orders/${r.id}`; else setMsg("Не вдалося повторити замовлення");
+  };
+
   return (
-    <AdminShell title={`Замовлення №${id}`} back={{ href: "/admin/orders", label: "Усі замовлення" }}
-      sub={o ? `${when(o.at)} · ${money(o.total)}` : undefined}
-      actions={st && <Pill tone={`${st.tone} !text-[14px] !px-3.5 !py-1.5`}>{st.t}</Pill>}>
-      {!o ? <div className="h-64 animate-pulse rounded-[20px] bg-rule-soft" /> : (
-        <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
-          <div className="space-y-4">
-            <Panel title="Статус замовлення">
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <AdminShell title={`Замовлення №${id}`} back={{ href: "/admin/orders", label: "Замовлення" }}
+      sub={o ? short(o.at) : undefined}
+      actions={o && <span className="flex flex-wrap items-center gap-2">{st && <Pill tone={st.tone}>{st.t}</Pill>}<DocButtons id={o.id} big /><button onClick={repeat} className={btnOut}>Повторити замовлення</button></span>}>
+      {!o ? <div className="h-64 animate-pulse rounded-lg bg-white" /> : (
+        <div className="space-y-3">
+          <Panel title="Клієнт">
+            {c ? <Link href={`/admin/customers/${c.id}`} className="font-bold text-[#2563eb] hover:underline">{c.company || c.name}</Link> : <b>{o.name}</b>}
+            <p className="text-[13.5px] text-[#6b7280]">{[c?.company ? c.name || o.name : "", o.phone, c?.tg_user ? `@${c.tg_user}` : ""].filter(Boolean).join(" · ")}</p>
+            <p className="mt-1 text-[13.5px] text-[#6b7280]">{[o.delivery, o.city, o.pay].filter(Boolean).join(" · ")}{o.note ? ` · «${o.note}»` : ""}</p>
+          </Panel>
+
+          <GoodsEditor id={o.id} lines={o.lines} onSaved={async () => { await reload(); refresh(); }} say={setMsg} />
+
+          <div className="grid gap-3 lg:grid-cols-2">
+            <Panel title="Статус">
+              <div className="flex flex-wrap gap-2">
                 {ORDER_STATUS.map((s) => (
-                  <button key={s.k} disabled={!!busy} onClick={() => s.k !== o.status && save({ status: s.k }, s.k, `Статус: ${s.t}`)} aria-pressed={s.k === o.status}
-                    className={`rounded-xl px-3 py-2.5 text-left text-[14px] leading-tight transition ${s.k === o.status ? `${s.tone} font-semibold ring-2 ring-ink` : "bg-paper text-ink hover:bg-rule-soft"} ${busy === s.k ? "opacity-60" : ""}`}>
-                    {s.t}<span className={`mt-0.5 block text-[12px] font-normal ${s.k === o.status ? "opacity-80" : "text-mist"}`}>{s.hint}</span>
-                  </button>
+                  <button key={s.k} disabled={!!busy} onClick={() => s.k !== st?.k && save({ status: s.k }, s.k, `Статус: ${s.t}`)} aria-pressed={s.k === st?.k}
+                    className={`h-9 rounded-lg px-3 text-[13.5px] font-medium ${s.k === st?.k ? "bg-[#2563eb] text-white" : "border border-[#d5dbe3] bg-white hover:border-[#2563eb]"}`}>{s.t}</button>
                 ))}
               </div>
-              <p className="mt-3 text-[13.5px] text-graphite">
-                {c?.tg ? "Покупець отримає повідомлення про новий статус у Telegram." : "Покупець оформив замовлення без Telegram — повідомте його телефоном."}
-                {" "}Зміну видно і в Telegram-групі замовлень.
-              </p>
-            </Panel>
-
-            <Panel title="ТТН Нової Пошти">
-              <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); save({ ttn }, "ttn", ttn ? "ТТН збережено" : "ТТН прибрано"); }}>
-                <input value={ttn} onChange={(e) => setTtn(e.target.value)} inputMode="numeric" placeholder="20450000000000" aria-label="Номер ТТН"
-                  className="h-12 min-w-[200px] flex-1 rounded-xl bg-paper px-4 text-[16px] tabular-nums outline-none focus:shadow-[inset_0_0_0_2px_var(--color-temper)]" />
-                <button disabled={!!busy || ttn.replace(/\s/g, "") === o.ttn} className="h-12 rounded-xl bg-ink px-5 text-[15px] font-semibold text-white disabled:opacity-40">Зберегти ТТН</button>
+              <p className="mt-2 text-[13px] text-[#6b7280]">{c?.tg ? "Клієнт отримає новий статус у Telegram." : "Клієнт без Telegram — повідомте телефоном."}</p>
+              <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); save({ ttn }, "ttn", ttn ? "ТТН збережено" : "ТТН прибрано"); }}>
+                <input value={ttn} onChange={(e) => setTtn(e.target.value)} inputMode="numeric" placeholder="ТТН Нової Пошти" aria-label="Номер ТТН" className={`${inp} flex-1 tabular-nums`} />
+                <button disabled={!!busy || ttn.replace(/\s/g, "") === o.ttn} className={btn}>Зберегти ТТН</button>
               </form>
-              <p className="mt-2 text-[13px] text-graphite">Після збереження ТТН статус сам стане «Відправлено», а покупець отримає номер.</p>
             </Panel>
-
-            <GoodsEditor id={o.id} lines={o.lines} onSaved={async () => { await reload(); refresh(); }} say={setMsg} />
+            <DocsPanel id={o.id} o={o} onSaved={reload} say={setMsg} />
           </div>
 
-          <div className="space-y-4">
-            <DocsPanel id={o.id} o={o} onSaved={reload} say={setMsg} />
-
-            <Panel title="Покупець">
-              <p className="text-[16px] font-semibold">{o.name}</p>
-              <a href={telHref(o.phone)} className="mt-1 inline-flex h-10 items-center gap-2 rounded-xl bg-temper-soft px-4 text-[15px] font-semibold tabular-nums text-temper-deep hover:brightness-95">📞 {o.phone}</a>
-              {c?.tg_user && <a href={`https://t.me/${c.tg_user}`} target="_blank" rel="noreferrer" className="ml-2 inline-flex h-10 items-center rounded-xl bg-paper px-4 text-[15px] font-semibold hover:bg-rule-soft">@{c.tg_user}</a>}
-              <dl className="mt-4 space-y-2.5 text-[14.5px]">
-                <Row k="Доставка" v={[o.delivery, o.city].filter(Boolean).join(", ")} />
-                <Row k="Оплата" v={o.pay} />
-                {o.note && <Row k="Коментар покупця" v={o.note} />}
-                {c && <Row k="Історія" v={`${c.orders} замовл. на ${money(c.spent)}${c.b2b ? " · B2B" : ""}${c.discount ? ` · знижка ${c.discount}%` : ""}`} />}
-              </dl>
-              {c ? <Link href={`/admin/customers/${c.id}`} className="mt-4 inline-block text-[14px] font-semibold text-temper hover:underline">Картка клієнта</Link>
-                : <p className="mt-4 text-[13px] text-mist">Замовлення без входу на сайт.</p>}
+          <div className="grid gap-3 lg:grid-cols-3">
+            <Panel title="Внутрішня нотатка (клієнт не бачить)">
+              <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className={`${inp} h-auto w-full resize-y py-2`} />
+              <button disabled={!!busy || note === o.manager_note} onClick={() => save({ note }, "note", "Нотатку збережено")} className={`${btn} mt-2`}>Зберегти</button>
             </Panel>
-
             <OrderTasks id={Number(id)} />
-
-            <Panel title="Коментар для команди">
-              <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="Видно тільки команді. Наприклад: домовились про доставку в п'ятницю"
-                className="w-full resize-y rounded-xl bg-paper p-3 text-[15px] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-temper)]" />
-              <button disabled={!!busy || note === o.manager_note} onClick={() => save({ note }, "note", "Коментар збережено")} className="mt-2 h-11 rounded-xl bg-ink px-5 text-[15px] font-semibold text-white disabled:opacity-40">Зберегти коментар</button>
-            </Panel>
-
             <Panel title="Історія">
               {data.events.length ? (
-                <ol className="space-y-3">
+                <ol className="space-y-2">
                   {data.events.map((e, i) => (
-                    <li key={i} className="text-[14px] leading-snug">
-                      <span className="font-medium">{e.kind === "note" ? "Коментар" : e.kind === "created" ? "Створено" : e.text}</span>
-                      {e.kind === "note" && <span className="block text-graphite">«{e.text}»</span>}
-                      <span className="block text-[12.5px] text-mist">{e.actor} · {when(e.at)}</span>
+                    <li key={i} className="text-[13.5px] leading-snug">
+                      <span className="font-medium">{e.kind === "note" ? "Нотатка" : e.kind === "created" ? "Створено" : e.text}</span>
+                      {e.kind === "note" && <span className="block text-[#6b7280]">«{e.text}»</span>}
+                      <span className="block text-[12px] text-[#9ca3af]">{e.actor} · {when(e.at)}</span>
                     </li>
                   ))}
                 </ol>
-              ) : <p className="text-[14px] text-graphite">Змін ще не було.</p>}
+              ) : <p className="text-[13.5px] text-[#6b7280]">Змін ще не було.</p>}
             </Panel>
           </div>
         </div>
@@ -116,10 +100,6 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
   );
 }
 
-function Row({ k, v }: { k: string; v: string }) {
-  return <div><dt className="text-[12.5px] text-mist">{k}</dt><dd className="font-medium">{v || "—"}</dd></div>;
-}
-
 /** Tasks about this order: «передзвонити», «виставити рахунок»… */
 function OrderTasks({ id }: { id: number }) {
   const { refresh } = useStaff();
@@ -127,10 +107,10 @@ function OrderTasks({ id }: { id: number }) {
   const [adding, setAdding] = useState(false);
   const changed = async () => { await reload(); refresh(); };
   return (
-    <Panel title="Задачі по замовленню" action={!adding && <button onClick={() => setAdding(true)} className="text-[14px] font-semibold text-temper hover:underline">+ Задача</button>}>
+    <Panel title="Задачі по замовленню" action={!adding && <button onClick={() => setAdding(true)} className="text-[13.5px] font-semibold text-[#2563eb] hover:underline">+ Задача</button>}>
       {adding ? <NewTask order={id} onDone={async () => { setAdding(false); await changed(); }} onCancel={() => setAdding(false)} />
         : data?.tasks.length ? <ul className="-my-3 divide-y divide-rule-soft">{data.tasks.map((t) => <TaskRow key={t.id} t={t} onChange={changed} />)}</ul>
-        : <p className="text-[14px] text-graphite">Наприклад: «передзвонити щодо доставки» або «виставити рахунок» — з відповідальним і терміном.</p>}
+        : <p className="text-[13.5px] text-[#6b7280]">Наприклад: «передзвонити щодо доставки» — з відповідальним і терміном.</p>}
     </Panel>
   );
 }

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { Logo } from "./Header";
-import { Ico, I } from "./Icons";
 import { LoginOptions } from "./LoginOptions";
 import { useApi } from "@/lib/crm";
 
@@ -20,74 +19,91 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   return <MeCtx.Provider value={{ me: data, staff: data?.state === "ok" ? data.staff ?? null : null, refresh: reload }}>{children}</MeCtx.Provider>;
 }
 
-const ICON = {
-  overview: "M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z",
-  orders: I.cart,
-  leads: I.phone,
-  customers: I.user,
-  reviews: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",
-  tasks: "M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9",
-  team: "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
-};
 
-export function AdminShell({ title, sub, actions, back, children }: { title: string; sub?: string; actions?: React.ReactNode; back?: { href: string; label: string }; children: React.ReactNode }) {
+const TABS: { href: string; label: string; badge?: "orders" | "tasks" }[] = [
+  { href: "/admin/customers", label: "Клієнти" },
+  { href: "/admin/orders", label: "Замовлення", badge: "orders" },
+  { href: "/admin/invoices", label: "Рахунки" },
+  { href: "/admin/analytics", label: "Аналітика" },
+  { href: "/admin/categories", label: "Категорії" },
+  { href: "/admin/warehouses", label: "Склади" },
+  { href: "/admin/import", label: "Імпорт" },
+  { href: "/admin/tasks", label: "Задачі", badge: "tasks" },
+];
+
+/** CRM frame in the style of the team's optbudtorg admin: a white top bar, a row of section buttons, plain tables. */
+export function AdminShell({ title, sub, actions, back, children }: { title?: string; sub?: string; actions?: React.ReactNode; back?: { href: string; label: string }; children: React.ReactNode }) {
   const path = usePathname();
   const { me } = useContext(MeCtx);
 
-  if (!me) return <div className="min-h-screen bg-paper" aria-busy="true" />;
+  if (!me) return <div className="crm min-h-screen bg-[#f4f6f9]" aria-busy="true" />;
   if (me.state !== "ok" || !me.staff) return <Gate state={me.state} claimable={!!me.claimable} />;
-
-  const owner = me.staff.role === "owner";
-  const items: { href: string; label: string; icon: string; badge?: number }[] = [
-    { href: "/admin", label: "Огляд", icon: ICON.overview },
-    { href: "/admin/orders", label: "Замовлення", icon: ICON.orders, badge: me.badges?.orders },
-    { href: "/admin/leads", label: "Заявки", icon: ICON.leads, badge: me.badges?.leads },
-    { href: "/admin/tasks", label: "Задачі", icon: ICON.tasks, badge: me.badges?.tasks },
-    { href: "/admin/customers", label: "Клієнти", icon: ICON.customers },
-    { href: "/admin/reviews", label: "Відгуки", icon: ICON.reviews },
-    { href: "/admin/team", label: "Команда", icon: ICON.team },
-  ];
-  const active = (h: string) => (h === "/admin" ? path === h : path.startsWith(h));
+  const name = me.staff.name || (me.staff.tg_user ? `@${me.staff.tg_user}` : "Без імені");
 
   return (
-    <>
-      <div className="flex min-h-screen flex-col bg-paper lg:flex-row">
-        <aside className="sticky top-0 z-20 border-b border-rule bg-card lg:h-screen lg:w-[244px] lg:flex-none lg:border-b-0 lg:border-r">
-          <div className="flex items-center justify-between px-4 pt-3 lg:block lg:px-5 lg:pt-6">
-            <Logo />
-            <span className="rounded-full bg-ink px-2.5 py-1 text-[12px] font-semibold text-white lg:mt-3 lg:inline-block">CRM</span>
-          </div>
-          <nav className="flex gap-1 overflow-x-auto px-3 py-2 lg:mt-5 lg:flex-col lg:px-3 lg:py-0" aria-label="Розділи CRM">
-            {items.map((i) => (
-              <Link key={i.href} href={i.href} aria-current={active(i.href) ? "page" : undefined}
-                className={`flex flex-none items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] ${active(i.href) ? "bg-ink font-semibold text-white" : "text-graphite hover:bg-paper hover:text-ink"}`}>
-                <Ico d={i.icon} className="h-[18px] w-[18px] flex-none" />
-                <span className="whitespace-nowrap">{i.label}</span>
-                {!!i.badge && <span className={`ml-auto rounded-full px-2 py-0.5 text-[12px] font-bold tabular-nums ${active(i.href) ? "bg-white text-ink" : "bg-warn-soft text-warn"}`}>{i.badge}</span>}
+    <div className="crm min-h-screen bg-[#f4f6f9] text-[#1f2937]">
+      <header className="sticky top-0 z-20 border-b border-[#e3e8ef] bg-white">
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-2 px-3 py-2.5 md:px-4">
+          <Link href="/admin/orders" className="mr-auto text-[17px] font-bold">DIYA TORG · CRM</Link>
+          <a href="/catalog" target="_blank" rel="noreferrer" className={btnOut}>Каталог</a>
+          <Link href="/cabinet" className={btnOut}>Кабінет</Link>
+          <Link href="/admin/orders" className={`${btnOut} ring-2 ring-[#2563eb]`}>Адмінка</Link>
+          <span className="px-1 text-[14px] text-[#6b7280]">{name}</span>
+          <button onClick={async () => { await fetch("/api/logout", { method: "POST" }).catch(() => {}); window.location.href = "/"; }} className={btnOut}>Вийти</button>
+        </div>
+      </header>
+      <div className="mx-auto max-w-[1400px] px-3 pb-16 pt-3 md:px-4">
+        <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Розділи CRM">
+          {TABS.map((t) => {
+            const on = path.startsWith(t.href);
+            const n = t.badge ? me.badges?.[t.badge] : 0;
+            return (
+              <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined}
+                className={`flex h-10 flex-none items-center gap-1.5 rounded-lg px-3.5 text-[14px] font-medium ${on ? "bg-[#2563eb] text-white" : "border border-[#d5dbe3] bg-white hover:border-[#2563eb] hover:text-[#2563eb]"}`}>
+                {t.label}{!!n && <span className={`rounded-full px-1.5 text-[12px] font-bold ${on ? "bg-white text-[#2563eb]" : "bg-[#fde8e8] text-[#c81e1e]"}`}>{n}</span>}
               </Link>
-            ))}
-          </nav>
-          <div className="mx-3 mt-8 hidden rounded-2xl bg-paper p-4 text-[13.5px] leading-relaxed text-graphite lg:block">
-            <Link href={`/admin/team/${me.staff.id}`} className="font-semibold text-ink hover:text-temper">{me.staff.name || (me.staff.tg_user ? `@${me.staff.tg_user}` : "Без імені")}</Link>
-            <div>{me.staff.title || (owner ? "Власник" : "Менеджер")}</div>
-            <Link href={`/admin/team/${me.staff.id}`} className="mt-3 block font-medium text-temper hover:underline">Мій профіль</Link>
-            <Link href="/" className="mt-1 block font-medium text-temper hover:underline">Відкрити сайт</Link>
-            <Link href="/cabinet" className="mt-1 block font-medium text-temper hover:underline">Мій кабінет</Link>
-          </div>
-        </aside>
-        <main className="min-w-0 flex-1 px-4 pb-16 pt-6 md:px-8 lg:px-10 lg:pt-8">
-          {back && <Link href={back.href} className="mb-3 inline-flex items-center gap-1 text-[14px] font-medium text-graphite hover:text-ink"><Ico d="M15 18l-6-6 6-6" className="h-4 w-4" />{back.label}</Link>}
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="min-w-0">
-              <h1 className="font-display text-[clamp(26px,3vw,34px)] font-semibold tracking-[-0.03em]">{title}</h1>
-              {sub && <p className="mt-1 text-[15px] text-graphite">{sub}</p>}
+            );
+          })}
+        </nav>
+        {back && <Link href={back.href} className="mt-3 inline-block text-[13.5px] text-[#2563eb] hover:underline">← {back.label}</Link>}
+        {(title || actions) && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+              {title && <h1 className="text-[22px] font-bold">{title}</h1>}
+              {sub && <span className="text-[14px] text-[#6b7280]">{sub}</span>}
             </div>
             {actions}
           </div>
-          <div className="mt-6">{children}</div>
-        </main>
+        )}
+        <div className="mt-3">{children}</div>
       </div>
-    </>
+    </div>
+  );
+}
+
+// ——— the optbudtorg look: blue buttons, outlined small buttons, light-blue table heads ———
+export const btn = "inline-flex h-10 items-center justify-center rounded-lg bg-[#2563eb] px-4 text-[14px] font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-50";
+export const btnOut = "inline-flex h-9 items-center justify-center rounded-lg border border-[#d5dbe3] bg-white px-3 text-[13.5px] font-medium text-[#2563eb] hover:border-[#2563eb] disabled:opacity-50";
+export const btnRed = "inline-flex h-9 items-center justify-center rounded-lg bg-[#dc2626] px-3 text-[13.5px] font-semibold text-white hover:bg-[#b91c1c] disabled:opacity-50";
+export const inp = "h-10 rounded-lg border border-[#d5dbe3] bg-white px-3 text-[14px] outline-none focus:border-[#2563eb]";
+export const th = "bg-[#e8f0fb] px-3 py-2.5 text-left text-[12.5px] font-semibold text-[#374151]";
+export const td = "border-t border-[#edf1f5] px-3 py-2.5 align-top";
+
+/** A white table card. */
+export function Table({ head, children, className = "" }: { head: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`overflow-x-auto rounded-lg border border-[#dde3ea] bg-white ${className}`}>
+      <table className="w-full border-collapse text-[14px]"><thead><tr>{head}</tr></thead><tbody>{children}</tbody></table>
+    </div>
+  );
+}
+
+/** Number tiles: «6 замовлень», «897 455,65 ₴ загальна сума»… */
+export function Stats({ items }: { items: [string, string][] }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:[grid-template-columns:repeat(auto-fit,minmax(170px,1fr))]">
+      {items.map(([v, k]) => <div key={k} className="rounded-lg border border-[#dde3ea] bg-white px-3.5 py-3"><div className="text-[20px] font-bold tabular-nums">{v}</div><div className="text-[12.5px] text-[#6b7280]">{k}</div></div>)}
+    </div>
   );
 }
 
@@ -128,24 +144,24 @@ function Gate({ state, claimable }: { state: Me["state"]; claimable: boolean }) 
   );
 }
 
-/** Small white panel used across the CRM screens. */
+/** White card with an optional bold title. */
 export function Panel({ title, action, children, className = "" }: { title?: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-[20px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] ${className}`}>
-      {(title || action) && <div className="mb-4 flex items-center justify-between gap-3">{title && <h2 className="font-display text-[17px] font-semibold">{title}</h2>}{action}</div>}
+    <section className={`rounded-lg border border-[#dde3ea] bg-white p-4 ${className}`}>
+      {(title || action) && <div className="mb-3 flex items-center justify-between gap-3">{title && <h2 className="text-[15px] font-bold">{title}</h2>}{action}</div>}
       {children}
     </section>
   );
 }
 
-/** Segmented filter with counters. */
+/** Row of filter buttons with counters. */
 export function Tabs({ value, onChange, items }: { value: string; onChange: (v: string) => void; items: { k: string; t: string; n?: number }[] }) {
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-2xl bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)]" role="tablist">
+    <div className="flex flex-wrap gap-2" role="tablist">
       {items.map((i) => (
         <button key={i.k} role="tab" aria-selected={value === i.k} onClick={() => onChange(i.k)}
-          className={`flex h-10 flex-none items-center gap-2 rounded-xl px-3.5 text-[14.5px] font-medium ${value === i.k ? "bg-ink text-white" : "text-graphite hover:bg-paper hover:text-ink"}`}>
-          {i.t}{i.n !== undefined && <span className={`tabular-nums text-[13px] ${value === i.k ? "text-white/70" : "text-mist"}`}>{i.n}</span>}
+          className={`h-9 rounded-lg px-3 text-[13.5px] font-medium ${value === i.k ? "bg-[#2563eb] text-white" : "border border-[#d5dbe3] bg-white hover:border-[#2563eb]"}`}>
+          {i.t}{i.n !== undefined && <span className="ml-1 tabular-nums opacity-70">({i.n})</span>}
         </button>
       ))}
     </div>
@@ -153,11 +169,11 @@ export function Tabs({ value, onChange, items }: { value: string; onChange: (v: 
 }
 
 export function Pill({ tone, children }: { tone: string; children: React.ReactNode }) {
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] font-semibold ${tone}`}>{children}</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-medium ${tone}`}>{children}</span>;
 }
 
 export function Empty({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-[20px] border-2 border-dashed border-rule px-6 py-12 text-center text-[15px] leading-relaxed text-graphite">{children}</div>;
+  return <div className="rounded-lg border border-[#dde3ea] bg-white px-6 py-10 text-center text-[14px] text-[#6b7280]">{children}</div>;
 }
 
 /** Short confirmation at the bottom of the screen; hides itself after 3 s. */

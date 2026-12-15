@@ -3,15 +3,15 @@ import { useCallback, useEffect, useState } from "react";
 
 /** Order statuses as the team sees them in the CRM (same keys as the Telegram buttons). */
 export const ORDER_STATUS: { k: string; t: string; tone: string; hint: string }[] = [
-  { k: "new", t: "Нове", tone: "bg-warn-soft text-warn", hint: "Ще ніхто не обробив" },
-  { k: "confirmed", t: "Підтверджено", tone: "bg-temper-soft text-temper-deep", hint: "Наявність і ціну підтверджено" },
-  { k: "invoiced", t: "Рахунок виставлено", tone: "bg-straw-soft text-straw", hint: "Чекаємо оплату" },
-  { k: "paid", t: "Оплачено", tone: "bg-ok-soft text-ok", hint: "Гроші отримано, треба відправити" },
-  { k: "shipped", t: "Відправлено", tone: "bg-temper text-white", hint: "Посилка в дорозі" },
-  { k: "done", t: "Отримано", tone: "bg-leaf-soft text-leaf", hint: "Замовлення завершено" },
-  { k: "cancelled", t: "Скасовано", tone: "bg-rule-soft text-graphite", hint: "Не буде виконано" },
+  { k: "new", t: "Нове", tone: "bg-[#fef3c7] text-[#92400e]", hint: "Ще ніхто не обробив" },
+  { k: "confirmed", t: "Підтверджено", tone: "bg-[#dcfce7] text-[#15803d]", hint: "Наявність і ціну підтверджено" },
+  { k: "work", t: "В роботі", tone: "bg-[#dbeafe] text-[#1d4ed8]", hint: "Збираємо замовлення" },
+  { k: "shipped", t: "Відправлено", tone: "bg-[#e0e7ff] text-[#4338ca]", hint: "Посилка в дорозі" },
+  { k: "done", t: "Виконано", tone: "bg-[#e5e7eb] text-[#374151]", hint: "Замовлення завершено" },
+  { k: "cancelled", t: "Скасовано", tone: "bg-[#fde8e8] text-[#c81e1e]", hint: "Не буде виконано" },
 ];
-export const statusOf = (k: string) => ORDER_STATUS.find((s) => s.k === k) ?? ORDER_STATUS[0];
+// old statuses from before the optbudtorg-style CRM («рахунок», «оплачено») show as «В роботі»
+export const statusOf = (k: string) => ORDER_STATUS.find((s) => s.k === (k === "invoiced" || k === "paid" ? "work" : k)) ?? ORDER_STATUS[0];
 
 export const LEAD_STATUS: { k: string; t: string; tone: string }[] = [
   { k: "new", t: "Нова", tone: "bg-warn-soft text-warn" },

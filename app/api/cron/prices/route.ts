@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { fetchRows, build, type Item } from "@/lib/server/catalogImport";
 import { readCatalogText, writeCatalog, hasBlob } from "@/lib/server/catalogStore";
 import { guard } from "@/lib/server/staff";
+import { db } from "@/lib/server/db";
 import { techCats } from "@/lib/tech";
 import { itemHref } from "@/lib/seo";
 import { readFile } from "node:fs/promises";
@@ -17,24 +18,40 @@ export const maxDuration = 300;
 const GAP_MS = 30 * 60 * 1000;
 
 export async function GET(req: Request) {
+  const u = new URL(req.url);
+  const dry = u.searchParams.get("dry") === "1";
+  // «Оновити зараз» in the CRM (owners only) runs at once, without the 30-minute pause
+  const force = u.searchParams.get("force") === "1" && !!(await guard(true));
+  const t0 = Date.now();
   try {
-    return await run(new URL(req.url).searchParams.get("dry") === "1");
+    const r = await run(dry, force);
+    if (!dry) {
+      const j = (await r.clone().json().catch(() => null)) as Record<string, unknown> | null;
+      if (j && !j.skipped) await logRun(force ? "вручну" : "авто", !!j.ok, j.ok ? `${j.items} товарів · ціна змінилась ${j.price} · залишок ${j.stock} · нових ${j.added} · прибрано ${j.removed}` : String(j.error ?? ""), Number(j.items) || null, Date.now() - t0);
+    }
+    return r;
   } catch (e) {
-    return NextResponse.json({ ok: false, error: String((e as Error)?.message || e).slice(0, 300) }, { status: 500 });
+    const msg = String((e as Error)?.message || e).slice(0, 300);
+    if (!dry) await logRun(force ? "вручну" : "авто", false, msg, null, Date.now() - t0);
+    return NextResponse.json({ ok: false, error: msg }, { status: 500 });
   }
+}
+
+async function logRun(trigger: string, ok: boolean, result: string, items: number | null, ms: number) {
+  try { const q = await db(); await q`insert into import_runs (trigger, ok, result, items, ms) values (${trigger}, ${ok}, ${result}, ${items}, ${ms})`; } catch { /* history is optional */ }
 }
 
 const parse = <T,>(t: string | null) => { try { return t ? (JSON.parse(t) as T) : null; } catch { return null; } };
 const disk = (name: string) => readFile(path.join(process.cwd(), "public", "data", `${name}.json`), "utf8").catch(() => null);
 
-async function run(dry: boolean) {
+async function run(dry: boolean, force = false) {
   const login = process.env.OPT_LOGIN, password = process.env.OPT_PASSWORD;
   if (!login || !password) return NextResponse.json({ ok: false, error: "no-opt-login" }, { status: 503 });
   if (dry && !(await guard(true))) return NextResponse.json({ ok: false, error: "auth" }, { status: 401 });
   if (!dry && !hasBlob) return NextResponse.json({ ok: false, error: "no-blob" }, { status: 503 });
 
   const meta = parse<{ at?: string }>(await readCatalogText("meta"));
-  if (!dry && meta?.at && Date.now() - Date.parse(meta.at) < GAP_MS) return NextResponse.json({ ok: true, skipped: true, last: meta.at });
+  if (!dry && !force && meta?.at && Date.now() - Date.parse(meta.at) < GAP_MS) return NextResponse.json({ ok: true, skipped: true, last: meta.at });
 
   // the current catalog: warehouse counts and descriptions carry over, and we count what changed
   const before = new Map<number, Item>();

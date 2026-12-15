@@ -54,3 +54,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; font-
 
 /* the search field shows focus as a soft glow around the whole bar instead of a box inside it */
 [role="search"] input:focus-visible { outline: none; }
+
+/* CRM in the look of the team's optbudtorg admin: the system font, like there */
+.crm { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+.crm h1, .crm h2 { font-family: inherit; letter-spacing: 0; }

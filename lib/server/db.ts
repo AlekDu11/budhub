@@ -47,6 +47,19 @@ async function init(q: NonNullable<typeof sql>) {
   await q`alter table customers add column if not exists role text not null default ''`;
   await q`alter table orders add column if not exists msg_id bigint`;
   await q`alter table orders add column if not exists manager_note text not null default ''`;
+  // statuses as in the team's optbudtorg admin: «рахунок» and «оплачено» became «в роботі»
+  await q`update orders set status = 'work' where status in ('invoiced', 'paid')`;
+  await q`alter table orders add column if not exists buyer jsonb not null default '{}'::jsonb`;
+  await q`alter table orders add column if not exists inv_no int`;
+  await q`alter table orders add column if not exists inv_at timestamptz`;
+  await q`alter table orders add column if not exists wb_no int`;
+  await q`alter table orders add column if not exists wb_at timestamptz`;
+  await q`create table if not exists import_runs (id serial primary key, started_at timestamptz not null default now(), trigger text not null default 'auto',
+    ok boolean not null default true, result text not null default '', items int, ms int)`;
+  await q`alter table customers add column if not exists blocked boolean not null default false`;
+  await q`alter table customers add column if not exists note text not null default ''`;
+  await q`alter table customers add column if not exists address text not null default ''`;
+  await q`alter table customers add column if not exists archived boolean not null default false`;
   await q`alter table orders add column if not exists updated_at timestamptz`;
   await q`alter table leads add column if not exists status text not null default 'new'`;
   await q`alter table leads add column if not exists note text not null default ''`;

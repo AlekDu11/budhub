@@ -16,7 +16,7 @@ export async function GET() {
       count(*) filter (where date_trunc('month', d) = date_trunc('month', today)) as o_month,
       coalesce(sum(total) filter (where date_trunc('month', d) = date_trunc('month', today) and status <> 'cancelled'), 0) as s_month,
       count(*) filter (where status = 'new') as o_new,
-      count(*) filter (where status in ('confirmed', 'invoiced', 'paid')) as o_work
+      count(*) filter (where status in ('confirmed', 'work', 'invoiced', 'paid')) as o_work
     from o, t`) as Record<string, string>[])[0];
   const x = ((await q`select
       (select count(*) from leads where status = 'new') as l_new,

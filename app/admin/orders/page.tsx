@@ -1,67 +1,89 @@
 "use client";
+// Orders, as in the team's optbudtorg admin: status filter with counts, client filter, ticks for bulk status change or delete,
+// and Excel · Рахунок · Видаткова next to every order.
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AdminShell, Tabs, Pill, Empty } from "@/components/AdminShell";
-import { useApi, money, when, statusOf, plural } from "@/lib/crm";
+import { AdminShell, Pill, Empty, Table, Toast, btn, btnRed, inp, th, td, useStaff } from "@/components/AdminShell";
+import { useApi, statusOf, ORDER_STATUS, send } from "@/lib/crm";
+import { fmt2 } from "@/lib/docs";
+import { DocButtons, short } from "@/components/OrderDocs";
 
-type Row = { id: number; name: string; phone: string; city: string; delivery: string; pay: string; total: number; status: string; ttn: string; items: number; at: number; tg_user: string | null };
-type Res = { orders: Row[]; more: boolean; counts: Record<string, number> };
-
-const TABS = [
-  { k: "", t: "Усі" },
-  { k: "new", t: "Нові" },
-  { k: "work", t: "В роботі" },
-  { k: "shipped", t: "Відправлені" },
-  { k: "done", t: "Отримані" },
-  { k: "cancelled", t: "Скасовані" },
-];
+type Row = { id: number; name: string; phone: string; total: number; status: string; note: string; items: number; at: number; customer_id: number | null; company: string | null; cname: string | null; inv_no: number | null; wb_no: number | null };
+type Res = { orders: Row[]; more: boolean; counts: Record<string, number>; clients: { id: number; name: string; n: number }[] };
 
 function Orders() {
   const sp = useSearchParams();
   const router = useRouter();
-  const tab = sp.get("tab") ?? "";
-  const [q, setQ] = useState(sp.get("q") ?? "");
-  const [term, setTerm] = useState(q);
+  const { staff, refresh } = useStaff();
+  const status = sp.get("status") ?? "";
+  const customer = sp.get("customer") ?? "";
+  const [q, setQ] = useState("");
+  const [term, setTerm] = useState("");
   useEffect(() => { const t = setTimeout(() => setTerm(q.trim()), 350); return () => clearTimeout(t); }, [q]);
-  const { data } = useApi<Res>(`/api/admin/orders?tab=${tab}&q=${encodeURIComponent(term)}`);
-  const go = (t: string) => router.replace(t ? `/admin/orders?tab=${t}` : "/admin/orders");
+  const { data, reload } = useApi<Res>(`/api/admin/orders?status=${status}&customer=${customer}&q=${encodeURIComponent(term)}`, 30000);
+  const [sel, setSel] = useState<number[]>([]);
+  const [bulk, setBulk] = useState("new");
+  const [msg, setMsg] = useState("");
+  const go = (k: string, v: string) => { const p = new URLSearchParams(sp.toString()); if (v) p.set(k, v); else p.delete(k); router.replace(`/admin/orders${p.size ? `?${p}` : ""}`); setSel([]); };
+  const ids = useMemo(() => data?.orders.map((o) => o.id) ?? [], [data]);
+  const all = ids.length > 0 && ids.every((i) => sel.includes(i));
+
+  const run = async (body: Record<string, unknown>, done: string) => {
+    try { await send("/api/admin/orders", { ids: sel, ...body }, "POST"); setSel([]); await reload(); refresh(); setMsg(done); }
+    catch { setMsg("Не вдалося. Спробуйте ще раз."); }
+  };
 
   return (
-    <AdminShell title="Замовлення" sub="Натисніть на замовлення, щоб змінити статус, додати ТТН чи коментар.">
-      <div className="flex flex-wrap items-center gap-3">
-        <Tabs value={tab} onChange={go} items={TABS.map((t) => ({ ...t, n: data?.counts[t.k || "all"] ?? 0 }))} />
-        <label className="relative min-w-[220px] flex-1">
-          <span className="sr-only">Пошук замовлення</span>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Номер, телефон, ім'я або місто" className="h-12 w-full rounded-2xl bg-card px-4 text-[15px] shadow-[inset_0_0_0_1px_var(--color-rule)] outline-none focus:shadow-[inset_0_0_0_2px_var(--color-temper)]" />
-        </label>
+    <AdminShell>
+      <div className="flex flex-wrap items-center gap-2">
+        <select value={customer} onChange={(e) => go("customer", e.target.value)} aria-label="Клієнт" className={`${inp} font-semibold text-[#2563eb]`}>
+          <option value="">Клієнти: усі ▾</option>
+          {data?.clients.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.n})</option>)}
+        </select>
+        <select value={status} onChange={(e) => go("status", e.target.value)} aria-label="Статус" className={inp}>
+          <option value="">Всі статуси ({data?.counts.all ?? 0})</option>
+          {ORDER_STATUS.map((s) => <option key={s.k} value={s.k}>{s.t} ({data?.counts[s.k] ?? 0})</option>)}
+        </select>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Пошук: №, телефон, клієнт" aria-label="Пошук замовлення" className={`${inp} w-56`} />
+        <span className="ml-auto hidden text-[13.5px] text-[#6b7280] lg:inline">Позначте замовлення галочками для масових дій</span>
+        <select value={bulk} onChange={(e) => setBulk(e.target.value)} aria-label="Новий статус" className={inp}>
+          {ORDER_STATUS.map((s) => <option key={s.k} value={s.k}>{s.t}</option>)}
+        </select>
+        <button disabled={!sel.length} onClick={() => run({ status: bulk }, `Статус змінено: ${sel.length}`)} className={btn}>Змінити статус</button>
+        {staff?.role === "owner" && <button disabled={!sel.length} onClick={() => confirm(`Видалити ${sel.length} замовл. назавжди?`) && run({ delete: true }, "Видалено")} className={`${btnRed} h-10`}>Видалити</button>}
       </div>
 
-      <div className="mt-4">
-        {!data ? <div className="h-48 animate-pulse rounded-[20px] bg-rule-soft" /> : !data.orders.length ? (
-          <Empty>{term ? `Нічого не знайдено за «${term}».` : tab ? "Тут поки порожньо." : "Замовлень ще не було. Нові замовлення з сайту з'являтимуться тут самі."}</Empty>
+      <div className="mt-3">
+        {!data ? <div className="h-48 animate-pulse rounded-lg bg-white" /> : !data.orders.length ? (
+          <Empty>{term ? `Нічого не знайдено за «${term}».` : "Замовлень тут немає."}</Empty>
         ) : (
-          <div className="overflow-hidden rounded-[20px] bg-card shadow-[inset_0_0_0_1px_var(--color-rule)]">
-            <div className="hidden grid-cols-[90px_1.3fr_1fr_120px_170px] gap-4 border-b border-rule px-5 py-3 text-[13px] font-medium text-graphite md:grid">
-              <span>Номер</span><span>Покупець</span><span>Доставка</span><span className="text-right">Сума</span><span>Статус</span>
-            </div>
-            <ul className="divide-y divide-rule-soft">
-              {data.orders.map((o) => (
-                <li key={o.id}>
-                  <Link href={`/admin/orders/${o.id}`} className={`grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-5 py-3.5 hover:bg-paper md:grid-cols-[90px_1.3fr_1fr_120px_170px] md:items-center ${o.status === "new" ? "bg-warn-soft/40" : ""}`}>
-                    <span className="font-semibold tabular-nums">№{o.id}<span className="block text-[12.5px] font-normal text-mist">{when(o.at)}</span></span>
-                    <span className="order-3 col-span-2 min-w-0 md:order-none md:col-span-1"><span className="block truncate text-[15px] font-medium">{o.name}</span><span className="text-[13px] tabular-nums text-graphite">{o.phone}{o.tg_user ? ` · @${o.tg_user}` : ""}</span></span>
-                    <span className="order-4 col-span-2 min-w-0 truncate text-[13.5px] text-graphite md:order-none md:col-span-1">{[o.city, o.delivery].filter(Boolean).join(", ") || "—"}{o.ttn && <span className="block text-temper">ТТН {o.ttn}</span>}</span>
-                    <span className="text-right font-semibold tabular-nums">{money(o.total)}<span className="block text-[12.5px] font-normal text-mist">{plural(o.items, "товар", "товари", "товарів")}</span></span>
-                    <span className="order-5 col-span-2 pt-1 md:order-none md:col-span-1 md:pt-0"><Pill tone={statusOf(o.status).tone}>{statusOf(o.status).t}</Pill></span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            {data.more && <p className="border-t border-rule px-5 py-3 text-[13.5px] text-graphite">Показано останні 50. Уточніть пошук, щоб знайти старіші.</p>}
-          </div>
+          <Table head={<>
+            <th className={`${th} w-10`}><input type="checkbox" checked={all} onChange={() => setSel(all ? [] : ids)} aria-label="Позначити всі" className="h-4 w-4" /></th>
+            <th className={th}>№</th><th className={th}>Дата</th><th className={th}>Клієнт</th><th className={th}>Статус</th>
+            <th className={`${th} text-right`}>Позицій</th><th className={`${th} text-right`}>Сума</th><th className={th}>Коментар</th><th className={th} />
+          </>}>
+            {data.orders.map((o) => {
+              const st = statusOf(o.status);
+              return (
+                <tr key={o.id} className="hover:bg-[#f8fafc]">
+                  <td className={td}><input type="checkbox" checked={sel.includes(o.id)} onChange={() => setSel((x) => (x.includes(o.id) ? x.filter((i) => i !== o.id) : [...x, o.id]))} aria-label={`Позначити №${o.id}`} className="h-4 w-4" /></td>
+                  <td className={td}><Link href={`/admin/orders/${o.id}`} className="font-bold tabular-nums hover:text-[#2563eb]">{o.id}</Link></td>
+                  <td className={`${td} whitespace-nowrap tabular-nums`}>{short(o.at)}</td>
+                  <td className={td}><Link href={`/admin/orders/${o.id}`} className="hover:text-[#2563eb]">{o.company || o.cname || o.name}<span className="block text-[13px] text-[#6b7280]">{o.company ? o.cname || o.name : o.phone}</span></Link></td>
+                  <td className={td}><Pill tone={st.tone}>{st.t}</Pill></td>
+                  <td className={`${td} text-right tabular-nums`}>{o.items}</td>
+                  <td className={`${td} whitespace-nowrap text-right font-bold tabular-nums`}>{fmt2(o.total).replace(/,00$/, "")} ₴</td>
+                  <td className={`${td} max-w-[360px] text-[13.5px]`}>{o.note}</td>
+                  <td className={td}><DocButtons id={o.id} /></td>
+                </tr>
+              );
+            })}
+          </Table>
         )}
+        {data?.more && <p className="mt-2 text-[13px] text-[#6b7280]">Показано останні 100. Скористайтесь фільтром або пошуком.</p>}
       </div>
+      <Toast msg={msg} onDone={() => setMsg("")} />
     </AdminShell>
   );
 }

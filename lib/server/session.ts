@@ -21,5 +21,13 @@ export async function sessionId() {
   if (!id || !exp || !sig) return 0;
   const good = sign(`${id}.${exp}`);
   if (good.length !== sig.length || !timingSafeEqual(Buffer.from(good), Buffer.from(sig))) return 0;
-  return Number(exp) > Date.now() / 1000 ? Number(id) : 0;
+  if (!(Number(exp) > Date.now() / 1000)) return 0;
+  // a client blocked in the CRM is logged out everywhere at once
+  try {
+    const { db } = await import("./db");
+    const q = await db();
+    const r = (await q`select blocked from customers where id = ${Number(id)}`) as { blocked: boolean }[];
+    if (r[0]?.blocked) return 0;
+  } catch { /* no database: keep the session */ }
+  return Number(id);
 }
