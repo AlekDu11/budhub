@@ -281,7 +281,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
       <section id="rc-results" className="scroll-mt-32">
         <div className="mb-4 hidden flex-wrap items-center gap-2 rounded-2xl bg-temper-soft px-4 py-3 text-[14px] text-temper-deep md:flex">
           <Ico d={I.truck} className="h-5 w-5" />
-          Ціни і наявність актуальні на {meta?.updated ?? priceDate}. Відправка Новою Поштою за 1–3 дні.
+          Ціни і наявність актуальні на {meta?.updated ?? priceDate}. Доставка Новою Поштою по всій Україні.
         </div>
         {!user && (
           <div className="mb-4 flex items-center gap-3 rounded-2xl bg-leaf-soft px-4 py-2.5 md:flex-wrap md:px-5 md:py-3.5">
