@@ -16,7 +16,11 @@ def conv(code, k, src):
     if os.path.exists(dst): return "/" + dst.removeprefix("public/")
     url = src if src.startswith("http") else base + src
     try:
-        im = Image.open(io.BytesIO(S.get(url, timeout=30).content)).convert("RGB")
+        im = Image.open(io.BytesIO(S.get(url, timeout=30).content))
+        # transparent photos go on white: a plain RGB conversion would turn the background black
+        if im.mode in ("RGBA", "LA", "P"):
+            im = im.convert("RGBA"); bg = Image.new("RGBA", im.size, (255, 255, 255, 255)); bg.alpha_composite(im); im = bg
+        im = im.convert("RGB")
         im.thumbnail((800, 800))
         im.save(dst, "WEBP", quality=72, method=6)
         return "/" + dst.removeprefix("public/")
