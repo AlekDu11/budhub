@@ -16,7 +16,7 @@
     "@vercel/speed-insights": "^2.1.1",
     "exceljs": "^4.4.0",
     "next": "^15.5.29",
-    "pdfmake": "^0.3.16",
+    "pdfmake": "^0.2.23",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

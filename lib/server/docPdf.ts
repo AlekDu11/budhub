@@ -5,21 +5,27 @@ import { SELLER, docRows, fmt2, moneyWords, type Buyer, type DocLine } from "@/l
 type Kind = "invoice" | "waybill";
 type Opts = { kind: Kind; no: number; date: string | null; buyer: Buyer; lines: DocLine[]; stamp: string | null };
 
-let fontsReady = false;
-async function pdfmake() {
-  const pm = (await import("pdfmake")).default as unknown as {
-    addFonts: (f: unknown) => void; setUrlAccessPolicy?: (f: (u: string) => boolean) => void;
-    createPdf: (d: unknown) => { getBuffer: () => Promise<Buffer> };
-  };
-  if (!fontsReady) {
+type Printer = { createPdfKitDocument: (d: unknown) => { on: (e: string, f: (x?: Buffer) => void) => void; end: () => void } };
+let printer: Printer | null = null;
+async function pdfPrinter() {
+  if (!printer) {
+    const PdfPrinter = ((await import("pdfmake")) as { default: new (f: unknown) => Printer }).default;
     const dir = path.join(process.cwd(), "lib", "fonts");
     const reg = path.join(dir, "Roboto-Regular.ttf"), med = path.join(dir, "Roboto-Medium.ttf");
-    pm.addFonts({ Roboto: { normal: reg, bold: med, italics: reg, bolditalics: med } });
-    pm.setUrlAccessPolicy?.(() => false); // documents never load anything from the network
-    fontsReady = true;
+    printer = new PdfPrinter({ Roboto: { normal: reg, bold: med, italics: reg, bolditalics: med } });
   }
-  return pm;
+  return printer;
 }
+const render = async (def: unknown) => {
+  const doc = (await pdfPrinter()).createPdfKitDocument(def);
+  return new Promise<Buffer>((res, rej) => {
+    const parts: Buffer[] = [];
+    doc.on("data", (c) => c && parts.push(c));
+    doc.on("end", () => res(Buffer.concat(parts)));
+    doc.on("error", () => rej(new Error("pdf")));
+    doc.end();
+  });
+};
 
 const sellerLine = `п/р ${SELLER.iban} у банку ${SELLER.bank},\n${SELLER.address}, тел.: ${SELLER.phone},\nкод за ЄДРПОУ ${SELLER.edrpou}, ІПН ${SELLER.ipn}`;
 const buyerText = (b: Buyer) => [b.name || "—", [b.code && `код ${b.code}`, b.address, b.phone && `тел.: ${b.phone}`].filter(Boolean).join(", ")].filter(Boolean);
@@ -97,10 +103,9 @@ export async function docPdf(o: Opts): Promise<Buffer> {
     ] });
   }
 
-  const pm = await pdfmake();
-  return pm.createPdf({
+  return render({
     pageSize: "A4", pageMargins: [40, 30, 40, 30], content,
     defaultStyle: { font: "Roboto", fontSize: 9 },
     info: { title: title, author: SELLER.short },
-  }).getBuffer();
+  });
 }
