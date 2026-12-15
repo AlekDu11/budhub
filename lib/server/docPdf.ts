@@ -12,8 +12,9 @@ async function pdfmake() {
     createPdf: (d: unknown) => { getBuffer: () => Promise<Buffer> };
   };
   if (!fontsReady) {
-    const dir = path.join(process.cwd(), "node_modules", "pdfmake", "fonts", "Roboto");
-    pm.addFonts({ Roboto: { normal: path.join(dir, "Roboto-Regular.ttf"), bold: path.join(dir, "Roboto-Medium.ttf"), italics: path.join(dir, "Roboto-Italic.ttf"), bolditalics: path.join(dir, "Roboto-MediumItalic.ttf") } });
+    const dir = path.join(process.cwd(), "lib", "fonts");
+    const reg = path.join(dir, "Roboto-Regular.ttf"), med = path.join(dir, "Roboto-Medium.ttf");
+    pm.addFonts({ Roboto: { normal: reg, bold: med, italics: reg, bolditalics: med } });
     pm.setUrlAccessPolicy?.(() => false); // documents never load anything from the network
     fontsReady = true;
   }

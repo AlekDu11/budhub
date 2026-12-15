@@ -27,7 +27,9 @@ export async function GET(req: Request, { params }: P) {
   // a delivery note leaves the date blank, like the paper ones: it is written in when the goods are handed over
   const date = kind === "invoice" ? docDate(at ? new Date(at) : new Date()) : u.searchParams.get("dated") === "1" ? docDate(new Date()) : null;
   const stamp = u.searchParams.get("stamp") === "0" ? null : (await stampData()) || null;
-  const pdf = await docPdf({ kind, no, date, buyer: o.buyer, lines: o.lines, stamp });
+  let pdf: Buffer;
+  try { pdf = await docPdf({ kind, no, date, buyer: o.buyer, lines: o.lines, stamp }); }
+  catch (e) { return Response.json({ error: "pdf", detail: String((e as Error)?.message || e).slice(0, 300) }, { status: 500 }); }
   if (first) await logOrder(id, actorName(s), "doc", `${kind === "invoice" ? "Рахунок" : "Видаткова накладна"} №${no}`, s.id);
   const file = `${kind === "invoice" ? "Рахунок" : "Видаткова"}_${no}_замовлення_${id}.pdf`;
   return new Response(new Uint8Array(pdf), {
