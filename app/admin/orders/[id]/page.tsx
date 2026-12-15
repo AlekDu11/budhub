@@ -4,10 +4,11 @@ import { use, useCallback, useEffect, useState } from "react";
 import { AdminShell, Panel, Pill, Toast, useStaff } from "@/components/AdminShell";
 import { TaskRow, NewTask, type Task } from "@/components/TaskParts";
 import { useApi, money, when, statusOf, ORDER_STATUS, telHref, send } from "@/lib/crm";
-import { itemHref } from "@/lib/seo";
+import { GoodsEditor, DocsPanel } from "@/components/OrderDocs";
+import type { Buyer } from "@/lib/docs";
 
-type Line = { c: string; name: string; price: number; qty: number; img?: string };
-type Order = { id: number; name: string; phone: string; delivery: string; city: string; pay: string; note: string; lines: Line[]; total: number; status: string; ttn: string; manager_note: string; at: number };
+type Line = { c: string; name: string; price: number; qty: number; disc?: number; img?: string };
+type Order = { id: number; name: string; phone: string; delivery: string; city: string; pay: string; note: string; lines: Line[]; total: number; status: string; ttn: string; manager_note: string; at: number; buyer?: Buyer; inv_no: number | null; wb_no: number | null };
 type Customer = { id: number; name: string; phone: string; tg_user: string; tg: boolean; company: string; b2b: boolean; discount: number; orders: string; spent: string } | null;
 type Ev = { actor: string; kind: string; text: string; at: number };
 type Res = { order: Order; customer: Customer; events: Ev[] };
@@ -66,27 +67,12 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
               <p className="mt-2 text-[13px] text-graphite">Після збереження ТТН статус сам стане «Відправлено», а покупець отримає номер.</p>
             </Panel>
 
-            <Panel title={`Товари · ${o.lines.reduce((n, l) => n + l.qty, 0)} шт`}>
-              <ul className="-my-2 divide-y divide-rule-soft">
-                {o.lines.map((l) => {
-                  const [d, code] = l.c.split(":");
-                  return (
-                    <li key={l.c} className="flex items-center gap-3 py-2.5">
-                      <span className="grid h-14 w-14 flex-none place-items-center overflow-hidden rounded-xl bg-white shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">{l.img ? <img src={l.img} alt="" className="h-full w-full object-contain p-1" /> : null}</span>
-                      <span className="min-w-0 flex-1">
-                        <Link href={itemHref(d, { c: Number(code), n: l.name })} target="_blank" className="block text-[14.5px] font-medium leading-snug hover:text-temper">{l.name}</Link>
-                        <span className="text-[12.5px] text-mist">арт. {code}</span>
-                      </span>
-                      <span className="text-right text-[14px] tabular-nums"><span className="text-graphite">{l.qty} × {money(l.price)}</span><b className="block">{money(l.qty * l.price)}</b></span>
-                    </li>
-                  );
-                })}
-              </ul>
-              <div className="mt-3 flex justify-between border-t border-rule pt-3 font-display text-[18px] font-semibold"><span>Разом</span><span className="tabular-nums">{money(o.total)}</span></div>
-            </Panel>
+            <GoodsEditor id={o.id} lines={o.lines} onSaved={async () => { await reload(); refresh(); }} say={setMsg} />
           </div>
 
           <div className="space-y-4">
+            <DocsPanel id={o.id} o={o} onSaved={reload} say={setMsg} />
+
             <Panel title="Покупець">
               <p className="text-[16px] font-semibold">{o.name}</p>
               <a href={telHref(o.phone)} className="mt-1 inline-flex h-10 items-center gap-2 rounded-xl bg-temper-soft px-4 text-[15px] font-semibold tabular-nums text-temper-deep hover:brightness-95">📞 {o.phone}</a>

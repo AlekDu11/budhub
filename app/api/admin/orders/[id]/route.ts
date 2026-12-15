@@ -1,6 +1,7 @@
 import { db } from "@/lib/server/db";
 import { guard, denied, actorName } from "@/lib/server/staff";
 import { updateOrder } from "@/lib/server/orders";
+import { docOrder, saveBuyer, saveLines, setDocNumber } from "@/lib/server/orderDocs";
 
 export const dynamic = "force-dynamic";
 type P = { params: Promise<{ id: string }> };
@@ -20,7 +21,8 @@ export async function GET(_: Request, { params }: P) {
         from customers c where c.id = ${o.customer_id}`) as Record<string, unknown>[])[0] ?? null
     : null;
   const events = await q`select actor, kind, text, extract(epoch from created_at) * 1000 as at from order_events where order_id = ${id} order by id desc limit 100`;
-  return Response.json({ order: o, customer, events });
+  const d = await docOrder(id);
+  return Response.json({ order: { ...o, buyer: d?.buyer, inv_no: d?.inv_no ?? null, inv_at: d?.inv_at ?? null, wb_no: d?.wb_no ?? null, wb_at: d?.wb_at ?? null }, customer, events });
 }
 
 /** Status, TTN or the internal manager's note. */
@@ -29,6 +31,14 @@ export async function PATCH(req: Request, { params }: P) {
   if (!s) return denied();
   const id = Number((await params).id);
   const b = await req.json().catch(() => ({}));
+  // goods, buyer's details and document numbers
+  if (b.lines !== undefined || b.buyer !== undefined || b.inv_no !== undefined || b.wb_no !== undefined) {
+    if (b.lines !== undefined && !(await saveLines(id, b.lines, actorName(s), s.id))) return Response.json({ error: "bad" }, { status: 400 });
+    if (b.buyer && typeof b.buyer === "object") await saveBuyer(id, b.buyer);
+    if (b.inv_no !== undefined) await setDocNumber(id, "invoice", Number(b.inv_no) || 0);
+    if (b.wb_no !== undefined) await setDocNumber(id, "waybill", Number(b.wb_no) || 0);
+    return Response.json({ ok: true });
+  }
   const ch: { status?: string; ttn?: string; note?: string } = {};
   if (typeof b.status === "string") ch.status = b.status;
   if (typeof b.ttn === "string") ch.ttn = b.ttn;
