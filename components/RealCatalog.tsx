@@ -1,5 +1,5 @@
 "use client";
-import { FEATURED_COVER, featuredRank } from "@/lib/featured";
+import { featuredRank } from "@/lib/featured";
 import { itemHref } from "@/lib/seo";
 import { openCallback } from "@/lib/leadStore";
 import Link from "next/link";
@@ -50,12 +50,11 @@ let coversCache: Promise<Record<string, Record<string, string>>> | null = null;
 /** Cover photo of every section and subcategory: its most popular product that has a photo. */
 export function useCovers() {
   const [c, setC] = useState<Record<string, Record<string, string>>>({});
-  const { get } = useMedia();
   useEffect(() => {
     coversCache ??= fetch("/data/covers.json").then((r) => r.json()).catch(() => ({}));
     coversCache.then(setC);
   }, []);
-  return (d: string, sub = "_") => { const f = FEATURED_COVER[d]?.[sub]; return (f && get(f)?.i[0]) || c[d]?.[sub] || ""; };
+  return (d: string, sub = "_") => c[d]?.[sub] ?? "";
 }
 
 /** A catalog section as a card with the photo of its most popular product. */

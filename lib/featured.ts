@@ -5,8 +5,5 @@
 export const FEATURED: number[] = [
   161952, // Квадроцикл HS400ATV-8 (Tactic 400), червоний — прохання партнерів 15.12
 ];
-/** Subcategory tile photo taken from a featured product: section → subcategory → code. */
-export const FEATURED_COVER: Record<string, Record<string, number>> = {
-  transport: { "Квадроцикли": 161952 },
-};
+// the subcategory tile photo is picked in scripts/covers.py (SUBPICK)
 export const featuredRank = (c: number) => { const i = FEATURED.indexOf(c); return i < 0 ? 1e9 : i; };
