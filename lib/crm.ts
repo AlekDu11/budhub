@@ -10,8 +10,8 @@ export const ORDER_STATUS: { k: string; t: string; tone: string; hint: string }[
   { k: "done", t: "Виконано", tone: "bg-[#e5e7eb] text-[#374151]", hint: "Замовлення завершено" },
   { k: "cancelled", t: "Скасовано", tone: "bg-[#fde8e8] text-[#c81e1e]", hint: "Не буде виконано" },
 ];
-// old statuses from before the optbudtorg-style CRM («рахунок», «оплачено») show as «В роботі»
-export const statusOf = (k: string) => ORDER_STATUS.find((s) => s.k === (k === "invoiced" || k === "paid" ? "work" : k)) ?? ORDER_STATUS[0];
+// old statuses from before the optbudtorg-style CRM: «рахунок» shows as «Підтверджено», «оплачено» as «В роботі»
+export const statusOf = (k: string) => ORDER_STATUS.find((s) => s.k === (k === "invoiced" ? "confirmed" : k === "paid" ? "work" : k)) ?? ORDER_STATUS[0];
 
 export const LEAD_STATUS: { k: string; t: string; tone: string }[] = [
   { k: "new", t: "Нова", tone: "bg-warn-soft text-warn" },

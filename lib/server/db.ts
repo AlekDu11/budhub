@@ -47,8 +47,9 @@ async function init(q: NonNullable<typeof sql>) {
   await q`alter table customers add column if not exists role text not null default ''`;
   await q`alter table orders add column if not exists msg_id bigint`;
   await q`alter table orders add column if not exists manager_note text not null default ''`;
-  // statuses as in the team's optbudtorg admin: «рахунок» and «оплачено» became «в роботі»
-  await q`update orders set status = 'work' where status in ('invoiced', 'paid')`;
+  // statuses as in the team's optbudtorg admin: «рахунок виставлено» is «підтверджено», «оплачено» is «в роботі»
+  await q`update orders set status = 'confirmed' where status = 'invoiced'`;
+  await q`update orders set status = 'work' where status = 'paid'`;
   await q`alter table orders add column if not exists buyer jsonb not null default '{}'::jsonb`;
   await q`alter table orders add column if not exists inv_no int`;
   await q`alter table orders add column if not exists inv_at timestamptz`;

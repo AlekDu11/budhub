@@ -2,7 +2,8 @@ import { guard, denied } from "@/lib/server/staff";
 import { docOrder, docNumber, stampData } from "@/lib/server/orderDocs";
 import { docPdf } from "@/lib/server/docPdf";
 import { docDate } from "@/lib/docs";
-import { logOrder } from "@/lib/server/orders";
+import { logOrder, updateOrder } from "@/lib/server/orders";
+import { db } from "@/lib/server/db";
 import { actorName } from "@/lib/server/staff";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,12 @@ export async function GET(req: Request, { params }: P) {
   try { pdf = await docPdf({ kind, no, date, buyer: o.buyer, lines: o.lines, stamp }); }
   catch (e) { return Response.json({ error: "pdf", detail: String((e as Error)?.message || e).slice(0, 300) }, { status: 500 }); }
   if (first) await logOrder(id, actorName(s), "doc", `${kind === "invoice" ? "Рахунок" : "Видаткова накладна"} №${no}`, s.id);
+  // as in optbudtorg: an order with an invoice is confirmed (the client hears about it in Telegram)
+  if (first && kind === "invoice") {
+    const q = await db();
+    const st = ((await q`select status from orders where id = ${id}`) as { status: string }[])[0]?.status;
+    if (st === "new") await updateOrder(id, { status: "confirmed" }, actorName(s), "crm", s.id);
+  }
   const file = `${kind === "invoice" ? "Рахунок" : "Видаткова"}_${no}_замовлення_${id}.pdf`;
   return new Response(new Uint8Array(pdf), {
     headers: {

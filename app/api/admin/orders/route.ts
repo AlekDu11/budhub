@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   if (!s) return denied();
   const u = new URL(req.url);
   const st = u.searchParams.get("status") ?? "";
-  const sts = st === "work" ? ["work", "invoiced", "paid"] : st ? [st] : [];
+  const sts = st === "work" ? ["work", "paid"] : st === "confirmed" ? ["confirmed", "invoiced"] : st ? [st] : [];
   const cust = Number(u.searchParams.get("customer")) || 0;
   const term = (u.searchParams.get("q") ?? "").trim().slice(0, 60);
   const digits = term.replace(/\D/g, "");
@@ -27,7 +27,7 @@ export async function GET(req: Request) {
            or (length(${digits}) >= 3 and regexp_replace(o.phone, '\\D', '', 'g') like ${`%${digits}%`}))
     order by o.id desc limit 101 offset ${page * 100}`) as Record<string, unknown>[];
   const counts = ((await q`select status, count(*) as n from orders where (${cust} = 0 or customer_id = ${cust}) group by status`) as { status: string; n: string }[]).reduce<Record<string, number>>((a, r) => {
-    const k = r.status === "invoiced" || r.status === "paid" ? "work" : r.status;
+    const k = r.status === "invoiced" ? "confirmed" : r.status === "paid" ? "work" : r.status;
     a[k] = (a[k] ?? 0) + Number(r.n);
     a.all = (a.all ?? 0) + Number(r.n);
     return a;

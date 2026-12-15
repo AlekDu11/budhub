@@ -22,8 +22,8 @@ export async function updateOrder(id: number, ch: Change, actor: string, from: "
   if (!cur) return null;
   const ttn = ch.ttn !== undefined ? ch.ttn.replace(/\s/g, "").slice(0, 20) : cur.ttn;
   // a new TTN means the parcel went out
-  // buttons on older Telegram messages still send «рахунок» / «оплачено»: these are «в роботі» now
-  let status = ch.status === "invoiced" || ch.status === "paid" ? "work" : ch.status ?? cur.status;
+  // buttons on older Telegram messages still send «рахунок» / «оплачено»: these are «підтверджено» / «в роботі» now
+  let status = ch.status === "invoiced" ? "confirmed" : ch.status === "paid" ? "work" : ch.status ?? cur.status;
   if (ch.ttn && ttn && ttn !== cur.ttn && !ch.status && ["new", "confirmed", "work", "invoiced", "paid"].includes(cur.status)) status = "shipped";
   if (status !== "new" && !STATUS.some(([k]) => k === status)) return null;
 

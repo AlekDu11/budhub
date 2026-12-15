@@ -19,7 +19,7 @@ const m2 = (n: number) => `${n.toLocaleString("uk-UA", { maximumFractionDigits: 
 const dt = (t: number) => new Date(Number(t)).toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Kyiv" });
 const ST: Record<string, [string, string]> = {
   new: ["Нове", "bg-[#fef3c7] text-[#92400e]"], confirmed: ["Підтверджено", "bg-[#dcfce7] text-[#15803d]"], work: ["В роботі", "bg-[#dbeafe] text-[#1d4ed8]"],
-  invoiced: ["В роботі", "bg-[#dbeafe] text-[#1d4ed8]"], paid: ["В роботі", "bg-[#dbeafe] text-[#1d4ed8]"], shipped: ["Відправлено", "bg-[#e0e7ff] text-[#4338ca]"],
+  invoiced: ["Підтверджено", "bg-[#dcfce7] text-[#15803d]"], paid: ["В роботі", "bg-[#dbeafe] text-[#1d4ed8]"], shipped: ["Відправлено", "bg-[#e0e7ff] text-[#4338ca]"],
   done: ["Виконано", "bg-[#e5e7eb] text-[#374151]"], cancelled: ["Скасовано", "bg-[#fde8e8] text-[#c81e1e]"],
 };
 
