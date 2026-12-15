@@ -1,4 +1,4 @@
-// Price and stock update from optbudtorg, run by Vercel Cron twice a day (see vercel.json).
+// Price and stock update from optbudtorg, run by Vercel Cron once a day at 9:20 Kyiv (see vercel.json).
 // The new catalog goes to Vercel Blob and the site uses it at once — no rebuild, no GitHub step.
 // Anyone may call it, but it does nothing if the last import was less than 30 minutes ago.
 // ?dry=1 (CRM owners only): imports into memory and reports how it differs from the catalog in the repository.

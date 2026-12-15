@@ -6,10 +6,6 @@
       "schedule": "20 7 * * *"
     },
     {
-      "path": "/api/cron/prices",
-      "schedule": "0 13 * * *"
-    },
-    {
       "path": "/api/cron/rewrite",
       "schedule": "*/3 * * * *"
     }
