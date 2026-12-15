@@ -18,8 +18,10 @@ export async function GET(req: Request, { params }: P) {
   const kind = u.searchParams.get("kind") === "waybill" ? "waybill" : "invoice";
   const o = await docOrder(id);
   if (!o) return Response.json({ error: "none" }, { status: 404 });
-  const first = kind === "invoice" ? !o.inv_no : !o.wb_no;
-  const no = await docNumber(id, kind);
+  // ?preview=1 shows the document without giving it a number or writing the history
+  const preview = u.searchParams.get("preview") === "1";
+  const first = !preview && (kind === "invoice" ? !o.inv_no : !o.wb_no);
+  const no = await docNumber(id, kind, preview);
   const fresh = (await docOrder(id))!;
   const at = kind === "invoice" ? fresh.inv_at : fresh.wb_at;
   // a delivery note leaves the date blank, like the paper ones: it is written in when the goods are handed over

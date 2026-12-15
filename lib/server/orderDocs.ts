@@ -37,8 +37,8 @@ export async function docOrder(id: number): Promise<DocOrder | null> {
 // first numbers continue the team's own paper series (рахунок №40, видаткова №42 — 2026)
 const START = { invoice: 41, waybill: 43 };
 
-/** The document's number: kept once given, otherwise the next free one. */
-export async function docNumber(id: number, kind: "invoice" | "waybill") {
+/** The document's number: kept once given, otherwise the next free one. `peek` only looks, nothing is saved. */
+export async function docNumber(id: number, kind: "invoice" | "waybill", peek = false) {
   const q = await sql();
   const col = kind === "invoice" ? "inv" : "wb";
   const cur = ((await q`select inv_no, wb_no from orders where id = ${id}`) as { inv_no: number | null; wb_no: number | null }[])[0];
@@ -47,6 +47,7 @@ export async function docNumber(id: number, kind: "invoice" | "waybill") {
   const max = ((kind === "invoice" ? await q`select coalesce(max(inv_no), 0) as m from orders` : await q`select coalesce(max(wb_no), 0) as m from orders`) as { m: number }[])[0].m;
   const set = Number(await setting(`${col}_next`)) || START[kind];
   const no = Math.max(set, Number(max) + 1);
+  if (peek) return no;
   if (kind === "invoice") await q`update orders set inv_no = ${no}, inv_at = now() where id = ${id}`;
   else await q`update orders set wb_no = ${no}, wb_at = now() where id = ${id}`;
   return no;
