@@ -58,6 +58,28 @@ export async function undoWriteOff(orderId: number) {
   await q`delete from stock_moves where kind = 'out' and order_id = ${orderId}`;
 }
 
+/** «Закупка в постачальника» for an order (the partners keep no stock: every order is bought from the supplier). */
+export async function setPurchase(orderId: number, amount: number | null, actor: string, by: number) {
+  const q = await db();
+  await q`update orders set purchase = ${amount} where id = ${orderId}`;
+  await logOrder(orderId, actor, "purchase", amount == null ? "Закупку прибрано" : `Закупка в постачальника: ${amount.toLocaleString("uk-UA")} грн`, by);
+}
+
+/** Paid the supplier for this order: the money leaves the cash book. */
+export async function paySupplier(orderId: number, amount: number, actor: string, by: number) {
+  const q = await db();
+  await q`update orders set supplier_paid_at = now() where id = ${orderId}`;
+  await cashAdd({ dir: "out", amount, category: "Закупівля товару", note: `Постачальнику за замовлення №${orderId}`, order_id: orderId }, by);
+  await logOrder(orderId, actor, "paid", `Оплачено постачальнику ${amount.toLocaleString("uk-UA")} грн`, by);
+}
+
+export async function unpaySupplier(orderId: number, actor: string, by: number) {
+  const q = await db();
+  await q`update orders set supplier_paid_at = null where id = ${orderId}`;
+  await q`delete from cash where order_id = ${orderId} and category = 'Закупівля товару'`;
+  await logOrder(orderId, actor, "paid", "Оплату постачальнику скасовано", by);
+}
+
 /** Cost and profit of one order (once it has left the warehouse). */
 export async function orderProfit(orderId: number) {
   const q = await db();

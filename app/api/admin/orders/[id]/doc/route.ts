@@ -4,7 +4,6 @@ import { docPdf } from "@/lib/server/docPdf";
 import { docDate } from "@/lib/docs";
 import { logOrder, updateOrder } from "@/lib/server/orders";
 import { db } from "@/lib/server/db";
-import { writeOff } from "@/lib/server/ledger";
 import { actorName } from "@/lib/server/staff";
 
 export const dynamic = "force-dynamic";
@@ -33,8 +32,6 @@ export async function GET(req: Request, { params }: P) {
   try { pdf = await docPdf({ kind, no, date, buyer: o.buyer, lines: o.lines, stamp }); }
   catch (e) { return Response.json({ error: "pdf", detail: String((e as Error)?.message || e).slice(0, 300) }, { status: 500 }); }
   if (first) await logOrder(id, actorName(s), "doc", `${kind === "invoice" ? "Рахунок" : "Видаткова накладна"} №${no}`, s.id);
-  // our delivery note: the goods leave our warehouse (management accounting)
-  if (first && kind === "waybill") await writeOff(id, o.lines, actorName(s), s.id);
   // as in optbudtorg: an order with an invoice is confirmed (the client hears about it in Telegram)
   if (first && kind === "invoice") {
     const q = await db();

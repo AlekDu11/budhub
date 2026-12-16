@@ -65,6 +65,8 @@ async function init(q: NonNullable<typeof sql>) {
   await q`create table if not exists cash (id serial primary key, dir text not null, amount numeric(14,2) not null, category text not null default '',
     note text not null default '', order_id int, receipt_id int, created_by int, at timestamptz not null default now())`;
   await q`alter table orders add column if not exists paid_at timestamptz`;
+  await q`alter table orders add column if not exists purchase numeric(14,2)`;
+  await q`alter table orders add column if not exists supplier_paid_at timestamptz`;
   await q`create table if not exists import_runs (id serial primary key, started_at timestamptz not null default now(), trigger text not null default 'auto',
     ok boolean not null default true, result text not null default '', items int, ms int)`;
   await q`alter table customers add column if not exists blocked boolean not null default false`;
