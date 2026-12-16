@@ -11,6 +11,8 @@ import { HomeShop } from "@/components/HomeShop";
 import { PriceListForm } from "@/components/LeadForm";
 import { CallButton } from "@/components/CallButton";
 import { ph, P } from "@/lib/photos";
+import { BlogCard } from "@/components/BlogCard";
+import { POSTS } from "@/lib/blog";
 
 const H2 = ({ children, light = false }: { children: React.ReactNode; light?: boolean }) => (
   <h2 className={`max-w-[24ch] font-display text-[clamp(26px,3vw,40px)] font-semibold leading-[1.05] tracking-[-0.03em] ${light ? "text-white" : ""}`}>{children}</h2>
@@ -42,6 +44,18 @@ export default function Home() {
         </section>
 
         <HomeShop part="bottom" />
+
+        {/* ADVICE / BLOG */}
+        <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Поради, як обрати техніку</h2>
+              <p className="mt-1 text-[14.5px] text-graphite">Розрахунки, таблиці і поради з безпеки — простими словами</p>
+            </div>
+            <Link href="/blog" className="text-[15px] font-semibold text-temper hover:underline">Усі поради</Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{POSTS.slice(0, 3).map((p) => <BlogCard key={p.slug} p={p} />)}</div>
+        </section>
 
         {/* SERVICES as banners */}
         <Sec id="services" className="hidden md:block">

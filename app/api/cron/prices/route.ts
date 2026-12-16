@@ -58,7 +58,10 @@ async function run(dry: boolean, force = false) {
   const beforeCat = new Map<number, string>();
   for (const c of techCats) for (const x of parse<Item[]>(dry ? await disk(c.id) : await readCatalogText(c.id)) ?? []) { before.set(x.c, x); beforeCat.set(x.c, c.id); }
   const rows = await fetchRows(login, password);
-  const { files, meta: m } = build(rows, new Map([...before].map(([c, x]) => [c, { w: x.w, d: x.d }])));
+  // «Новинки» show only items with a photo
+  const media = JSON.parse(await readFile(path.join(process.cwd(), "public/data/media.json"), "utf8").catch(() => "{}")) as Record<string, unknown>;
+  const photo = Object.keys(media).length > 1 ? (c: number) => String(c) in media : () => true;
+  const { files, meta: m } = build(rows, new Map([...before].map(([c, x]) => [c, { w: x.w, d: x.d }])), new Date(), photo);
 
   let price = 0, stock = 0, added = 0, same = 0;
   const now = new Set<number>();

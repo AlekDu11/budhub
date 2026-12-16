@@ -4,7 +4,7 @@ import { COMPANY, hasPhone, phoneHref, phoneText, legalReady } from "@/lib/compa
 import { Logo } from "./Header";
 import { techCats, techHref } from "@/lib/tech";
 
-const info = [["/delivery", "Доставка і оплата"], ["/returns", "Повернення і обмін"], ["/service", "Сервіс і гарантія"], ["/promo", "Акції"], ["/new", "Новинки"], ["/contacts", "Контакти"]];
+const info = [["/delivery", "Доставка і оплата"], ["/returns", "Повернення і обмін"], ["/service", "Сервіс і гарантія"], ["/promo", "Акції"], ["/new", "Новинки"], ["/blog", "Поради"], ["/contacts", "Контакти"]];
 
 export function Footer() {
   return (

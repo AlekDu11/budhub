@@ -161,6 +161,7 @@ const quick = [
   { href: "/promo", label: "Акції", tone: "text-[#7CE0A5]" },
   { href: "/#directions", label: "Наші напрямки", tone: "" },
   { href: "/new", label: "Новинки", tone: "" },
+  { href: "/blog", label: "Поради", tone: "" },
   { href: "/service", label: "Сервіс", tone: "" },
   { href: "/returns", label: "Повернення", tone: "" },
   { href: "/delivery", label: "Доставка і оплата", tone: "" },

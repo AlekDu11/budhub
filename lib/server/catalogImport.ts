@@ -77,7 +77,7 @@ export async function fetchRows(login: string, password: string) {
 }
 
 /** Builds the site catalog from the rows. `prev` keeps warehouse counts and descriptions from the last import. */
-export function build(rows: Row[], prev: Map<number, { w: number; d: string }>, now = new Date()) {
+export function build(rows: Row[], prev: Map<number, { w: number; d: string }>, now = new Date(), hasPhoto: (code: number) => boolean = () => true) {
   const groups = new Map<string, { rows: Row[]; d: string; sub: string }>();
   for (const r of rows) {
     if (!Number.isFinite(r.code) || !r.group) continue;
@@ -138,8 +138,29 @@ export function build(rows: Row[], prev: Map<number, { w: number; d: string }>, 
   const flat = [...out].flatMap(([d, items]) => items.filter((x) => x.q > 0 && x.p > 0).map((x) => ({ ...x, k: d })));
   const byPop = (a: Item, b: Item) => b.w - a.w || b.q - a.q;
   files.promo = flat.filter((x) => x.z || x.sp).sort(byPop).slice(0, 400);
-  files.new = [...flat].sort((a, b) => b.c - a.c).slice(0, 200);
+  files.new = newArrivals(flat, hasPhoto);
   files.hits = [...flat].sort(byPop).slice(0, 300);
   files.meta = meta;
   return { files, meta };
+}
+
+/** «Новинки»: the newest items that have a real photo and cost 3000 ₴ or more,
+ *  one per model (colour variants collapsed), sections mixed so one section does not fill the page. */
+export function newArrivals<T extends Item & { k: string }>(flat: T[], hasPhoto: (code: number) => boolean, size = 200, minPrice = 3000) {
+  const model = (n: string) => n.toLowerCase().replace(/\s*\([^()]*\)\s*$/, "").split(",")[0].replace(/\s+(чорн|сір|син|червон|біл|зелен|жовт|помаранч|корич|беж|фіолет|рож|графіт|хакі)\S*$/u, "").trim();
+  const seen = new Set<string>();
+  const bySec = new Map<string, T[]>();
+  for (const x of [...flat].sort((a, b) => b.c - a.c)) {
+    if ((x.sp || x.p) < minPrice || !hasPhoto(x.c)) continue;
+    const m = model(x.n);
+    if (seen.has(m)) continue;
+    seen.add(m);
+    if (!bySec.has(x.k)) bySec.set(x.k, []);
+    bySec.get(x.k)!.push(x);
+  }
+  // round-robin over sections, newest section first
+  const queues = [...bySec.values()].sort((a, b) => b[0].c - a[0].c);
+  const out: T[] = [];
+  while (out.length < size && queues.some((q) => q.length)) for (const q of queues) { const x = q.shift(); if (x) out.push(x); if (out.length >= size) break; }
+  return out;
 }
