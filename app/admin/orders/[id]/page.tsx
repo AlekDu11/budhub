@@ -5,13 +5,14 @@ import { AdminShell, Panel, Pill, Toast, useStaff, btn, btnOut, inp } from "@/co
 import { TaskRow, NewTask, type Task } from "@/components/TaskParts";
 import { useApi, when, statusOf, ORDER_STATUS, send } from "@/lib/crm";
 import { GoodsEditor, DocsPanel, DocButtons, short } from "@/components/OrderDocs";
+import { fmt2 } from "@/lib/docs";
 import type { Buyer } from "@/lib/docs";
 
 type Line = { c: string; name: string; price: number; qty: number; disc?: number; img?: string };
-type Order = { id: number; name: string; phone: string; delivery: string; city: string; pay: string; note: string; lines: Line[]; total: number; status: string; ttn: string; manager_note: string; at: number; buyer?: Buyer; inv_no: number | null; wb_no: number | null };
+type Order = { id: number; name: string; phone: string; delivery: string; city: string; pay: string; note: string; lines: Line[]; total: number; status: string; ttn: string; manager_note: string; at: number; paid_at: string | null; buyer?: Buyer; inv_no: number | null; wb_no: number | null };
 type Customer = { id: number; name: string; phone: string; tg_user: string; tg: boolean; company: string; b2b: boolean; discount: number; orders: string; spent: string } | null;
 type Ev = { actor: string; kind: string; text: string; at: number };
-type Res = { order: Order; customer: Customer; events: Ev[] };
+type Res = { profit: { revenue: number; cost: number; profit: number; nocost: number } | null; order: Order; customer: Customer; events: Ev[] };
 
 export default function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -25,7 +26,7 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
   const o = data?.order;
   useEffect(() => { if (o) { setTtn(o.ttn); setNote(o.manager_note); } }, [o?.id, o?.ttn, o?.manager_note]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const save = async (body: Record<string, string>, what: string, done: string) => {
+  const save = async (body: Record<string, unknown>, what: string, done: string) => {
     setBusy(what); setMsg("");
     try { await send(`/api/admin/orders/${id}`, body); await reload(); refresh(); setMsg(done); }
     catch { setMsg("Не вдалося зберегти. Перевірте інтернет і спробуйте ще раз."); }
@@ -72,6 +73,19 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
             </Panel>
             <DocsPanel id={o.id} o={o} onSaved={reload} say={setMsg} />
           </div>
+
+          <Panel title="Оплата і прибуток">
+            <div className="flex flex-wrap items-center gap-3">
+              {o.paid_at ? <>
+                <span className="rounded-full bg-[#dcfce7] px-3 py-1 text-[13.5px] font-semibold text-[#15803d]">Оплачено {new Date(o.paid_at).toLocaleDateString("uk-UA")}</span>
+                <button onClick={() => save({ paid: false }, "paid", "Оплату скасовано")} className={btnOut}>Скасувати оплату</button>
+              </> : <button onClick={() => { const v = window.prompt("Сума оплати, ₴", String(o.total)); if (v !== null) save({ paid: true, amount: Number(v.replace(",", ".")) || o.total }, "paid", "Оплату записано в касу"); }} className={btn}>Оплачено</button>}
+              {data.profit ? (
+                <span className="text-[14px]">Продаж {fmt2(data.profit.revenue)} · собівартість {fmt2(data.profit.cost)} · <b className={data.profit.profit >= 0 ? "text-[#15803d]" : "text-[#c81e1e]"}>прибуток {fmt2(data.profit.profit)} ₴{data.profit.revenue ? ` (${Math.round((data.profit.profit / data.profit.revenue) * 100)}%)` : ""}</b></span>
+              ) : <span className="text-[13.5px] text-[#6b7280]">Прибуток з'явиться, коли буде видаткова: тоді товар списується зі складу за собівартістю.</span>}
+            </div>
+            {data.profit?.nocost ? <p className="mt-2 text-[13px] text-[#b45309]">{data.profit.nocost} поз. без собівартості — їх не оприходували на склад, тому прибуток завищений.</p> : null}
+          </Panel>
 
           <div className="grid gap-3 lg:grid-cols-3">
             <Panel title="Внутрішня нотатка (клієнт не бачить)">

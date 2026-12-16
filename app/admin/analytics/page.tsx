@@ -7,7 +7,7 @@ import { useApi } from "@/lib/crm";
 import { fmt2 } from "@/lib/docs";
 
 type Res = {
-  kpi: { turnover: number; orders: number; buyers: number; avg: number; regs: number };
+  kpi: { turnover: number; orders: number; buyers: number; avg: number; regs: number; profit: number; sold: number };
   months: { m: string; turnover: number; orders: number }[];
   clients: { id: number; company: string; name: string; orders: number; sum: number; last: string | null }[];
   top: { c: string; name: string; qty: number; sum: number; clients: number }[];
@@ -55,7 +55,7 @@ export default function Analytics() {
       </div>
       {!data ? <div className="mt-3 h-64 animate-pulse rounded-lg bg-white" /> : (
         <div className="mt-3 space-y-3">
-          <Stats items={[[m2(data.kpi.turnover), "оборот (без скасованих)"], [String(data.kpi.orders), "замовлень"], [m2(data.kpi.avg), "середній чек"], [String(data.kpi.buyers), "клієнтів купували"], [String(data.kpi.regs), "нових реєстрацій"]]} />
+          <Stats items={[[m2(data.kpi.turnover), "оборот (без скасованих)"], [String(data.kpi.orders), "замовлень"], [m2(data.kpi.avg), "середній чек"], [String(data.kpi.buyers), "клієнтів купували"], [String(data.kpi.regs), "нових реєстрацій"], [m2(data.kpi.profit), `прибуток з відвантажень${data.kpi.sold ? ` · маржа ${Math.round((data.kpi.profit / data.kpi.sold) * 100)}%` : ""}`]]} />
           <Panel title="По місяцях" action={<span className="flex gap-2">{(["turnover", "orders"] as const).map((k) => <button key={k} onClick={() => setMetric(k)} className={`h-9 rounded-lg px-3 text-[13.5px] font-medium ${metric === k ? "bg-[#2563eb] text-white" : "border border-[#d5dbe3]"}`}>{k === "turnover" ? "Оборот, ₴" : "Замовлення"}</button>)}</span>}>
             <div className="flex h-56 items-end gap-3 px-2">
               {months.map((x) => (

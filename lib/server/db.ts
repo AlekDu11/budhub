@@ -55,6 +55,16 @@ async function init(q: NonNullable<typeof sql>) {
   await q`alter table orders add column if not exists inv_at timestamptz`;
   await q`alter table orders add column if not exists wb_no int`;
   await q`alter table orders add column if not exists wb_at timestamptz`;
+  // management accounting: goods received from suppliers, goods out on delivery notes, money in and out
+  await q`create table if not exists receipts (id serial primary key, supplier text not null default '', doc_no text not null default '', doc_date date,
+    total numeric(14,2) not null default 0, note text not null default '', created_by int, created_at timestamptz not null default now())`;
+  await q`create table if not exists stock_moves (id serial primary key, kind text not null, receipt_id int references receipts(id) on delete cascade,
+    order_id int, code int not null, name text not null default '', qty numeric(14,3) not null, cost numeric(14,2) not null default 0,
+    price numeric(14,2) not null default 0, at timestamptz not null default now())`;
+  await q`create index if not exists stock_moves_code on stock_moves (code)`;
+  await q`create table if not exists cash (id serial primary key, dir text not null, amount numeric(14,2) not null, category text not null default '',
+    note text not null default '', order_id int, receipt_id int, created_by int, at timestamptz not null default now())`;
+  await q`alter table orders add column if not exists paid_at timestamptz`;
   await q`create table if not exists import_runs (id serial primary key, started_at timestamptz not null default now(), trigger text not null default 'auto',
     ok boolean not null default true, result text not null default '', items int, ms int)`;
   await q`alter table customers add column if not exists blocked boolean not null default false`;

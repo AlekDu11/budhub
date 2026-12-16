@@ -25,6 +25,10 @@ export async function GET(req: Request) {
     from orders o, jsonb_array_elements(o.lines) l
     where o.status <> 'cancelled' and o.created_at >= ${since} and (${cust} = 0 or o.customer_id = ${cust})
     group by 1, 2 order by sum desc limit 50`;
+  // gross profit from goods that left our warehouse (delivery notes) in the period
+  const pr = ((await q`select coalesce(sum(m.qty * m.price), 0)::float as revenue, coalesce(sum(m.qty * m.cost), 0)::float as cost
+    from stock_moves m left join orders o on o.id = m.order_id
+    where m.kind = 'out' and m.at >= ${since} and (${cust} = 0 or o.customer_id = ${cust})`) as { revenue: number; cost: number }[])[0];
   const all = await q`select c.id, coalesce(nullif(c.company, ''), c.name) as name from customers c where exists (select 1 from orders o where o.customer_id = c.id) order by name`;
-  return Response.json({ kpi: { ...kpi, avg: kpi.orders ? kpi.turnover / kpi.orders : 0, regs }, months, clients, top, all });
+  return Response.json({ kpi: { ...kpi, avg: kpi.orders ? kpi.turnover / kpi.orders : 0, regs, profit: pr.revenue - pr.cost, sold: pr.revenue }, months, clients, top, all });
 }

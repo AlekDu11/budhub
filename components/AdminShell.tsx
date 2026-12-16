@@ -27,6 +27,7 @@ const TABS: { href: string; label: string; badge?: "orders" | "tasks"; also?: st
   { href: "/admin/analytics", label: "Аналітика" },
   { href: "/admin/categories", label: "Категорії" },
   { href: "/admin/warehouses", label: "Склади" },
+  { href: "/admin/cash", label: "Каса" },
   { href: "/admin/import", label: "Імпорт" },
   { href: "/admin/tasks", label: "Задачі", badge: "tasks" },
 ];
