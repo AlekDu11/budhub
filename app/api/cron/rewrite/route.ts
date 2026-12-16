@@ -15,7 +15,7 @@ import { db } from "@/lib/server/db";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-const PER_CALL = 5; // products per Gemini request
+const PER_CALL = 12; // products per Gemini request: the free key is limited by requests a day, so more products per request
 const CALLS = 2; // requests per run: 2 every 3 minutes stays under the free per-minute and per-day limits
 const GAP_MS = 100 * 1000;
 const MODELS = (process.env.GEMINI_REWRITE_MODEL || "gemini-flash-lite-latest,gemini-flash-latest").split(",").map((s) => s.trim()).filter(Boolean);
@@ -113,6 +113,9 @@ async function run() {
   const q = await db();
   const last = (await q`select value from settings where key = 'rewrite_at'`) as { value: string }[];
   if (last[0] && Date.now() - Number(last[0].value) < GAP_MS) return NextResponse.json({ ok: true, skipped: true });
+  // the daily free limit is used up: wait an hour instead of knocking every 3 minutes
+  const pause = (await q`select value from settings where key = 'rewrite_pause'`) as { value: string }[];
+  if (pause[0] && Date.now() < Number(pause[0].value)) return NextResponse.json({ ok: true, paused: true });
   await q`insert into settings (key, value) values ('rewrite_at', ${String(Date.now())}) on conflict (key) do update set value = excluded.value`;
 
   const todo = await queue();
@@ -123,7 +126,11 @@ async function run() {
   for (let i = 0; i < CALLS && i * PER_CALL < todo.length; i++) {
     const batch = todo.slice(i * PER_CALL, (i + 1) * PER_CALL);
     const res = await gemini(key, batch);
-    if (res === "limit") { limit = true; break; }
+    if (res === "limit") {
+      limit = true;
+      await q`insert into settings (key, value) values ('rewrite_pause', ${String(Date.now() + 3600e3)}) on conflict (key) do update set value = excluded.value`;
+      break;
+    }
     if (res === "busy") return NextResponse.json({ ok: true, saved, busy }); // Google is overloaded: the next run continues
     for (const r of batch) {
       const t = res.out.get(r.c) ?? "";
