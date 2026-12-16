@@ -9,10 +9,10 @@ import { fmt2 } from "@/lib/docs";
 import type { Buyer } from "@/lib/docs";
 
 type Line = { c: string; name: string; price: number; qty: number; disc?: number; img?: string };
-type Order = { id: number; name: string; phone: string; delivery: string; city: string; pay: string; note: string; lines: Line[]; total: number; status: string; ttn: string; manager_note: string; at: number; paid_at: string | null; purchase: number | null; supplier_paid_at: string | null; buyer?: Buyer; inv_no: number | null; wb_no: number | null };
+type Order = { id: number; name: string; phone: string; delivery: string; city: string; pay: string; note: string; lines: Line[]; total: number; status: string; ttn: string; manager_note: string; at: number; paid_at: string | null; buyer?: Buyer; inv_no: number | null; wb_no: number | null };
 type Customer = { id: number; name: string; phone: string; tg_user: string; tg: boolean; company: string; b2b: boolean; discount: number; orders: string; spent: string } | null;
 type Ev = { actor: string; kind: string; text: string; at: number };
-type Res = { order: Order; customer: Customer; events: Ev[] };
+type Res = { profit: { revenue: number; cost: number; profit: number; nocost: number } | null; order: Order; customer: Customer; events: Ev[] };
 
 export default function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -74,34 +74,17 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
             <DocsPanel id={o.id} o={o} onSaved={reload} say={setMsg} />
           </div>
 
-          <Panel title="Гроші по замовленню">
-            {(() => {
-              const profit = o.purchase != null ? Number(o.total) - o.purchase : null;
-              return (
-                <div className="grid gap-3 md:grid-cols-3">
-                  <div>
-                    <p className="text-[12.5px] text-[#6b7280]">Клієнт заплатив</p>
-                    {o.paid_at ? <p className="mt-1 flex flex-wrap items-center gap-2"><span className="rounded-full bg-[#dcfce7] px-3 py-1 text-[13.5px] font-semibold text-[#15803d]">Оплачено {new Date(o.paid_at).toLocaleDateString("uk-UA")}</span><button onClick={() => save({ paid: false }, "paid", "Оплату скасовано")} className="text-[13px] text-[#2563eb] hover:underline">скасувати</button></p>
-                      : <button onClick={() => { const v = window.prompt("Скільки заплатив клієнт, ₴", String(o.total)); if (v !== null) save({ paid: true, amount: Number(v.replace(",", ".")) || o.total }, "paid", "Оплату клієнта записано в касу"); }} className={`${btn} mt-1`}>Оплачено клієнтом</button>}
-                  </div>
-                  <div>
-                    <p className="text-[12.5px] text-[#6b7280]">Закупка в постачальника, ₴</p>
-                    <form className="mt-1 flex gap-2" onSubmit={(e) => { e.preventDefault(); const v = String(new FormData(e.currentTarget).get("p") ?? "").replace(",", ".").trim(); save({ purchase: v === "" ? null : Number(v) }, "purchase", "Закупку збережено"); }}>
-                      <input name="p" key={String(o.purchase)} defaultValue={o.purchase ?? ""} inputMode="decimal" placeholder="сума з рахунку постачальника" aria-label="Закупка в постачальника" className={`${inp} w-full`} />
-                      <button className={btnOut + " h-10"}>Зберегти</button>
-                    </form>
-                    {o.purchase != null && (o.supplier_paid_at
-                      ? <p className="mt-1 text-[13px] text-[#15803d]">Постачальнику оплачено {new Date(o.supplier_paid_at).toLocaleDateString("uk-UA")} <button onClick={() => save({ supplierPaid: false }, "sp", "Скасовано")} className="text-[#2563eb] hover:underline">скасувати</button></p>
-                      : <button onClick={() => save({ supplierPaid: true }, "sp", "Оплату постачальнику записано в касу")} className="mt-1 text-[13px] text-[#2563eb] hover:underline">Оплачено постачальнику →  записати в касу</button>)}
-                  </div>
-                  <div>
-                    <p className="text-[12.5px] text-[#6b7280]">Прибуток</p>
-                    {profit == null ? <p className="mt-1 text-[13.5px] text-[#6b7280]">Впишіть суму закупки — і прибуток порахується.</p>
-                      : <p className={`mt-1 text-[20px] font-bold tabular-nums ${profit >= 0 ? "text-[#15803d]" : "text-[#c81e1e]"}`}>{fmt2(profit)} ₴ <span className="text-[14px] font-medium">{Number(o.total) ? `(${Math.round((profit / Number(o.total)) * 100)}%)` : ""}</span></p>}
-                  </div>
-                </div>
-              );
-            })()}
+          <Panel title="Оплата і прибуток">
+            <div className="flex flex-wrap items-center gap-3">
+              {o.paid_at ? <>
+                <span className="rounded-full bg-[#dcfce7] px-3 py-1 text-[13.5px] font-semibold text-[#15803d]">Оплачено {new Date(o.paid_at).toLocaleDateString("uk-UA")}</span>
+                <button onClick={() => save({ paid: false }, "paid", "Оплату скасовано")} className={btnOut}>Скасувати оплату</button>
+              </> : <button onClick={() => { const v = window.prompt("Сума оплати, ₴", String(o.total)); if (v !== null) save({ paid: true, amount: Number(v.replace(",", ".")) || o.total }, "paid", "Оплату записано в касу"); }} className={btn}>Оплачено</button>}
+              {data.profit ? (
+                <span className="text-[14px]">Продаж {fmt2(data.profit.revenue)} · собівартість {fmt2(data.profit.cost)} · <b className={data.profit.profit >= 0 ? "text-[#15803d]" : "text-[#c81e1e]"}>прибуток {fmt2(data.profit.profit)} ₴{data.profit.revenue ? ` (${Math.round((data.profit.profit / data.profit.revenue) * 100)}%)` : ""}</b></span>
+              ) : <span className="text-[13.5px] text-[#6b7280]">Прибуток з'явиться, коли буде видаткова: тоді товар списується зі складу за собівартістю.</span>}
+            </div>
+            {data.profit?.nocost ? <p className="mt-2 text-[13px] text-[#b45309]">{data.profit.nocost} поз. без собівартості — їх не оприходували на склад, тому прибуток завищений.</p> : null}
           </Panel>
 
           <div className="grid gap-3 lg:grid-cols-3">

@@ -45,7 +45,7 @@ export default function Cash() {
             <input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Коментар" aria-label="Коментар" className={`${inp} min-w-[200px] flex-1`} />
             <button onClick={add} className={btn}>Записати</button>
           </div>
-          <p className="mt-2 text-[13px] text-[#6b7280]">Оплати клієнтів і постачальнику записуються самі — кнопками в замовленні («Оплачено клієнтом», «Оплачено постачальнику»). Тут — решта: доставка, реклама, зарплата, оренда тощо.</p>
+          <p className="mt-2 text-[13px] text-[#6b7280]">Оплати клієнтів записуються самі, коли в замовленні натиснути «Оплачено». Оплату постачальнику — з розділу Склади, біля накладної.</p>
         </Panel>
         <Panel title="За статтями">
           {!(data?.cats.length) ? <p className="text-[13.5px] text-[#6b7280]">Записів за період немає.</p> : (
