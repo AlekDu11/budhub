@@ -112,7 +112,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
           {qty > 1 && it.p > 0 && <p className="tnum mt-2 text-[14px] text-graphite">Разом: <b className="text-ink">{fmt(price * qty)} грн</b></p>}
 
           <ul className="mt-4 space-y-2 rounded-[18px] bg-card p-4 text-[14px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
-            <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Доставка Новою Поштою по всій Україні, самовивіз зі складу в Києві</span></li>
+            <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Доставка Новою Поштою по всій Україні</span></li>
             <li className="flex items-start gap-2.5"><Ico d={I.shield} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Гарантія виробника · обмін і повернення згідно із законом</span></li>
           </ul>
 
@@ -136,9 +136,8 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
         </div>
 
         <aside className="self-start rounded-[22px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:col-span-2 xl:sticky xl:top-[184px] xl:col-span-1">
-          <Side d={I.truck} t="Самовивіз">Зі складу в Києві, вул. Миропільська, 8. Час отримання узгоджує менеджер.</Side>
-          <Side d={I.truck} t="Доставка по Україні">Новою Поштою по всій Україні. По Києву й області — власним транспортом за попереднім розрахунком. Доставку оплачує покупець.</Side>
-          <Side d={I.wallet} t="Оплата">Накладений платіж, безготівково за рахунком або готівкою при самовивозі.</Side>
+          <Side d={I.truck} t="Доставка по Україні">Новою Поштою по всій Україні: на відділення, у поштомат або кур'єром. Доставку оплачує покупець за тарифами перевізника.</Side>
+          <Side d={I.wallet} t="Оплата">Накладений платіж на Новій Пошті або безготівково за рахунком (з ПДВ для ФОП і юросіб).</Side>
           <Side d={I.shield} t="Гарантія">Гарантія виробника. Обмін і повернення — згідно із законом про захист прав споживачів.</Side>
         </aside>
       </div>

@@ -107,7 +107,7 @@ export async function POST(req: Request) {
 
   // customer menu in the private chat
   if (/^\/start/.test(text) || /^\/menu/.test(text)) {
-    await send(chat, `Вітаю${from.first_name ? `, ${esc(from.first_name)}` : ""}! Я бот магазину <b>DIYA TORG</b> — техніка, інструмент і товари для дому від імпортера.\n\n🛍 Магазин відкривається прямо тут, у Telegram — без реєстрації і паролів\n📦 Ваші замовлення, статуси і ТТН\n💬 Питання менеджеру — відповідь прийде сюди\n🔔 Сповіщу, коли замовлення підтвердять і відправлять`, MENU);
+    await send(chat, `Вітаю${from.first_name ? `, ${esc(from.first_name)}` : ""}! Я бот магазину <b>DIYA TORG</b> — техніка, інструмент і товари для дому.\n\n🛍 Магазин відкривається прямо тут, у Telegram — без реєстрації і паролів\n📦 Ваші замовлення, статуси і ТТН\n💬 Питання менеджеру — відповідь прийде сюди\n🔔 Сповіщу, коли замовлення підтвердять і відправлять`, MENU);
     await send(chat, "Понад 16 000 товарів з наявності 👇", { inline_keyboard: [[{ text: "🛍 Відкрити магазин", web_app: SHOP }], [{ text: "🔥 Акції", web_app: { url: `${SITE}/promo` } }, { text: "✨ Новинки", web_app: { url: `${SITE}/new` } }]] });
     return Response.json({ ok: true });
   }

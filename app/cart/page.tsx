@@ -140,7 +140,7 @@ export default function Cart() {
                 <input id="cc" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Місто і номер відділення" className={field} />
                 <label className="sr-only" htmlFor="cy">Оплата</label>
                 <select id="cy" value={pay} onChange={(e) => setPay(e.target.value)} className={field}>
-                  {["Накладений платіж", "Безготівково (рахунок)", "Готівкою при самовивозі"].map((x) => <option key={x}>{x}</option>)}
+                  {["Накладений платіж", "Безготівково (рахунок)"].map((x) => <option key={x}>{x}</option>)}
                 </select>
                 <label className="sr-only" htmlFor="ck">Коментар</label>
                 <textarea id="ck" value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Коментар: ЄДРПОУ для рахунку, зручний час дзвінка…" className="w-full rounded-xl border border-rule px-4 py-3 text-[15px] outline-none focus:border-temper" />

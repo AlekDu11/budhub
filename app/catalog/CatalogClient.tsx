@@ -105,7 +105,7 @@ function Catalog() {
   const title = tech ? (sp.get("sub") || tech.name) : onlyNew && !d ? "Новинки" : dir ? dir.title : "Каталог товарів";
   const heroImg = tech ? ({ agro: P.tractor, transport: P.atv, garden: P.sprayer, gen: P.warehouse, water: P.pump } as Record<string, string>)[tech.id] : co?.hero;
 
-  if (!raw && !f && !sp.get("q")) return (
+  if (!tech) return (
     <main className="mx-auto max-w-[1280px] px-4 pt-4 md:px-8 md:pt-6">
       <nav className="text-[13px] md:text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / Каталог</nav>
       <h1 className="mt-4 font-display text-[clamp(30px,3.4vw,46px)] font-semibold tracking-[-0.03em]">Каталог товарів</h1>

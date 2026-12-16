@@ -66,24 +66,6 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
 
         <ItemRail title="Розпродаж" note={`Товари з розпродажу в наявності · ціни на ${priceDate}`} href="/promo" list={byPhoto(promo, 12, 500)} />
 
-        <section id="directions" className="mx-auto max-w-[1280px] scroll-mt-36 px-4 pt-10 md:px-8 md:pt-14">
-          <div className="mb-5">
-            <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Наші напрямки</h2>
-            <p className="mt-1 text-[14.5px] text-graphite">Скоро на сайті: металопрокат, фасадні системи і будматеріали з доставкою на об'єкт</p>
-          </div>
-          <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-3 md:overflow-visible md:px-0">
-            {companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => (
-              <Link key={c.id} href={c.href} className="group relative isolate flex min-h-[190px] w-[78%] flex-none snap-start flex-col justify-end overflow-hidden rounded-[20px] p-5 text-white md:min-h-[220px] md:w-auto md:rounded-[24px] md:p-6">
-                <img src={ph(c.hero, 800)} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <span className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(14,17,22,.05),rgba(14,17,22,.8))]" />
-                <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-1 text-[12.5px] font-semibold text-ink">Скоро</span>
-                <h3 className="font-display text-[24px] font-semibold leading-tight">{c.name}</h3>
-                <p className="mt-1 line-clamp-2 text-[14px] text-white/80">{c.tagline}</p>
-                <span className="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold">Залишити заявку<Ico d={I.chev} className="h-4 w-4" /></span>
-              </Link>
-            ))}
-          </div>
-        </section>
 
         <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14" key={`pop${ready}`}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">

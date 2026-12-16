@@ -130,7 +130,7 @@ export function HeroSlider() {
           [I.wallet, "Оптові ціни", "персональна ціна від менеджера"],
           [I.truck, "Доставка", "по Києву, області та Україні"],
           [I.shield, "Робота з ПДВ", "повний пакет документів"],
-          [I.shield, "Гарантія і повернення", "офіційна гарантія, 14 днів на обмін"],
+          [I.shield, "Гарантія і повернення", "гарантія виробника, 14 днів на обмін"],
         ].map(([d, t, s]) => (
           <div key={t} className="flex items-center gap-2.5 px-1 py-1 md:gap-3 md:px-2">
             <span className="grid h-9 w-9 flex-none place-items-center rounded-xl bg-temper-soft text-temper md:h-11 md:w-11"><Ico d={d} /></span>

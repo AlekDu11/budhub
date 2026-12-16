@@ -6,8 +6,6 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "./auth";
 import { openCallback } from "@/lib/leadStore";
-import { companies } from "@/lib/companies";
-import { subcats } from "@/lib/data";
 import { ph } from "@/lib/photos";
 import { DirIcon, Ico, I } from "./Icons";
 import { useCovers } from "./RealCatalog";
@@ -17,7 +15,6 @@ import { techCats, techImg, techHref, subCount, techCount } from "@/lib/tech";
 type MenuCat = { id: string; name: string; short: string; href: string; tech: boolean; subs: { n: string; img?: string; href: string; count?: number }[]; hero?: string; tagline?: string };
 export const menuCats: MenuCat[] = [
   ...techCats.map((c) => ({ id: c.id as string, name: c.name, short: c.short, href: techHref(c.id), tech: true, subs: c.subs.filter((x) => subCount(c.id, x.n)).map((x) => ({ n: x.n, img: techImg(x.img), href: techHref(c.id, x.n), count: subCount(c.id, x.n) })) })),
-  ...companies.filter((c) => ["metal", "facade", "build"].includes(c.id)).map((c) => ({ id: c.id as string, name: c.name, short: c.label, href: c.href, tech: false, hero: c.hero, tagline: c.tagline, subs: subcats[c.id].map((n) => ({ n, href: `/catalog?d=${c.id}` })) })),
 ];
 
 export const BRAND = "DIYA TORG";
@@ -159,7 +156,6 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
 
 const quick = [
   { href: "/promo", label: "Акції", tone: "text-[#7CE0A5]" },
-  { href: "/#directions", label: "Наші напрямки", tone: "" },
   { href: "/new", label: "Новинки", tone: "" },
   { href: "/blog", label: "Поради", tone: "" },
   { href: "/service", label: "Сервіс", tone: "" },

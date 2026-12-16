@@ -4,7 +4,7 @@ import { COMPANY, hasPhone, phoneHref, phoneText, legalReady } from "@/lib/compa
 import { Logo } from "./Header";
 import { techCats, techHref } from "@/lib/tech";
 
-const info = [["/delivery", "Доставка і оплата"], ["/returns", "Повернення і обмін"], ["/service", "Сервіс і гарантія"], ["/promo", "Акції"], ["/new", "Новинки"], ["/blog", "Поради"], ["/contacts", "Контакти"]];
+const info = [["/about", "Про компанію"], ["/delivery", "Доставка і оплата"], ["/returns", "Повернення і обмін"], ["/service", "Сервіс і гарантія"], ["/promo", "Акції"], ["/new", "Новинки"], ["/blog", "Поради"], ["/contacts", "Контакти"]];
 
 export function Footer() {
   return (
@@ -32,7 +32,7 @@ export function Footer() {
             {COMPANY.telegram && <a href={COMPANY.telegram} className="rounded-full bg-[#229ED9] px-4 py-2.5 text-[14px] font-medium text-white">Telegram</a>}
             {COMPANY.viber && <a href={COMPANY.viber} className="rounded-full bg-[#7360F2] px-4 py-2.5 text-[14px] font-medium text-white">Viber</a>}
           </div>
-          {COMPANY.legalName && <p className="mt-4 text-[12.5px] leading-relaxed text-white/50">{COMPANY.legalName}{COMPANY.edrpou ? `, ${COMPANY.edrpou}` : ""}</p>}
+          {COMPANY.legalName && <p className="mt-4 text-[12.5px] leading-relaxed text-white/60">{COMPANY.legalName}{COMPANY.edrpou ? `, ЄДРПОУ ${COMPANY.edrpou}` : ""}{COMPANY.legalAddress && <><br />{COMPANY.legalAddress}</>}</p>}
         </div>
       </div>
       <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 border-t border-white/10 px-5 py-5 text-[13px] md:px-8">

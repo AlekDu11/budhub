@@ -13,7 +13,7 @@ import { COMPANY, hasPhone, phoneText } from "@/lib/company";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.diyatorg.com"),
   title: "DIYA TORG — техніка, інструмент і товари для дому з доставкою по Україні",
-  description: "Інтернет-магазин DIYA TORG: понад 16 000 товарів — генератори, садова й агротехніка, мото і вело, інструмент, сантехніка, побутова техніка, посуд. Ціни від імпортера щодня, доставка по Україні, оптові ціни для підприємців.",
+  description: "Інтернет-магазин DIYA TORG: понад 16 000 товарів — генератори, садова й агротехніка, мото і вело, інструмент, сантехніка, побутова техніка, посуд. Ціни оновлюються щодня, доставка по Україні, оптові ціни для підприємців.",
   openGraph: { siteName: "DIYA TORG", locale: "uk_UA", type: "website" },
 };
 
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </AuthProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
           { "@context": "https://schema.org", "@type": "OnlineStore", "@id": "https://www.diyatorg.com/#store", name: "DIYA TORG", url: "https://www.diyatorg.com/", logo: "https://www.diyatorg.com/icon.svg",
-            description: "Інтернет-магазин техніки, інструменту і товарів для дому від імпортера: понад 16 000 товарів з наявності, роздріб і опт, доставка по Україні.",
+            description: "Інтернет-магазин техніки, інструменту і товарів для дому: понад 16 000 товарів з наявності, роздріб і опт, доставка по Україні.",
             areaServed: { "@type": "Country", name: "Україна" }, currenciesAccepted: "UAH", sameAs: ["https://t.me/diyatorg_bot"],
             ...(COMPANY.legalName ? { legalName: COMPANY.legalName } : {}), ...(hasPhone() ? { telephone: phoneText() } : {}), ...(COMPANY.email ? { email: COMPANY.email } : {}) },
           { "@context": "https://schema.org", "@type": "WebSite", name: "DIYA TORG", url: "https://www.diyatorg.com/", inLanguage: "uk",

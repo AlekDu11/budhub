@@ -21,7 +21,7 @@ export const validPhone = (p: string) => p.replace(/\D/g, "").length >= 9;
 /** Hero lead magnet: phone + direction → price list in messenger. */
 export function PriceListForm() {
   const [phone, setPhone] = useState("");
-  const [dir, setDir] = useState("Метал");
+  const [dir, setDir] = useState("Генератори");
   const [via, setVia] = useState("Telegram");
   const [err, setErr] = useState("");
   const [done, setDone] = useState(false);
@@ -32,8 +32,8 @@ export function PriceListForm() {
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ok-soft text-ok">
           <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>
         </div>
-        <p className="mt-4 font-display text-[22px] font-semibold tracking-[-0.02em]">Прайс уже летить у {via}</p>
-        <p className="mt-2 text-[15px] text-graphite">Менеджер напрямку «{dir}» напише вам протягом робочого дня і закріпить знижку 10% на перше замовлення.</p>
+        <p className="mt-4 font-display text-[22px] font-semibold tracking-[-0.02em]">Заявку отримали</p>
+        <p className="mt-2 text-[15px] text-graphite">Менеджер напише вам у {via} в робочий час і надішле ціни по розділу «{dir}».</p>
       </div>
     );
 
@@ -51,7 +51,7 @@ export function PriceListForm() {
       <fieldset>
         <legend className="text-[14px] font-medium">Що потрібно</legend>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
-          {["Метал", "Фасад", "Будматеріали", "Агро", "Мото", "Вело"].map((d) => (
+          {["Генератори", "Сад і город", "Агротехніка", "Мото і вело", "Інструмент", "Інше"].map((d) => (
             <button type="button" key={d} aria-pressed={dir === d} onClick={() => setDir(d)} className={`h-11 rounded-xl text-[14px] font-medium ${dir === d ? "bg-ink text-white" : "bg-paper hover:bg-rule-soft"}`}>{d}</button>
           ))}
         </div>
@@ -65,8 +65,8 @@ export function PriceListForm() {
           ))}
         </div>
       </fieldset>
-      <button className="h-13 w-full rounded-xl bg-temper py-4 text-[16px] font-semibold text-white hover:bg-temper-deep">Отримати прайс зі знижкою 10%</button>
-      <p className="text-center text-[12.5px] text-graphite">Без спаму. Тільки прайс і відповідь менеджера.</p>
+      <button className="h-13 w-full rounded-xl bg-temper py-4 text-[16px] font-semibold text-white hover:bg-temper-deep">Отримати ціни</button>
+      <p className="text-center text-[12.5px] text-graphite">Без розсилок. Лише відповідь менеджера.</p>
     </form>
   );
 }
