@@ -21,6 +21,15 @@ export default function TaskPage({ params }: { params: Promise<{ id: string }> }
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [msg, setMsg] = useState("");
+  const [cEdit, setCEdit] = useState<{ id: number; text: string } | null>(null);
+  const cSave = async () => {
+    if (!cEdit?.text.trim()) return;
+    try { await send(`/api/admin/tasks/${id}/comments/${cEdit.id}`, { text: cEdit.text }); setCEdit(null); await reload(); setMsg("Коментар змінено"); } catch { setMsg("Не вдалося зберегти"); }
+  };
+  const cDel = async (cid: number) => {
+    if (!confirm("Видалити коментар?")) return;
+    try { await send(`/api/admin/tasks/${id}/comments/${cid}`, {}, "DELETE"); await reload(); setMsg("Коментар видалено"); } catch { setMsg("Не вдалося видалити"); }
+  };
   const clear = useCallback(() => setMsg(""), []);
   const t = data?.task;
   useEffect(() => { if (t && !edit) { setTitle(t.title); setBody(t.body); } }, [t, edit]);
@@ -69,8 +78,24 @@ export default function TaskPage({ params }: { params: Promise<{ id: string }> }
                     <li key={c.id} className="flex gap-3">
                       <Avatar name={c.author_name} size={34} />
                       <div className="min-w-0 flex-1">
-                        <p className="text-[13px] text-mist"><b className="font-semibold text-ink">{c.author_name || "—"}</b> · {when(c.at)}</p>
-                        <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed">{c.text}</p>
+                        <p className="flex flex-wrap items-center gap-x-3 text-[13px] text-mist"><span><b className="font-semibold text-ink">{c.author_name || "—"}</b> · {when(c.at)}</span>
+                          {(c.author === staff?.id || staff?.role === "owner") && cEdit?.id !== c.id && (
+                            <span className="flex gap-3">
+                              <button onClick={() => setCEdit({ id: c.id, text: c.text })} className="text-[#2563eb] hover:underline">Редагувати</button>
+                              <button onClick={() => cDel(c.id)} className="text-[#c81e1e] hover:underline">Видалити</button>
+                            </span>
+                          )}
+                        </p>
+                        {cEdit?.id === c.id ? (
+                          <div className="mt-1">
+                            <textarea value={cEdit.text} onChange={(e) => setCEdit({ id: c.id, text: e.target.value })} rows={Math.min(14, cEdit.text.split("\n").length + 1)} aria-label="Текст коментаря"
+                              className="w-full rounded-lg border border-[#d5dbe3] bg-white p-3 text-[15px] leading-relaxed" />
+                            <div className="mt-2 flex gap-2">
+                              <button onClick={cSave} className="h-10 rounded-lg bg-[#2563eb] px-4 text-[14px] font-semibold text-white">Зберегти</button>
+                              <button onClick={() => setCEdit(null)} className="h-10 rounded-lg border border-[#d5dbe3] px-4 text-[14px]">Скасувати</button>
+                            </div>
+                          </div>
+                        ) : <p className="mt-0.5 whitespace-pre-line text-[15px] leading-relaxed">{c.text}</p>}
                       </div>
                     </li>
                   ))}
