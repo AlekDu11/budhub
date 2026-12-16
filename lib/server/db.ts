@@ -95,10 +95,25 @@ async function init(q: NonNullable<typeof sql>) {
   await q`create table if not exists login_tokens (token text primary key, customer_id int references customers(id), created_at timestamptz not null default now())`;
 }
 
+/** The schema steps (55 queries) run only when init() changed since the last run:
+ *  its compiled text is hashed and kept in settings, so a cold start costs one query instead of 55. */
+async function ensure(q: NonNullable<typeof sql>) {
+  const src = init.toString();
+  let h = 0;
+  for (let i = 0; i < src.length; i++) h = (Math.imul(h, 31) + src.charCodeAt(i)) | 0;
+  const v = `${src.length}.${h >>> 0}`;
+  try {
+    const r = (await q`select value from settings where key = 'schema_v'`) as { value: string }[];
+    if (r[0]?.value === v) return;
+  } catch { /* first run: no settings table yet */ }
+  await init(q);
+  await q`insert into settings (key, value) values ('schema_v', ${v}) on conflict (key) do update set value = excluded.value`;
+}
+
 /** The SQL client, with tables ensured. Throws when no database is connected. */
 export async function db() {
   if (!sql) throw new Error("no-db");
-  ready ??= init(sql).catch((e) => { ready = null; throw e; });
+  ready ??= ensure(sql).catch((e) => { ready = null; throw e; });
   await ready;
   return sql;
 }

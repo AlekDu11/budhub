@@ -9,14 +9,19 @@ import { useApi } from "@/lib/crm";
 export type StaffInfo = { id: number; name: string; role: "owner" | "manager"; tg_user: string; title: string };
 type Me = { state: "ok" | "guest" | "noaccess" | "nodb"; staff?: StaffInfo; badges?: { orders: number; leads: number; tasks: number }; claimable?: boolean };
 
-const MeCtx = createContext<{ me: Me | null; staff: StaffInfo | null; refresh: () => void }>({ me: null, staff: null, refresh: () => {} });
+const MeCtx = createContext<{ me: Me | null; meError?: boolean; staff: StaffInfo | null; refresh: () => void }>({ me: null, staff: null, refresh: () => {} });
 /** The team member using the CRM; `refresh` updates the menu counters after a change. */
 export const useStaff = () => useContext(MeCtx);
 
 /** Loads who is using the CRM once for all /admin pages (in app/admin/layout.tsx), so every page knows the role. */
 export function AdminProvider({ children }: { children: React.ReactNode }) {
-  const { data, reload } = useApi<Me>("/api/admin/me", 20000);
-  return <MeCtx.Provider value={{ me: data, staff: data?.state === "ok" ? data.staff ?? null : null, refresh: reload }}>{children}</MeCtx.Provider>;
+  const { data: fresh, error, reload } = useApi<Me>("/api/admin/me", 20000);
+  // the last known user is shown at once on reload, so the CRM does not flash an empty page while the server wakes up
+  const [saved, setSaved] = useState<Me | null>(null);
+  useEffect(() => { try { const v = localStorage.getItem("crm_me"); if (v) setSaved(JSON.parse(v)); } catch {} }, []);
+  useEffect(() => { if (fresh) try { localStorage.setItem("crm_me", JSON.stringify(fresh)); } catch {} }, [fresh]);
+  const data = fresh ?? (saved?.state === "ok" ? saved : null);
+  return <MeCtx.Provider value={{ me: data, meError: error && !data, staff: data?.state === "ok" ? data.staff ?? null : null, refresh: reload }}>{children}</MeCtx.Provider>;
 }
 
 
@@ -35,9 +40,15 @@ const TABS: { href: string; label: string; badge?: "orders" | "tasks"; also?: st
 /** CRM frame in the style of the team's optbudtorg admin: a white top bar, a row of section buttons, plain tables. */
 export function AdminShell({ title, sub, actions, back, children }: { title?: string; sub?: string; actions?: React.ReactNode; back?: { href: string; label: string }; children: React.ReactNode }) {
   const path = usePathname();
-  const { me } = useContext(MeCtx);
+  const { me, meError, refresh } = useContext(MeCtx);
 
-  if (!me) return <div className="crm min-h-screen bg-[#f4f6f9]" aria-busy="true" />;
+  if (!me) return (
+    <div className="crm grid min-h-screen place-items-center bg-[#f4f6f9] text-[#6b7280]" aria-busy={!meError}>
+      {meError
+        ? <div className="text-center"><p className="text-[15px]">Не вдалося з'єднатися з сервером.</p><button onClick={refresh} className={`${btn} mt-3`}>Спробувати ще раз</button></div>
+        : <p className="flex items-center gap-2 text-[15px]"><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#2563eb] border-t-transparent" />Завантаження CRM…</p>}
+    </div>
+  );
   if (me.state !== "ok" || !me.staff) return <Gate state={me.state} claimable={!!me.claimable} />;
   const name = me.staff.name || (me.staff.tg_user ? `@${me.staff.tg_user}` : "Без імені");
 

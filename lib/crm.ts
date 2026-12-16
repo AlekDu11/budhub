@@ -46,15 +46,20 @@ export function when(t: unknown) {
 export const telHref = (p: string) => `tel:${String(p).replace(/[^\d+]/g, "")}`;
 
 /** Loads a CRM endpoint and refreshes it every `every` ms while the tab is visible, so new orders show up by themselves. */
+/** Last answer per URL: a page opened again shows it at once and refreshes in the background. */
+const apiCache = new Map<string, unknown>();
+
 export function useApi<T>(url: string | null, every = 20000) {
-  const [data, setData] = useState<T | null>(null);
+  const [data, setData] = useState<T | null>(() => (url ? (apiCache.get(url) as T) ?? null : null));
   const [error, setError] = useState(false);
-  const load = useCallback(() => {
+  useEffect(() => { setData(url ? (apiCache.get(url) as T) ?? null : null); }, [url]);
+  const load = useCallback((tries = 2): Promise<void> => {
     if (!url) return Promise.resolve();
     return fetch(url, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((j) => { setData(j); setError(false); })
-      .catch(() => setError(true));
+      .then((j) => { apiCache.set(url, j); setData(j); setError(false); })
+      // a cold server sometimes fails the first request: try again once before showing an error
+      .catch((e) => (tries > 1 && e !== 401 && e !== 403 && e !== 404 ? new Promise<void>((ok) => setTimeout(ok, 800)).then(() => load(tries - 1)) : setError(true)));
   }, [url]);
   useEffect(() => {
     load();
@@ -62,7 +67,7 @@ export function useApi<T>(url: string | null, every = 20000) {
     const t = setInterval(() => { if (document.visibilityState === "visible") load(); }, every);
     return () => clearInterval(t);
   }, [load, every]);
-  return { data, error, reload: load };
+  return { data, error, reload: useCallback(() => load(), [load]) };
 }
 
 export const send = (url: string, body: unknown, method = "PATCH") =>
