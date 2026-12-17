@@ -1,3 +1,4 @@
+import { draftOrdered } from "@/lib/server/cartDrafts";
 import { db, hasDb } from "@/lib/server/db";
 import { notify, esc, orderKeyboard, send } from "@/lib/server/tg";
 import { logOrder } from "@/lib/server/orders";
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
     }
     if (cid) await q`update customers set phone = case when phone = '' then ${phone} else phone end, city = case when city = '' then ${o.city} else city end where id = ${cid}`;
   }
+  await draftOrdered(phone).catch(() => {});
   const msgId = await notify(
     `🛒 <b>Нове замовлення${id ? ` №${id}` : ""}</b>\n${esc(name)}, ${esc(phone)}\n` +
       lines.map((l) => `• ${esc(l.name)} — ${l.qty} × ${fmt(l.price)} грн (арт. ${l.c.split(":")[1]})`).join("\n") +

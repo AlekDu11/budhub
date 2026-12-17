@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { searchTitle } from "@/lib/title";
 import { send, tg, ordersChat, STATUS, orderKeyboard, esc } from "./tg";
 
 export const statusLabel = (st: string) => (st === "new" ? "🕐 Нове" : STATUS.find(([k]) => k === st)?.[1] ?? st);
@@ -37,6 +38,17 @@ export async function updateOrder(id: number, ch: Change, actor: string, from: "
   const tell = status !== cur.status || (status === "shipped" && ttn && ttn !== cur.ttn);
   const msg = STATUS.find(([k]) => k === status)?.[2];
   if (tell && cur.tg && msg) await send(cur.tg, esc(msg.replace("{id}", String(id)).replace("{ttn}", ttn ? ` ТТН Нової Пошти: ${ttn}` : ""))).catch(() => {});
+
+  // a finished order: ask the buyer for a review of what they bought (real reviews only, one message per order)
+  if (status === "done" && cur.status !== "done" && cur.tg) {
+    const o = ((await q`select lines from orders where id = ${id}`) as { lines: { c: string; name: string }[] }[])[0];
+    const goods = (o?.lines ?? []).filter((l) => /^[a-z]+:\d+$/.test(l.c)).slice(0, 3);
+    if (goods.length) {
+      const kb = { inline_keyboard: goods.map((l) => { const [d, c] = l.c.split(":"); return [{ text: `⭐ ${searchTitle(l.name).slice(0, 48)}`, url: `https://www.diyatorg.com/p/${d}/${c}#reviews` }]; }) };
+      await send(cur.tg, `Як вам покупка? 🙏\n\nЯкщо маєте хвилинку — оцініть товар на сайті. Ваш відгук допоможе іншим покупцям обрати, а нам — стати кращими. Відгук буде позначено «Купив у нас».`, kb).catch(() => {});
+      await logOrder(id, "Бот", "note", "Покупцю надіслано прохання залишити відгук", null);
+    }
+  }
 
   const chat = await ordersChat();
   if (chat && cur.msg_id && status !== cur.status) await tg("editMessageReplyMarkup", { chat_id: chat, message_id: Number(cur.msg_id), reply_markup: orderKeyboard(id, status) });

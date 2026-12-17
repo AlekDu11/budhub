@@ -34,6 +34,8 @@ async function init(q: NonNullable<typeof sql>) {
     id serial primary key, customer_id int references customers(id), name text not null default '', phone text not null,
     topic text not null default '', created_at timestamptz not null default now())`;
   await q`create table if not exists settings (key text primary key, value text not null)`;
+  // a phone typed in the cart but no order sent: managers hear about it after 30 minutes
+  await q`create table if not exists cart_drafts (phone text primary key, name text not null default '', summary text not null default '', total int not null default 0, created_at timestamptz not null default now(), notified boolean not null default false, ordered boolean not null default false)`;
   await q`create table if not exists reviews (
     id serial primary key, code int not null, section text not null, order_id int not null references orders(id), customer_id int references customers(id),
     name text not null, rating int not null check (rating between 1 and 5), text text not null default '', hidden boolean not null default false,

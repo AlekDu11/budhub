@@ -35,6 +35,15 @@ export default function Cart() {
   const total = lines.reduce((s, l) => s + priceOf(l) * l.qty, 0);
   const full = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const real = lines.filter((l) => l.price > 0);
+  const summary = real.map((l) => `${l.name} ×${l.qty}`).join("; ");
+  // once the phone is complete, the cart is kept for the managers: if the order is not sent within 30 minutes, they call to help
+  useEffect(() => {
+    if (!validPhone(phone) || !summary) return;
+    const t = setTimeout(() => {
+      fetch("/api/cart-draft", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone, name, total, summary }) }).catch(() => {});
+    }, 2500);
+    return () => clearTimeout(t);
+  }, [phone, name, total, summary]);
 
   return (
     <>
@@ -131,6 +140,7 @@ export default function Cart() {
                 <label className="sr-only" htmlFor="cn">Ім'я</label>
                 <input id="cn" value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} placeholder="Ім'я та прізвище" className={field} />
                 <PhoneField id="cp" value={phone} onChange={(v) => { setPhone(v); setErr(""); }} />
+                <p className="text-[12.5px] text-mist">Якщо оформлення перерветься, менеджер може зателефонувати, щоб допомогти.</p>
                 {tg && !phone && <button type="button" onClick={() => tgApp()?.requestContact?.((ok) => { if (ok) setTimeout(() => window.dispatchEvent(new Event("budhub:auth")), 1500); })} className="h-11 w-full rounded-xl bg-[#229ED9] text-[15px] font-semibold text-white">📱 Взяти номер з Telegram</button>}
                 <label className="sr-only" htmlFor="cd">Доставка</label>
                 <select id="cd" value={delivery} onChange={(e) => setDelivery(e.target.value)} className={field}>

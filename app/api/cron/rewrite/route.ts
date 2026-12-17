@@ -11,6 +11,7 @@ import { itemHref } from "@/lib/seo";
 import { guard } from "@/lib/server/staff";
 import { techCats } from "@/lib/tech";
 import { db } from "@/lib/server/db";
+import { notifyAbandoned } from "@/lib/server/cartDrafts";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -35,6 +36,8 @@ export async function GET(req: Request) {
       const rows = (await descSample(Number(url.searchParams.get("n")) || 6)).map((r) => ({ ...r, orig: src[String(r.code)] ?? "", overlap: overlap(src[String(r.code)] ?? "", r.text || r.draft) }));
       return NextResponse.json({ ok: true, rows });
     }
+    // every 3 minutes anyway: tell managers about carts left with a phone 30+ minutes ago
+    await notifyAbandoned().catch(() => {});
     return await run();
   } catch (e) {
     return NextResponse.json({ ok: false, error: String((e as Error)?.message || e).slice(0, 300) }, { status: 500 });
