@@ -1,5 +1,6 @@
 "use client";
 import { searchTitle } from "@/lib/title";
+import { matchQuery } from "@/lib/ruua";
 import { featuredRank } from "@/lib/featured";
 import { itemHref } from "@/lib/seo";
 import { openCallback } from "@/lib/leadStore";
@@ -208,7 +209,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const list = useMemo(() => {
     if (!items) return [];
     const s = q.trim().toLowerCase();
-    const r = items.filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!onlyPhoto || !!get(it.c)) && (!s || (it.n + " " + searchTitle(it.n, it.b) + " " + it.d + " " + it.c).toLowerCase().includes(s)));
+    const r = items.filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!onlyPhoto || !!get(it.c)) && (!s || matchQuery(it.n + " " + searchTitle(it.n, it.b) + " " + it.d + " " + it.c, s)));
     if (sort === "pop") r.sort((a, b) => featuredRank(a.c) - featuredRank(b.c) || Number(!!get(b.c)) - Number(!!get(a.c)) || b.w - a.w || b.q - a.q);
     const pr = (x: Item) => x.sp || x.p || 1e12;
     if (sort === "cheap") r.sort((a, b) => pr(a) - pr(b));

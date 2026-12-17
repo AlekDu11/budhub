@@ -1,3 +1,4 @@
+import { searchTitle } from "@/lib/title";
 import tax from "@/lib/taxonomy.json";
 
 /**
@@ -132,8 +133,8 @@ export function build(rows: Row[], prev: Map<number, { w: number; d: string }>, 
     files[d] = items;
     meta.counts[d] = items.length;
   }
-  // compact search index: [code, section, name, subcategory, price, old price, in stock]
-  files.search = [...out].flatMap(([d, items]) => items.map((x) => [x.c, d, x.n.replace(/\s*\([^()]*\)\s*$/, ""), x.s, x.sp || x.p, x.sp ? x.p : 0, x.q > 0 ? 1 : 0]));
+  // compact search index: [code, section, name as buyers search it, subcategory, price, old price, in stock, supplier name]
+  files.search = [...out].flatMap(([d, items]) => items.map((x) => [x.c, d, searchTitle(x.n, x.b), x.s, x.sp || x.p, x.sp ? x.p : 0, x.q > 0 ? 1 : 0, x.n]));
   // ready-made picks for the home page, promotions and new arrivals
   const flat = [...out].flatMap(([d, items]) => items.filter((x) => x.q > 0 && x.p > 0).map((x) => ({ ...x, k: d })));
   const byPop = (a: Item, b: Item) => b.w - a.w || b.q - a.q;

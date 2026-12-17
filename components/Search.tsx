@@ -7,9 +7,10 @@ import { fmt } from "@/lib/data";
 import { techCats, techImg, techHref, subCount, type TechId } from "@/lib/tech";
 import { useMedia } from "./RealCatalog";
 import { DirIcon, Ico, I } from "./Icons";
+import { matchQuery } from "@/lib/ruua";
 
-/** [code, section, name, subcategory, price, old price, in stock] */
-export type Hit = [number, TechId, string, string, number, number, number];
+/** [code, section, name as buyers search it, subcategory, price, old price, in stock, supplier name] */
+export type Hit = [number, TechId, string, string, number, number, number, string?];
 let idxCache: Promise<Hit[]> | null = null;
 export function useSearchIndex(enabled = true) {
   const [idx, setIdx] = useState<Hit[] | null>(null);
@@ -22,12 +23,24 @@ export function useSearchIndex(enabled = true) {
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[’'`"«»]/g, "").replace(/ё/g, "е");
-/** Every word of the query must appear in name, subcategory or code. */
-export function searchHits(idx: Hit[], q: string) {
+/** Every word of the query (in Ukrainian, Russian or the wrong keyboard layout) must appear in name, subcategory or code. */
+export function searchHits(idx: Hit[], q: string): Hit[] {
   const words = norm(q).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
+  const found = strictHits(idx, q, words);
+  if (found.length) return found;
+  // nothing for all the words: drop one word at a time, the last ones first ("квадроцикл детский" → "квадроцикл")
+  for (let i = words.length - 1; i >= 0 && words.length > 1; i--) {
+    const rest = words.filter((_, j) => j !== i);
+    const r = strictHits(idx, rest.join(" "), rest);
+    if (r.length) return r;
+  }
+  return [];
+}
+
+function strictHits(idx: Hit[], q: string, words: string[]) {
   return idx
-    .filter((h) => { const t = norm(`${h[2]} ${h[3]} ${h[0]}`); return words.every((w) => t.includes(w)); })
+    .filter((h) => matchQuery(`${h[2]} ${h[7] ?? ""} ${h[3]} ${h[0]}`, q))
     .sort((a, b) => b[6] - a[6] || (norm(a[2]).startsWith(words[0]) ? -1 : 0) - (norm(b[2]).startsWith(words[0]) ? -1 : 0));
 }
 
@@ -50,7 +63,7 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
   const cats = useMemo(() => {
     const w = norm(deb.trim());
     if (w.length < 2) return [];
-    return techCats.flatMap((c) => c.subs.filter((s) => norm(s.n).includes(w) && subCount(c.id, s.n)).map((s) => ({ c, s }))).slice(0, 4);
+    return techCats.flatMap((c) => c.subs.filter((s) => matchQuery(s.n, w) && subCount(c.id, s.n)).map((s) => ({ c, s }))).slice(0, 4);
   }, [deb]);
   const go = () => { if (q.trim()) { setOpen(false); router.push(`/search?q=${encodeURIComponent(q.trim())}`); } };
 
