@@ -125,6 +125,7 @@ function Catalog() {
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(14,17,22,.9),rgba(14,17,22,.2))]" />
         <h1 className="font-display text-[clamp(30px,3.6vw,46px)] font-semibold leading-none tracking-[-0.03em]">{title}</h1>
         <p className="mt-3 max-w-[56ch] text-[16px] text-white/80">{tech ? `${tech.subs.map((x) => x.n.toLowerCase()).slice(0, 6).join(", ")} — з наявності, ціни щодня.` : dir ? dir.text : "Шість напрямків в одному кошику: метал, фасади, будматеріали, агро, мото і вело."}</p>
+        {tech?.id === "gen" && <Link href="/pidbir-generatora" className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-[15px] font-semibold text-ink hover:bg-white/90">Не знаєте, яка потужність потрібна? Підбір за 30 секунд →</Link>}
       </div>
 
       {!tech && (
