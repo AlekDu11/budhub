@@ -77,6 +77,13 @@ async function init(q: NonNullable<typeof sql>) {
   await q`alter table leads add column if not exists status text not null default 'new'`;
   await q`alter table leads add column if not exists note text not null default ''`;
   await q`alter table leads add column if not exists handled_by int`;
+  // questions from Telegram: the chat to answer and the conversation so far
+  await q`alter table leads add column if not exists tg_id bigint`;
+  await q`alter table leads add column if not exists tg_user text`;
+  // site funnel counters (quiz steps etc.): one row per day and event, no personal data
+  await q`create table if not exists events (day date not null default current_date, name text not null, n int not null default 0, primary key (day, name))`;
+  await q`alter table leads add column if not exists source text not null default 'site'`;
+  await q`alter table leads add column if not exists thread jsonb not null default '[]'`;
   await q`create table if not exists staff_invites (code text primary key, role text not null, created_by int, created_at timestamptz not null default now(), used_by int, used_at timestamptz)`;
   await q`create table if not exists order_events (id serial primary key, order_id int not null, actor text not null default '', kind text not null, text text not null default '', created_at timestamptz not null default now())`;
   await q`create index if not exists order_events_order on order_events (order_id)`;

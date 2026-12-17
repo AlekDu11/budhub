@@ -2,6 +2,7 @@
 import { Reviews, Stars, reviewsLabel, type ReviewData } from "./Reviews";
 import { useState } from "react";
 import Link from "next/link";
+import { BuyInfo } from "@/components/BuyInfo";
 import { useAuth } from "@/components/auth";
 import { DirIcon, Ico, I } from "@/components/Icons";
 import { useItems, useMedia, shortName, Card, lineOf, type Item } from "@/components/RealCatalog";
@@ -15,12 +16,6 @@ import { withPrices, type describe } from "@/lib/seo";
 
 export type Seo = ReturnType<typeof describe>;
 
-const Side = ({ d, t, children }: { d: string; t: string; children: React.ReactNode }) => (
-  <div className="border-b border-rule-soft py-4 first:pt-0 last:border-0 last:pb-0">
-    <div className="flex items-center gap-2.5 text-[15px] font-semibold"><span className="grid h-8 w-8 place-items-center rounded-lg bg-temper-soft text-temper"><Ico d={d} className="h-[18px] w-[18px]" /></span>{t}</div>
-    <div className="mt-2 pl-[42px] text-[13.5px] leading-relaxed text-graphite">{children}</div>
-  </div>
-);
 
 
 export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Item; md0?: { i: string[]; ch?: [string, string][] }; seo: Seo; reviews?: ReviewData }) {
@@ -146,11 +141,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
           </div>
         </div>
 
-        <aside className="self-start rounded-[22px] bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:col-span-2 xl:sticky xl:top-[184px] xl:col-span-1">
-          <Side d={I.truck} t="Доставка по Україні">Новою Поштою по всій Україні: на відділення, у поштомат або кур'єром. Доставку оплачує покупець за тарифами перевізника.</Side>
-          <Side d={I.wallet} t="Оплата">Накладений платіж на Новій Пошті або безготівково за рахунком (з ПДВ для ФОП і юросіб).</Side>
-          <Side d={I.shield} t="Гарантія">Гарантія виробника. Обмін і повернення — згідно із законом про захист прав споживачів.</Side>
-        </aside>
+        <div className="self-start lg:col-span-2 xl:sticky xl:top-[184px] xl:col-span-1"><BuyInfo /></div>
       </div>
 
       <div id="about" className="mt-10 grid scroll-mt-36 gap-6 md:mt-12 lg:grid-cols-[1.6fr_1fr]">

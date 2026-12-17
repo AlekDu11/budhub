@@ -25,9 +25,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 }
 
 
-const TABS: { href: string; label: string; badge?: "orders" | "tasks"; also?: string }[] = [
+const TABS: { href: string; label: string; badge?: "orders" | "tasks" | "leads"; also?: string }[] = [
   { href: "/admin/customers", label: "Клієнти", also: "/admin/team" },
   { href: "/admin/orders", label: "Замовлення", badge: "orders" },
+  { href: "/admin/leads", label: "Звернення", badge: "leads" },
   { href: "/admin/invoices", label: "Рахунки" },
   { href: "/admin/analytics", label: "Аналітика" },
   { href: "/admin/categories", label: "Категорії" },

@@ -1,3 +1,4 @@
+import { GenQuiz } from "@/components/GenQuiz";
 import Link from "next/link";
 import { Fragment } from "react";
 
@@ -34,6 +35,7 @@ export function Md({ src }: { src: string }) {
       {blocks.map((b, k) => {
         const lines = b.split("\n");
         const t = lines[0];
+        if (t.trim() === "[[quiz:gen]]") return <div key={k} className="my-8"><GenQuiz /></div>;
         if (t.startsWith("### ")) return <h3 key={k} className="mt-8 font-display text-[21px] font-semibold tracking-[-0.015em] text-ink">{inline(t.slice(4))}</h3>;
         if (t.startsWith("## ")) return <h2 key={k} id={slugId(t.slice(3))} className="mt-12 scroll-mt-24 font-display text-[clamp(24px,2.4vw,30px)] font-semibold tracking-[-0.025em] text-ink">{inline(t.slice(3))}</h2>;
         if (t.startsWith("> ")) return <aside key={k} className="my-6 rounded-2xl border-l-4 border-temper bg-temper-soft px-5 py-4 text-[16px] leading-relaxed text-ink">{inline(lines.map((l) => l.replace(/^>\s?/, "")).join(" "))}</aside>;

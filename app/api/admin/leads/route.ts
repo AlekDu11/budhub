@@ -11,8 +11,8 @@ export async function GET(req: Request) {
   const st = ["new", "work", "done"].includes(tab) ? tab : "";
   const q = await db();
   const leads = await q`
-    select l.id, l.name, l.phone, l.topic, l.status, l.note, extract(epoch from l.created_at) * 1000 as at,
-      h.name as handler, c.tg_user, c.id as customer_id
+    select l.id, l.name, l.phone, l.topic, l.status, l.note, l.source, l.thread, (l.tg_id is not null) as can_reply, extract(epoch from l.created_at) * 1000 as at,
+      h.name as handler, coalesce(c.tg_user, l.tg_user) as tg_username, c.id as customer_id
     from leads l left join customers h on h.id = l.handled_by left join customers c on c.id = l.customer_id
     where (${st} = '' or l.status = ${st}) order by l.id desc limit 200`;
   const counts = ((await q`select status, count(*) as n from leads group by status`) as { status: string; n: string }[]).reduce<Record<string, number>>(

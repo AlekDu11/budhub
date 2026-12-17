@@ -1,3 +1,4 @@
+import { tgLead, logReply } from "@/lib/server/leads";
 import { hookSecret, send, ordersChat, STATUS, orderKeyboard, esc, notify } from "@/lib/server/tg";
 import { newToken } from "@/lib/server/login";
 import { setSetting, setting, hasDb, db } from "@/lib/server/db";
@@ -87,6 +88,7 @@ export async function POST(req: Request) {
   if (isOrders && to && text && !text.startsWith("/")) {
     await send(to[1], `💬 <b>Менеджер DIYA TORG:</b>\n${esc(text)}`);
     await send(chat, "✅ Відповідь надіслано клієнту.");
+    await logReply(Number(to[1]), who(from), text).catch(() => {});
     return Response.json({ ok: true });
   }
   if (/^\/connect/.test(text) && hasDb) {
@@ -112,6 +114,7 @@ export async function POST(req: Request) {
     const q = await db();
     const c = ((await q`select name, phone from customers where tg_id = ${from.id}`) as { name: string; phone: string }[])[0];
     const who = esc(c?.name || [from.first_name, from.last_name].filter(Boolean).join(" ") || "Покупець");
+    await tgLead({ tgId: from.id, tgUser: from.username, name: c?.name || [from.first_name, from.last_name].filter(Boolean).join(" "), phone: c?.phone, topic: `Питання по товару арт. ${code} · ${SITE}/p/${d}/${code}`, source: "tg_ask" }).catch(() => {});
     await notify(`🛎 <b>Питання по товару</b> арт. ${code}\n${who}${c?.phone ? `, ${esc(c.phone)}` : ""}${from.username ? ` (@${esc(from.username)})` : ""}\n${SITE}/p/${d}/${code}\n\nПокупець відкрив чат зі сторінки товару. Напишіть йому першим — відповіддю на це повідомлення. [tg:${from.id}]`);
     await send(chat, `Вітаю${from.first_name ? `, ${esc(from.first_name)}` : ""}! Ви питаєте про товар <b>арт. ${code}</b>.\n\nНапишіть ваше питання одним повідомленням — менеджер відповість сюди в робочий час. Можна одразу вказати місто доставки і кількість.`, MENU);
     return Response.json({ ok: true });
@@ -132,6 +135,7 @@ export async function POST(req: Request) {
     const q = await db();
     const c = ((await q`select name, phone from customers where tg_id = ${from.id}`) as { name: string; phone: string }[])[0];
     const who = esc(c?.name || [from.first_name, from.last_name].filter(Boolean).join(" ") || "Покупець");
+    await tgLead({ tgId: from.id, tgUser: from.username, name: c?.name || [from.first_name, from.last_name].filter(Boolean).join(" "), phone: c?.phone, topic: "Питання в Telegram", text, source: "tg" }).catch(() => {});
     await notify(`💬 <b>Питання від покупця</b>\n${who}${c?.phone ? `, ${esc(c.phone)}` : ""}${from.username ? ` (@${esc(from.username)})` : ""}\n\n${esc(text.slice(0, 1500))}\n\n<i>Відповідайте відповіддю на це повідомлення</i> [tg:${from.id}]`);
     await send(chat, "Дякуємо! Передали ваше питання менеджеру — відповідь прийде сюди в робочий час.");
   }

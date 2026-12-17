@@ -16,6 +16,7 @@ export async function notifyAbandoned() {
     where not notified and not ordered and created_at < now() - interval '30 minutes' and created_at > now() - interval '1 day'
     returning phone, name, summary, total`) as { phone: string; name: string; summary: string; total: number }[];
   for (const r of rows) {
+    await q`insert into leads (name, phone, topic, source) values (${r.name}, ${r.phone}, ${`Незавершене замовлення: ${r.summary}`.slice(0, 300)}, 'cart')`.catch(() => {});
     await notify(`🛒 <b>Незавершене замовлення</b>\n${esc(r.name || "Покупець")}, ${esc(r.phone)}\n${esc(r.summary)}${r.total ? `\nРазом: ${r.total.toLocaleString("uk-UA")} грн` : ""}\n\nПокупець ввів телефон у кошику, але не надіслав замовлення. Варто зателефонувати й допомогти оформити.`).catch(() => {});
   }
   return rows.length;

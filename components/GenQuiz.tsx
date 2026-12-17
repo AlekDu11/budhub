@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useItems, useMedia, lineOf, type Item } from "@/components/RealCatalog";
 import { useAuth } from "@/components/auth";
@@ -45,6 +45,9 @@ function powerKw(it: Item): number {
 const kindOf = (it: Item): Kind | null =>
   /зарядна станц/i.test(it.n) ? "station" : /інвертор/i.test(it.n) && /електростанц|генератор/i.test(it.n) ? "inverter" : /дизель/i.test(it.n) && /електростанц|генератор/i.test(it.n) ? "diesel" : /електростанц|генератор/i.test(it.n) && /бензин/i.test(it.n) ? "petrol" : null;
 
+/** Anonymous funnel counters (see /api/ev); never blocks the UI. */
+const track = (e: string) => { try { navigator.sendBeacon?.("/api/ev", new Blob([JSON.stringify({ e })], { type: "application/json" })); } catch {} };
+
 export function GenQuiz() {
   const { items } = useItems("gen");
   const { get, url } = useMedia();
@@ -55,6 +58,8 @@ export function GenQuiz() {
   const [hours, setHours] = useState<string>("");
   const [budget, setBudget] = useState<number>(0);
   const [added, setAdded] = useState<number[]>([]);
+  useEffect(() => { track("quiz_open"); }, []);
+  useEffect(() => { if (step === 1) track("quiz_start"); if (step === 4) track("quiz_done"); }, [step]);
 
   // need = everything running together + the biggest start-up surge, with 25% headroom
   const need = useMemo(() => {
@@ -166,7 +171,7 @@ export function GenQuiz() {
                       <Link href={itemHref("gen", it)} className="mt-1 line-clamp-2 text-[15.5px] font-semibold leading-snug hover:text-temper">{searchTitle(it.n, it.b)}</Link>
                       <p className="tnum mt-2 text-[22px] font-bold">{fmt(price)} <span className="text-[14px] font-medium">грн</span></p>
                       <div className="mt-auto flex gap-2 pt-3">
-                        <button onClick={() => { addToCart(lineOf(it, "gen", md ? url(md.i[0]) : undefined)); setAdded((v) => [...v, it.c]); }} className={`h-11 flex-1 rounded-xl text-[15px] font-semibold text-white ${added.includes(it.c) ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>{added.includes(it.c) ? "У кошику" : "В кошик"}</button>
+                        <button onClick={() => { addToCart(lineOf(it, "gen", md ? url(md.i[0]) : undefined)); setAdded((v) => [...v, it.c]); track("quiz_cart"); }} className={`h-11 flex-1 rounded-xl text-[15px] font-semibold text-white ${added.includes(it.c) ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>{added.includes(it.c) ? "У кошику" : "В кошик"}</button>
                         <Link href={itemHref("gen", it)} className="grid h-11 place-items-center rounded-xl px-3 text-[14px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] hover:bg-paper">Деталі</Link>
                       </div>
                     </div>
@@ -178,7 +183,7 @@ export function GenQuiz() {
 
           <div className="mt-6 flex flex-wrap items-center gap-3 rounded-[22px] bg-ink p-5 text-white">
             <p className="min-w-[220px] flex-1 text-[16px] font-semibold">Сумніваєтесь? Менеджер перевірить розрахунок і порадить модель під ваш будинок.</p>
-            <button onClick={() => openCallback(summary)} className="h-12 rounded-xl bg-temper px-5 text-[15.5px] font-semibold">Передзвоніть мені</button>
+            <button onClick={() => { openCallback(summary); track("quiz_call"); }} className="h-12 rounded-xl bg-temper px-5 text-[15.5px] font-semibold">Передзвоніть мені</button>
             <a href={`https://t.me/diyatorg_bot`} target="_blank" rel="noopener" className="grid h-12 place-items-center rounded-xl bg-[#229ED9] px-5 text-[15.5px] font-semibold">Telegram</a>
           </div>
           <button onClick={() => setStep(0)} className="mt-4 text-[14.5px] font-semibold text-temper hover:underline">Пройти ще раз</button>

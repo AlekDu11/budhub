@@ -7,6 +7,7 @@ import { useApi } from "@/lib/crm";
 import { fmt2 } from "@/lib/docs";
 
 type Res = {
+  events: Record<string, number>;
   kpi: { turnover: number; orders: number; buyers: number; avg: number; regs: number; profit: number; sold: number };
   months: { m: string; turnover: number; orders: number }[];
   clients: { id: number; company: string; name: string; orders: number; sum: number; last: string | null }[];
@@ -56,6 +57,9 @@ export default function Analytics() {
       {!data ? <div className="mt-3 h-64 animate-pulse rounded-lg bg-white" /> : (
         <div className="mt-3 space-y-3">
           <Stats items={[[m2(data.kpi.turnover), "оборот (без скасованих)"], [String(data.kpi.orders), "замовлень"], [m2(data.kpi.avg), "середній чек"], [String(data.kpi.buyers), "клієнтів купували"], [String(data.kpi.regs), "нових реєстрацій"], [m2(data.kpi.profit), `прибуток з відвантажень${data.kpi.sold ? ` · маржа ${Math.round((data.kpi.profit / data.kpi.sold) * 100)}%` : ""}`]]} />
+          <Panel title="Підбір генератора (квіз)">
+            <Stats items={[[String(data.events?.quiz_open ?? 0), "відкрили"], [String(data.events?.quiz_start ?? 0), "почали"], [String(data.events?.quiz_done ?? 0), "дійшли до результату"], [String(data.events?.quiz_cart ?? 0), "додали в кошик"], [String(data.events?.quiz_call ?? 0), "попросили дзвінок"]]} />
+          </Panel>
           <Panel title="По місяцях" action={<span className="flex gap-2">{(["turnover", "orders"] as const).map((k) => <button key={k} onClick={() => setMetric(k)} className={`h-9 rounded-lg px-3 text-[13.5px] font-medium ${metric === k ? "bg-[#2563eb] text-white" : "border border-[#d5dbe3]"}`}>{k === "turnover" ? "Оборот, ₴" : "Замовлення"}</button>)}</span>}>
             <div className="flex h-56 items-end gap-3 px-2">
               {months.map((x) => (

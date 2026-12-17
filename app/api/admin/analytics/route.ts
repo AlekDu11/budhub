@@ -30,5 +30,7 @@ export async function GET(req: Request) {
     from stock_moves m left join orders o on o.id = m.order_id
     where m.kind = 'out' and m.at >= ${since} and (${cust} = 0 or o.customer_id = ${cust})`) as { revenue: number; cost: number }[])[0];
   const all = await q`select c.id, coalesce(nullif(c.company, ''), c.name) as name from customers c where exists (select 1 from orders o where o.customer_id = c.id) order by name`;
-  return Response.json({ kpi: { ...kpi, avg: kpi.orders ? kpi.turnover / kpi.orders : 0, regs, profit: pr.revenue - pr.cost, sold: pr.revenue }, months, clients, top, all });
+  const ev = (await q`select name, sum(n)::int as n from events where day >= ${since}::date group by name`) as { name: string; n: number }[];
+  const events = Object.fromEntries(ev.map((e) => [e.name, e.n]));
+  return Response.json({ events, kpi: { ...kpi, avg: kpi.orders ? kpi.turnover / kpi.orders : 0, regs, profit: pr.revenue - pr.cost, sold: pr.revenue }, months, clients, top, all });
 }
