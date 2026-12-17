@@ -26,6 +26,7 @@ export default function Home() {
     <>
       <Header />
       <main>
+        <link rel="preload" as="image" href="/img/p/131290-0.webp" fetchPriority="high" />
         <HeroSlider />
 
         <HomeShop part="top" />

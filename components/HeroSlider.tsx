@@ -34,7 +34,9 @@ function Slider() {
   const live = useItemsFor(slides.map((x) => x.d));
   const cur = live?.find((x) => x.it.c === s.code)?.it;
   const price = cur ? cur.sp || cur.p : s.price;
-  const md = get(s.code);
+  // the slide photos are known ahead, so the first one is in the server HTML (fast LCP) instead of waiting for media.json
+  const src = `/img/p/${s.code}-0.webp`;
+  const md = get(s.code) ?? { i: [src] };
   const href = `/p/${s.d}/${s.code}`;
   return (
     <div className="relative isolate min-h-[250px] overflow-hidden rounded-[22px] md:min-h-[420px] md:rounded-[28px] transition-[background] duration-700 lg:min-h-[480px]" style={{ background: s.bg }} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="карусель" aria-label="Пропозиції">
@@ -51,8 +53,8 @@ function Slider() {
         <div className="relative grid h-[150px] place-items-center md:h-[380px]">
 
           {md ? (s.dark
-            ? <span className="grid aspect-square h-full max-h-full place-items-center rounded-3xl bg-white p-3 shadow-[0_24px_50px_rgba(0,0,0,.35)] md:p-6"><img src={url(md.i[0])} alt={s.title} className="max-h-full max-w-full object-contain transition-transform duration-700 hover:scale-105" /></span>
-            : <img src={url(md.i[0])} alt={s.title} className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-700 hover:scale-105" />) : <DirIcon id={s.d} className="relative h-28 w-28 opacity-40" />}
+            ? <span className="grid aspect-square h-full max-h-full place-items-center rounded-3xl bg-white p-3 shadow-[0_24px_50px_rgba(0,0,0,.35)] md:p-6"><img src={i === 0 ? src : url(md.i[0])} alt={s.title} width={800} height={800} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="max-h-full max-w-full object-contain transition-transform duration-700 hover:scale-105" /></span>
+            : <img src={i === 0 ? src : url(md.i[0])} alt={s.title} width={800} height={800} fetchPriority={i === 0 ? "high" : "auto"} decoding="async" className="h-auto max-h-full w-auto max-w-full object-contain mix-blend-multiply transition-transform duration-700 hover:scale-105" />) : <DirIcon id={s.d} className="relative h-28 w-28 opacity-40" />}
         </div>
       </Link>
       <div className="absolute bottom-3 left-5 right-3 flex items-center gap-3 md:bottom-5 md:left-12 md:right-5">
