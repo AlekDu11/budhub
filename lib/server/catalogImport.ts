@@ -10,12 +10,14 @@ import tax from "@/lib/taxonomy.json";
 
 export type Item = { c: number; n: string; d: string; s: string; b: string; p: number; sp: number; r: number; q: number; w: number; co: string; z?: 1 };
 type Row = { group: string; code: number; name: string; country: string; torg: boolean; sale: boolean; rrc: number | null; opt: number | null; salePrice: number | null; total: number };
-type Cat = { id: string; hidden?: boolean; auto?: string[]; subs: { n: string; g: string[] }[] };
+type Cat = { id: string; hidden?: boolean; auto?: string[]; subs: { n: string; g: string[]; re?: string }[] };
 
 const BASE = "https://optbudtorg.org/api";
 const CATS = (tax as unknown as { cats: Cat[] }).cats;
 // (supplier group prefix, section, subcategory) — the longest prefix wins
-const SUB = CATS.flatMap((c) => c.subs.flatMap((s) => s.g.map((g) => [g, c.id, s.n] as const))).sort((a, b) => b[0].length - a[0].length);
+// a sub with «re» takes only products whose name matches it (one supplier group split into several subs)
+const SUB = CATS.flatMap((c) => c.subs.flatMap((s) => s.g.map((g) => [g, c.id, s.n, s.re ? new RegExp(s.re, "i") : null] as const)))
+  .map((x, i) => [x, i] as const).sort((a, b) => b[0][0].length - a[0][0].length || a[1] - b[1]).map(([x]) => x);
 const AUTO = CATS.flatMap((c) => (c.auto ?? []).map((g) => [g, c.id] as const)).sort((a, b) => b[0].length - a[0].length);
 const AUTOS = new Set(CATS.filter((c) => c.auto?.length).map((c) => c.id));
 const HIDDEN = new Set(CATS.filter((c) => c.hidden).map((c) => c.id));
@@ -37,8 +39,8 @@ function autoSub(group: string, cid: string) {
   if (m) return nice(m[1].split(",")[0]);
   return nice(top.split(".").at(-1)!);
 }
-function classify(group: string): [string, string] | null {
-  const s = SUB.find((x) => group.startsWith(x[0]));
+function classify(group: string, name = ""): [string, string] | null {
+  const s = SUB.find((x) => group.startsWith(x[0]) && (!x[3] || x[3].test(name)));
   if (s) return [s[1], s[2]];
   const a = AUTO.find((x) => group.startsWith(x[0]));
   return a ? [a[1], autoSub(group, a[1])] : null;
@@ -82,7 +84,7 @@ export function build(rows: Row[], prev: Map<number, { w: number; d: string }>, 
   const groups = new Map<string, { rows: Row[]; d: string; sub: string }>();
   for (const r of rows) {
     if (!Number.isFinite(r.code) || !r.group) continue;
-    let k = classify(r.group.replace("НЕ ПРОДАЖА", "").replace(/^[ -]+|[ -]+$/g, "")) ?? classify(r.group);
+    let k = classify(r.group.replace("НЕ ПРОДАЖА", "").replace(/^[ -]+|[ -]+$/g, ""), r.name) ?? classify(r.group, r.name);
     if (!k && r.group.includes("НЕ ПРОДАЖА")) {
       const top = r.group.split(" (")[0].trim();
       k = top === "АГРО" ? ["agro", ""] : top === "МОТОТЕХНІКА" ? ["transport", ""] : null;
