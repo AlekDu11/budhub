@@ -1,3 +1,4 @@
+import { searchTitle } from "./title";
 /** SEO helpers: readable product URLs and product descriptions written for buyers. */
 import { fmt } from "./data";
 
@@ -37,9 +38,9 @@ const useFor: Record<string, string> = {
 export type SeoItem = { c: number; n: string; d: string; s: string; b: string; p: number; r: number; q: number; w: number; co: string };
 
 export function describe(it: SeoItem, catName: string, catId: string) {
-  const name = cleanName(it.n);
+  const name = searchTitle(it.n, it.b);
   const sub = it.s && it.s !== "Інше" ? it.s : catName;
-  const extra = it.d && cleanName(it.d) !== name && it.d.length > name.length + 8 ? it.d : "";
+  const extra = it.d && cleanName(it.d) !== cleanName(it.n) && it.d.length > name.length + 8 ? it.d : "";
   const lead = `${name} — ${sub.toLowerCase()} від бренду ${it.b || "виробника"}${it.co ? ` (країна-виробник: ${it.co})` : ""}. ${useFor[catId] ?? ""}`.trim();
   const why = [
     it.q > 0 ? "Є в наявності." : "Доступний під замовлення: менеджер підтвердить термін поставки.",
