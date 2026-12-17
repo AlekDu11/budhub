@@ -105,6 +105,18 @@ export async function POST(req: Request) {
   }
   if (m.chat.type !== "private" || !hasDb) return Response.json({ ok: true });
 
+  // «Запитати в Telegram» on a product page: «/start ask_<section>_<code>»
+  const ask = text.match(/^\/start ask_([a-z]+)_(\d{1,8})/);
+  if (ask) {
+    const [, d, code] = ask;
+    const q = await db();
+    const c = ((await q`select name, phone from customers where tg_id = ${from.id}`) as { name: string; phone: string }[])[0];
+    const who = esc(c?.name || [from.first_name, from.last_name].filter(Boolean).join(" ") || "Покупець");
+    await notify(`🛎 <b>Питання по товару</b> арт. ${code}\n${who}${c?.phone ? `, ${esc(c.phone)}` : ""}${from.username ? ` (@${esc(from.username)})` : ""}\n${SITE}/p/${d}/${code}\n\nПокупець відкрив чат зі сторінки товару. Напишіть йому першим — відповіддю на це повідомлення. [tg:${from.id}]`);
+    await send(chat, `Вітаю${from.first_name ? `, ${esc(from.first_name)}` : ""}! Ви питаєте про товар <b>арт. ${code}</b>.\n\nНапишіть ваше питання одним повідомленням — менеджер відповість сюди в робочий час. Можна одразу вказати місто доставки і кількість.`, MENU);
+    return Response.json({ ok: true });
+  }
+
   // customer menu in the private chat
   if (/^\/start/.test(text) || /^\/menu/.test(text)) {
     await send(chat, `Вітаю${from.first_name ? `, ${esc(from.first_name)}` : ""}! Я бот магазину <b>DIYA TORG</b> — техніка, інструмент і товари для дому.\n\n🛍 Магазин відкривається прямо тут, у Telegram — без реєстрації і паролів\n📦 Ваші замовлення, статуси і ТТН\n💬 Питання менеджеру — відповідь прийде сюди\n🔔 Сповіщу, коли замовлення підтвердять і відправлять`, MENU);

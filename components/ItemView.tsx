@@ -8,6 +8,7 @@ import { useItems, useMedia, shortName, Card, lineOf, type Item } from "@/compon
 import { openQuickOrder } from "@/components/QuickOrder";
 import { openCallback } from "@/lib/leadStore";
 import { fmt } from "@/lib/data";
+import { COMPANY, hasPhone, phoneHref, phoneText } from "@/lib/company";
 import { techCat, techHref, type TechId } from "@/lib/tech";
 import { unitPrice } from "@/lib/pricing";
 import { withPrices, type describe } from "@/lib/seo";
@@ -110,6 +111,16 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
           </div>
           )}
           {qty > 1 && it.p > 0 && <p className="tnum mt-2 text-[14px] text-graphite">Разом: <b className="text-ink">{fmt(price * qty)} грн</b></p>}
+
+          {/* a quick question before buying: Telegram (the bot tells managers which product), Viber, phone */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px]">
+            <span className="text-graphite">Є питання?</span>
+            <a href={`https://t.me/diyatorg_bot?start=ask_${d}_${it.c}`} target="_blank" rel="noopener" className="flex h-10 items-center gap-1.5 rounded-xl bg-[#229ED9] px-3.5 font-semibold text-white hover:brightness-110">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6 18.7 19.7c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13.4l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.5 3.3c.9-.3 1.6.2 1.4 1.3z" /></svg>Telegram
+            </a>
+            {COMPANY.viber && <a href={COMPANY.viber} className="flex h-10 items-center rounded-xl bg-[#7360F2] px-3.5 font-semibold text-white hover:brightness-110">Viber</a>}
+            {hasPhone() && <a href={phoneHref()} className="flex h-10 items-center gap-1.5 rounded-xl border border-rule bg-card px-3.5 font-semibold hover:bg-paper"><Ico d={I.phone} className="h-4 w-4 text-temper" />{phoneText()}</a>}
+          </div>
 
           <ul className="mt-4 space-y-2 rounded-[18px] bg-card p-4 text-[14px] shadow-[inset_0_0_0_1px_var(--color-rule)]">
             <li className="flex items-start gap-2.5"><Ico d={I.truck} className="mt-0.5 h-[18px] w-[18px] flex-none text-temper" /><span>Доставка Новою Поштою по всій Україні</span></li>
