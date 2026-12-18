@@ -40,6 +40,26 @@ function parseRows(rows: unknown[][]): Ln[] {
   return out;
 }
 
+const MONTHS = ["січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"];
+
+/** Document heading of a 1C/BAS file: kind, number, date and the supplier's name (not ours). */
+function parseHead(rows: unknown[][]) {
+  const cells = rows.slice(0, 25).flat().map((x) => String(x ?? "").trim()).filter(Boolean);
+  const out: { kind?: "invoice" | "note"; doc_no?: string; doc_date?: string; supplier?: string } = {};
+  for (const c of cells) {
+    const m = c.match(/(Видаткова накладна|Рахунок на оплату|Рахунок-фактура|Накладна)\s*№\s*([\w/-]+)\s*від\s*(\d{1,2})\s+(\S+)\s+(\d{4})/i);
+    if (m && !out.doc_no) {
+      out.kind = /рахунок/i.test(m[1]) ? "invoice" : "note";
+      out.doc_no = m[2];
+      const mo = MONTHS.indexOf(m[4].toLowerCase());
+      if (mo >= 0) out.doc_date = `${m[5]}-${String(mo + 1).padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+    }
+    const sup = c.match(/^(Приватне Підприємство|Товариство з обмеженою відповідальністю|ТОВ|ПП|ФОП)\s*["«](.+?)["»]/i);
+    if (sup && !out.supplier && !/3Д БУДТОРГ/i.test(c)) out.supplier = `${/^прив|^пп/i.test(sup[1]) ? "ПП" : /^фоп/i.test(sup[1]) ? "ФОП" : "ТОВ"} «${sup[2]}»`;
+  }
+  return out;
+}
+
 function NewReceipt({ done, say }: { done: () => Promise<void>; say: (m: string) => void }) {
   const [h, setH] = useState({ supplier: "", doc_no: "", doc_date: new Date().toISOString().slice(0, 10), note: "" });
   const [ls, setLs] = useState<Ln[]>([]);
@@ -62,8 +82,12 @@ function NewReceipt({ done, say }: { done: () => Promise<void>; say: (m: string)
         if (hit) { l.code = String(hit[0]); }
       }
       setLs(got);
-      if (!h.doc_no) { const m = f.name.match(/№\s*([\w-]+)/); if (m) setH((x) => ({ ...x, doc_no: m[1] })); }
-      say(`З файлу взято ${got.length} рядків. Перевірте коди і ціни.`);
+      const head = parseHead(rows);
+      setH((x) => ({ ...x, supplier: head.supplier || x.supplier, doc_no: head.doc_no || (f.name.match(/№\s*([\w-]+)/) ?? [])[1] || x.doc_no, doc_date: head.doc_date || x.doc_date }));
+      const miss = got.filter((l) => !cat.some((x) => x[0] === Number(l.code))).length;
+      say(head.kind === "invoice"
+        ? "Це рахунок на оплату, а не накладна. Оприходуйте товар за видатковою накладною, коли товар відвантажено."
+        : `З файлу взято рядків: ${got.length}${miss ? `, ${miss} не знайдено в каталозі — вкажіть код` : ""}. Перевірте і натисніть «Оприходувати».`);
     } catch { say("Не вдалося прочитати файл. Потрібен Excel (.xls або .xlsx)."); }
   };
   const add = async () => {
