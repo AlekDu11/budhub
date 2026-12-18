@@ -110,7 +110,7 @@ async function gemini(key: string, batch: Row[]): Promise<{ model: string; out: 
     });
     if (r.status === 429) { spent.add(model); limited++; continue; }
     // model name not available for this key, or Google is overloaded right now — try the next model
-    if (!r.ok) { busy = `${model} ${r.status}`; continue; }
+    if (!r.ok) { busy += `${model} ${r.status}: ${(await r.text().catch(() => "")).replace(/\s+/g, " ").slice(0, 160)}; `; continue; }
     const j = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
     const txt = j.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("") ?? "[]";
     const out = new Map<number, string>();
