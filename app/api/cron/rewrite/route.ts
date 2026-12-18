@@ -19,7 +19,7 @@ export const maxDuration = 120;
 const PER_CALL = 12; // products per Gemini request: the free key is limited by requests a day, so more products per request
 const CALLS = 2; // requests per run: 2 every 3 minutes stays under the free per-minute and per-day limits
 const GAP_MS = 100 * 1000;
-const MODELS = (process.env.GEMINI_REWRITE_MODEL || "gemini-flash-lite-latest,gemini-flash-latest").split(",").map((s) => s.trim()).filter(Boolean);
+const MODELS = (process.env.GEMINI_REWRITE_MODEL || "gemini-flash-lite-latest,gemini-flash-latest,gemini-2.5-flash-lite,gemini-2.5-flash,gemini-2.0-flash,gemini-2.0-flash-lite").split(",").map((s) => s.trim()).filter(Boolean);
 
 type Row = { c: number; d: string; n: string; b: string; s: string; text: string };
 
@@ -30,6 +30,12 @@ export async function GET(req: Request) {
     if (url.searchParams.get("retry") === "1") {
       if (!(await guard(true))) return NextResponse.json({ ok: false, error: "auth" }, { status: 401 });
       return NextResponse.json({ ok: true, reset: await retryFailed() });
+    }
+    if (url.searchParams.get("resume") === "1") {
+      if (!(await guard(true))) return NextResponse.json({ ok: false, error: "auth" }, { status: 401 });
+      const q = await db();
+      await q`delete from settings where key in ('rewrite_pause', 'rewrite_at')`;
+      return await run();
     }
     if (url.searchParams.get("sample") === "1") {
       const src = (await descs()) ?? {};
@@ -82,6 +88,9 @@ const PROMPT = `Ти редактор інтернет-магазину. Пер�
 Відповідь — JSON-масив об'єктів {"c": код товару, "t": новий опис}.`;
 
 let busy = "";
+/** Models that answered «limit» during this run. */
+const spent = new Set<string>();
+
 async function gemini(key: string, batch: Row[]): Promise<{ model: string; out: Map<number, string> } | "limit" | "busy"> {
   const body = JSON.stringify({
     systemInstruction: { parts: [{ text: PROMPT }] },
@@ -92,11 +101,14 @@ async function gemini(key: string, batch: Row[]): Promise<{ model: string; out: 
       responseSchema: { type: "ARRAY", items: { type: "OBJECT", properties: { c: { type: "INTEGER" }, t: { type: "STRING" } }, required: ["c", "t"] } },
     },
   });
+  // each model has its own free daily limit: when one is used up, go on with the next
+  let limited = 0;
   for (const model of MODELS) {
+    if (spent.has(model)) { limited++; continue; }
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key }, body,
     });
-    if (r.status === 429) return "limit";
+    if (r.status === 429) { spent.add(model); limited++; continue; }
     // model name not available for this key, or Google is overloaded right now — try the next model
     if (!r.ok) { busy = `${model} ${r.status}`; continue; }
     const j = (await r.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
@@ -105,7 +117,7 @@ async function gemini(key: string, batch: Row[]): Promise<{ model: string; out: 
     try { for (const x of JSON.parse(txt) as { c: number; t: string }[]) if (x && typeof x.t === "string") out.set(Number(x.c), x.t.trim()); } catch { /* broken JSON: all fail */ }
     return { model, out };
   }
-  return "busy";
+  return limited ? "limit" : "busy";
 }
 
 async function run() {
@@ -125,6 +137,7 @@ async function run() {
   if (!todo.length) return NextResponse.json({ ok: true, finished: true, ...(await progress()) });
 
   let saved = 0, failed = 0, limit = false;
+  spent.clear(); busy = "";
   const reasons: Record<string, number> = {};
   for (let i = 0; i < CALLS && i * PER_CALL < todo.length; i++) {
     const batch = todo.slice(i * PER_CALL, (i + 1) * PER_CALL);

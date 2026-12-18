@@ -21,7 +21,7 @@ def square(raw):
         bg.alpha_composite(im)
         im = bg
     im = im.convert("RGB")
-    if min(im.size) < 400:  # Google drops photos under 500×500; too small to scale up nicely
+    if max(im.size) < 400:  # too small to look decent on an 800×800 card (wide photos are padded with white)
         return None
     im.thumbnail((760, 760), Image.LANCZOS)
     out = Image.new("RGB", (800, 800), (255, 255, 255))
