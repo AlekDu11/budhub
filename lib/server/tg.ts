@@ -68,7 +68,7 @@ export async function ensureHook() {
 /** Bot description, short about text, command menus for customers and for the managers' group. */
 export async function setupProfile() {
   await api("setMyName", { name: "DIYA TORG" });
-  await api("setMyDescription", { description: "DIYA TORG — техніка, інструмент і товари для дому від імпортера, понад 16 000 товарів з наявності.\n\nЯ допоможу:\n📦 стежити за замовленнями, статусами і ТТН\n👤 увійти в кабінет на diyatorg.com в один дотик\n💬 поставити питання менеджеру\n\nНатисніть «Старт» 👇" });
+  await api("setMyDescription", { description: "DIYA TORG — техніка, інструмент і товари для дому, понад 16 000 товарів з наявності.\n\nЯ допоможу:\n📦 стежити за замовленнями, статусами і ТТН\n👤 увійти в кабінет на diyatorg.com в один дотик\n💬 поставити питання менеджеру\n\nНатисніть «Старт» 👇" });
   await api("setMyShortDescription", { short_description: "Магазин DIYA TORG: замовлення, ТТН, вхід у кабінет і зв'язок з менеджером. diyatorg.com" });
   await api("setMyCommands", { scope: { type: "all_private_chats" }, commands: [
     { command: "start", description: "Головне меню і магазин" },

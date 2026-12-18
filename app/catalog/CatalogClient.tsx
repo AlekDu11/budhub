@@ -178,12 +178,6 @@ function Catalog() {
         </aside>
 
         <section>
-          {!user && (
-            <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-leaf-soft px-5 py-3.5">
-              <p className="min-w-[240px] flex-1 text-[14.5px] text-leaf">Після реєстрації всі ціни для вас на 10% нижчі, а рахунки приходять у Telegram.</p>
-              <Link href="/register" className="rounded-xl bg-leaf px-4 py-2 text-[14px] font-semibold text-white hover:brightness-110">Отримати −10%</Link>
-            </div>
-          )}
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <span className="tnum text-[14px] text-graphite">{list.length} товарів</span>
             <label htmlFor="sort" className="ml-auto text-[14px] text-graphite">Сортування</label>
