@@ -7,6 +7,7 @@ import { SiteChrome } from "@/components/SiteChrome";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { Clarity } from "@/components/Clarity";
 import { TelegramApp } from "@/components/TelegramApp";
 import { COMPANY, hasPhone, phoneText } from "@/lib/company";
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Analytics />
         <SpeedInsights />
         <GoogleAnalytics />
+        <Clarity />
       </body>
     </html>
   );
