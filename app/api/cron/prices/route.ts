@@ -1,3 +1,4 @@
+import { indexNow } from "@/lib/server/indexnow";
 // Price and stock update from optbudtorg, run by Vercel Cron once a day at 9:20 Kyiv (see vercel.json).
 // The new catalog goes to Vercel Blob and the site uses it at once — no rebuild, no GitHub step.
 // Anyone may call it, but it does nothing if the last import was less than 30 minutes ago.
@@ -89,5 +90,7 @@ async function run(dry: boolean, force = false) {
     for (const c of gone) { const b = before.get(c); const d = beforeCat.get(c); if (b && d) revalidatePath(itemHref(d, b)); }
     for (const p of ["/merchant.xml", "/sitemap.xml", "/llms.txt"]) revalidatePath(p);
   }
-  return NextResponse.json({ ok: true, ...summary, updated: m.updated });
+  // new and changed product pages: ask Bing to crawl them now (does not wait if Bing is slow)
+  const ix = changed.length ? await indexNow(changed.slice(0, 10000)).catch(() => null) : null;
+  return NextResponse.json({ ok: true, ...summary, updated: m.updated, indexnow: ix?.sent ?? 0 });
 }
