@@ -18,7 +18,9 @@ function PageViews() {
 }
 
 export function GoogleAnalytics() {
-  if (!GA_ID) return null;
+  // the team's own work in the CRM and cabinet is not shop traffic: keep it out of the reports
+  const path = usePathname() ?? "";
+  if (!GA_ID || /^\/(admin|cabinet)/.test(path)) return null;
   return (
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />

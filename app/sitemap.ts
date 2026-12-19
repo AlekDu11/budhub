@@ -8,10 +8,20 @@ import { POSTS } from "@/lib/blog";
 const SITE = "https://www.diyatorg.com";
 export const revalidate = 86400;
 
+/**
+ * Order and priority follow what sells: home and catalog first, then categories, products and buying guides;
+ * delivery, returns, about and legal pages stay (Google Merchant checks them) but last and with low priority.
+ * Info pages change rarely, so they don't claim "changed today".
+ */
+const INFO_DATE = new Date("2026-12-16");
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const pages = ["/", "/catalog", "/promo", "/new", "/blog", "/pidbir-generatora", ...POSTS.map((p) => `/blog/${p.slug}`), "/delivery", "/returns", "/service", "/contacts", "/about", ...(legalReady() ? ["/offer", "/privacy"] : [])].map((u) => ({ url: SITE + u, lastModified: now }));
-  const cats = techCats.flatMap((c) => [techHref(c.id), ...c.subs.map((s) => techHref(c.id, s.n))]).map((u) => ({ url: SITE + u.replace(/&/g, "&amp;"), lastModified: now }));
-  const items = (await Promise.all(techCats.map(async (c) => ((await catItems(c.id)) ?? []).map((it) => ({ url: SITE + itemHref(c.id, it), lastModified: now }))))).flat();
-  return [...pages, ...cats, ...items];
+  const u = (path: string, priority: number, lastModified = now) => ({ url: SITE + path, lastModified, priority });
+  const main = [u("/", 1), u("/catalog", 0.9), u("/pidbir-generatora", 0.8), u("/new", 0.7), u("/promo", 0.7)];
+  const cats = techCats.flatMap((c) => [u(techHref(c.id), 0.9), ...c.subs.map((s) => u(techHref(c.id, s.n).replace(/&/g, "&amp;"), 0.8))]);
+  const items = (await Promise.all(techCats.map(async (c) => ((await catItems(c.id)) ?? []).map((it) => u(itemHref(c.id, it), it.q > 0 ? 0.7 : 0.4))))).flat();
+  const blog = [u("/blog", 0.6), ...POSTS.map((p) => u(`/blog/${p.slug}`, 0.6, new Date(p.date)))];
+  const info = ["/delivery", "/returns", "/service", "/contacts", "/about", ...(legalReady() ? ["/offer", "/privacy"] : [])].map((p) => u(p, 0.3, INFO_DATE));
+  return [...main, ...cats, ...items, ...blog, ...info];
 }
