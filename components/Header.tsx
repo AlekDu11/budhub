@@ -36,12 +36,8 @@ export function Logo({ light = false }: { light?: boolean }) {
 }
 
 /** Full-screen catalog: categories with icons; tech categories show subcategory tiles with pictures (like budpostach). */
-export const depts = [
-  { id: "tech", name: "Техніка, інструмент і дім", note: "" },
-  { id: "metal", name: "Металопрокат", note: "скоро" },
-  { id: "facade", name: "Фасади та утеплення", note: "скоро" },
-  { id: "build", name: "Будівельні матеріали", note: "скоро" },
-];
+// only one department is sold now; metal, facades and building materials were removed (they had no products)
+export const depts = [{ id: "tech", name: "Техніка, інструмент і дім", note: "" }];
 
 function MegaMenu({ onClose }: { onClose: () => void }) {
   const [dept, setDept] = useState("tech");
@@ -49,7 +45,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
   const [active, setActive] = useState(menuCats.findIndex((c) => c.id === "transport"));
   const [open, setOpen] = useState<number | null>(null);
   const list = dept === "tech" ? menuCats.filter((x) => x.tech) : menuCats.filter((x) => x.id === dept);
-  const c = dept === "tech" ? menuCats[active] : list[0];
+  const c = (dept === "tech" ? menuCats[active] : list[0]) ?? menuCats[0];
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     document.addEventListener("keydown", k);
@@ -100,7 +96,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
             </div>
           ); })}
           <div className="mt-3 flex flex-wrap gap-2 border-t border-rule px-5 pt-4 md:px-7">
-            {[["/promo", "Акції", "promo"], ["/new", "Новинки", "new"], ["/#services", "Послуги", "service"]].map(([h, t, ic]) => (
+            {[["/promo", "Акції", "promo"], ["/new", "Новинки", "new"]].map(([h, t, ic]) => (
               <Link key={t} href={h} onClick={onClose} className="flex items-center gap-2 rounded-full bg-card px-4 py-2.5 text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-temper">
                 <DirIcon id={ic as "promo"} className="h-4 w-4" /> {t}
               </Link>
