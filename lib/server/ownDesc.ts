@@ -110,5 +110,8 @@ export function reject(orig: string, text: string) {
   const prose = t.split("\n").filter((l) => !l.trim().startsWith("•")).join(" ");
   if (overlap(orig, prose) > 0.3 || overlap(orig, t) > 0.5) return "copy";
   if (/^\s*•[^a-zа-яіїєґ\n]*[A-ZА-ЯІЇЄҐ]{4,} [A-ZА-ЯІЇЄҐ]{4,}/m.test(t)) return "caps";
+  // «Живий текст»: AI clichés and dashes everywhere read as machine-written (and Google treats such text as low value)
+  if (/відіграє\s+(ключову|важливу|вирішальну)\s+роль|варто\s+(зазначити|відзначити)|важливо\s+(розуміти|пам.ятати)|у\s+сучасному\s+світі|нов(ий|ого)\s+рівень|справжн(ій|ім)\s+прорив|відкриває\s+(нові\s+)?(можливості|горизонти)|ідеальн(е|им)\s+рішення|незамінн(ий|им)\s+помічник|не\s+просто\s+[^,.]{1,40},\s+а\s/i.test(t)) return "cliche";
+  if ((t.match(/ [—–] /g) ?? []).length > 2) return "dashes";
   return "";
 }
