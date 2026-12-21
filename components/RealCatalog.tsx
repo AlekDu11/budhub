@@ -219,11 +219,23 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     return r;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, ready]);
+  // facet counts: brands are counted inside the chosen categories (and categories inside the chosen brands),
+  // with the other filters applied, so the list shows only what can actually be found
   const count = (key: "s" | "b") => {
     const m = new Map<string, number>();
-    (items ?? []).forEach((it) => m.set(it[key], (m.get(it[key]) ?? 0) + 1));
-    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+    const sq = q.trim();
+    for (const it of items ?? []) {
+      if (key === "b" && subs.length && !subs.includes(it.s)) continue;
+      if (key === "s" && brands.length && !brands.includes(it.b)) continue;
+      if ((onlyStock && it.q <= 0) || (onlySale && !(it.sp > 0)) || (onlyPhoto && !get(it.c))) continue;
+      if (sq && !matchQuery(it.n + " " + searchTitle(it.n, it.b) + " " + it.d + " " + it.c, sq)) continue;
+      m.set(it[key], (m.get(it[key]) ?? 0) + 1);
+    }
+    const chosen = key === "b" ? brands : subs;
+    for (const v of chosen) if (!m.has(v)) m.set(v, 0);
+    return [...m.entries()].sort((a, b) => Number(chosen.includes(b[0])) - Number(chosen.includes(a[0])) || b[1] - a[1]);
   };
+  const [allF, setAllF] = useState<Record<string, boolean>>({});
   const tog = (arr: string[], set: (x: string[]) => void, v: string) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const shown = list.slice(0, page * PAGE);
 
@@ -263,12 +275,15 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
           <fieldset key={t as string} className="mt-5">
             <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">{t as string}</legend>
             <div className="mt-2 space-y-0.5">
-              {count(key as "s" | "b").slice(0, 14).map(([v, n]) => (
+              {(() => { const all = count(key as "s" | "b"); const open = allF[key as string]; return (<>
+              {(open ? all : all.slice(0, 12)).map(([v, n]) => (
                 <label key={v} className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]">
                   <input type="checkbox" checked={(arr as string[]).includes(v)} onChange={() => tog(arr as string[], set as (x: string[]) => void, v)} className="h-4 w-4 accent-[var(--color-temper)]" />
                   <span className="flex-1">{v || "Інше"}</span><span className="tnum text-[13px] text-mist">{n}</span>
                 </label>
               ))}
+              {all.length > 12 && <button type="button" onClick={() => setAllF((x) => ({ ...x, [key as string]: !open }))} className="mt-1 text-[14px] font-semibold text-temper hover:underline">{open ? "Згорнути" : `Показати всі (${all.length})`}</button>}
+              </>); })()}
             </div>
           </fieldset>
         ))}
