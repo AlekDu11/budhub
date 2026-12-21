@@ -16,7 +16,7 @@ const abs = (u: string) => (u.startsWith("http") ? u : SITE + u);
 /** Google Shopping does not allow motor vehicles (Merchant Center rejected them as «Транспортні засоби»), so they stay on the site only. */
 /** Google Shopping rules: hunting/combat knives are "dangerous knives"; items whose name only looks like a supplement
  * («Вітамін», «Омега» series of lunch boxes and containers) are flagged as "unapproved supplements". Kept on the site, left out of the feed. */
-const NO_SHOPPING_NAME = /(мисливськ|тактичн|метальн)\w*\s+ніж|ніж\s+(мисливськ|тактичн|метальн)|мачете|кинджал|вітамін|омега/i;
+const NO_SHOPPING_NAME = /(мисливськ|тактичн|метальн)[а-яіїєґ]*\s+ніж|ніж\s+(мисливськ|тактичн|метальн)|мачете|кинджал|вітамін|омега/i;
 const NO_SHOPPING = new Set(["Мотоцикли", "Квадроцикли", "Скутери", "Електроскутери", "Електротрицикли", "Електроквадроцикли", "Електромотоцикли"]);
 
 export async function GET() {
