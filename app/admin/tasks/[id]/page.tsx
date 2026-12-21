@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AdminShell, Panel, Pill, Toast, useStaff } from "@/components/AdminShell";
-import { Avatar, Due, TASK_STATUS, taskOf, type Task } from "@/components/TaskParts";
+import { Avatar, Due, DUE_ON, TASK_STATUS, taskOf, type Task } from "@/components/TaskParts";
 import { useApi, send, when } from "@/lib/crm";
 
 type C = { id: number; text: string; author: number; author_name: string; author_title: string; at: number };
@@ -129,11 +129,13 @@ export default function TaskPage({ params }: { params: Promise<{ id: string }> }
               <select id="tk-who" value={t.assignee} onChange={(e) => save({ assignee: Number(e.target.value) }, "Задачу передано")} className="mt-1 h-11 w-full rounded-lg border border-[#d5dbe3] bg-white px-3 text-[15px]">
                 {team.map((m) => <option key={m.id} value={m.id}>{m.name || "Без імені"}{m.title ? ` — ${m.title}` : ""}</option>)}
               </select>
+              {DUE_ON && (<>
               <label htmlFor="tk-due" className="mt-4 block text-[13.5px] text-graphite">Термін</label>
               <div className="mt-1 flex items-center gap-2">
                 <input id="tk-due" type="date" value={t.due ?? ""} onChange={(e) => save({ due: e.target.value }, e.target.value ? "Термін змінено" : "Термін прибрано")} className="h-11 flex-1 rounded-lg border border-[#d5dbe3] bg-white px-3 text-[15px]" />
                 <Due due={t.due} done={t.status === "done"} />
               </div>
+              </>)}
             </Panel>
             {canDelete && <button onClick={remove} className="h-11 rounded-xl px-4 text-[14.5px] font-semibold text-graphite hover:bg-card hover:text-[#B42318]">Видалити задачу</button>}
           </div>

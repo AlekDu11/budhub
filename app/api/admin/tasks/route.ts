@@ -28,7 +28,7 @@ export async function GET(req: Request) {
                     when ${view} = 'mine' then t.assignee = ${s.id}
                     when ${view} = 'created' then t.created_by = ${s.id}
                     else true end)
-    order by case when t.status = 'done' then t.done_at end desc nulls last, t.due asc nulls last, t.id desc
+    order by case when t.status = 'done' then t.done_at end desc nulls last, t.id desc
     limit 300`;
   const counts = ((await q`select
       count(*) filter (where assignee = ${s.id} and status <> 'done') as mine,

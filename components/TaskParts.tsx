@@ -25,9 +25,12 @@ export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   return <span className={`grid flex-none place-items-center rounded-full font-semibold ${tone}`} style={{ width: size, height: size, fontSize: size * 0.38 }} aria-hidden="true">{ini}</span>;
 }
 
+/** Task deadlines are switched off for now (the partners asked): dates stay in the database, the CRM just doesn't show or ask for them. */
+export const DUE_ON = false;
+
 /** «до 15 груд.», red when overdue, «сьогодні» / «завтра». */
 export function Due({ due, done }: { due: string | null; done?: boolean }) {
-  if (!due) return null;
+  if (!DUE_ON || !due) return null;
   const d = new Date(`${due}T00:00:00`);
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
@@ -103,10 +106,12 @@ export function NewTask({ to, order, onDone, onCancel }: { to?: number; order?: 
             {(data?.members ?? []).map((m) => <option key={m.id} value={m.id}>{m.name || "Без імені"}{m.id === staff?.id ? " (я)" : ""}{m.title ? ` — ${m.title}` : ""}</option>)}
           </select>
         </div>
+{DUE_ON && (
         <div>
           <label htmlFor="nt-due" className="mb-1 block text-[14px] text-graphite">Термін <span className="text-mist">— необов'язково</span></label>
           <input id="nt-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} className={`${field} h-12`} />
         </div>
+        )}
       </div>
       {err && <p role="alert" className="text-[14px] text-[#B42318]">{err}</p>}
       <div className="flex gap-2">
