@@ -262,13 +262,12 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
       })}
     </TileRow>
     <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
-      <aside className={`${showF ? "fixed inset-0 z-[60] overflow-y-auto pb-24" : "hidden"} self-start bg-card p-5 lg:block lg:rounded-2xl lg:shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto`}>
+      <aside className={`${showF ? "fixed inset-0 z-[60] h-[100dvh] max-h-[100dvh] overflow-y-auto pb-0" : "hidden"} self-start bg-card p-5 lg:block lg:rounded-2xl lg:shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto`}>
         <div className="flex items-center justify-between">
           <span className="font-display text-[18px] font-semibold">Фільтр</span>
           <button onClick={() => { setSubs([]); setBrands([]); setQ(""); setOnlySale(false); setOnlyPhoto(false); }} className="ml-auto text-[13.5px] text-temper hover:underline lg:ml-0">Скинути</button>
           <button onClick={() => setShowF(false)} aria-label="Закрити фільтр" className="ml-3 grid h-10 w-10 place-items-center rounded-full bg-paper lg:hidden"><Ico d={I.close} /></button>
         </div>
-        {showF && <button onClick={() => setShowF(false)} className="fixed inset-x-4 bottom-4 z-[61] h-12 rounded-xl bg-temper text-[15px] font-semibold text-white lg:hidden">Показати {list.length} товарів</button>}
         <label htmlFor="rq" className="mt-4 block text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Пошук</label>
         <input id="rq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Назва або модель" className="mt-2 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
         {[["Категорія", "s", subs, setSubs], ["Бренд", "b", brands, setBrands]].map(([t, key, arr, set]) => (
@@ -293,6 +292,12 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
           <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlySale} onChange={(e) => setOnlySale(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки зі знижками</label>
           <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlyPhoto} onChange={(e) => setOnlyPhoto(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки з фото</label>
         </fieldset>
+        {/* mobile: the button sits in its own white bar at the bottom of the panel, so it never covers the last brands */}
+        {showF && (
+          <div className="sticky bottom-0 z-[61] -mx-5 mt-6 border-t border-rule bg-card px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
+            <button onClick={() => setShowF(false)} className="h-12 w-full rounded-xl bg-temper text-[15px] font-semibold text-white">Показати {list.length} товарів</button>
+          </div>
+        )}
       </aside>
 
       <section id="rc-results" className="scroll-mt-32">
