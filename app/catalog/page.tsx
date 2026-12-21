@@ -33,9 +33,12 @@ export async function generateMetadata({ searchParams }: P): Promise<Metadata> {
 
 /** Subcategories that were split or renamed: old links keep working. */
 const MOVED: Record<string, string> = { "Зарядні станції і сонячні панелі": "Зарядні станції" };
+/** Subcategories moved to another section: [old section, sub] → new section. */
+const MOVED_SECTION: Record<string, string> = { "agro|Кормоподрібнювачі": "tools" };
 
 export default async function Page({ searchParams }: P) {
   const { d, sub } = await searchParams;
   if (d && sub && MOVED[sub]) permanentRedirect(`/catalog?d=${d}&sub=${encodeURIComponent(MOVED[sub])}`);
+  if (d && sub && MOVED_SECTION[`${d}|${sub}`]) permanentRedirect(`/catalog?d=${MOVED_SECTION[`${d}|${sub}`]}&sub=${encodeURIComponent(sub)}`);
   return <CatalogClient />;
 }

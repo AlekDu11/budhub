@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ItemView } from "@/components/ItemView";
 import { catItems, media, descs } from "@/lib/serverData";
+import { techCats } from "@/lib/tech";
 import { ownDesc } from "@/lib/server/ownDesc";
 import { describe, itemSlug, itemHref, withPrices } from "@/lib/seo";
 import { isTechId, techCat, techHref } from "@/lib/tech";
@@ -48,7 +49,16 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Page({ params }: P) {
   const { d, slug } = await params;
   const x = await find(d, decodeURIComponent(slug));
-  if (!x) notFound();
+  if (!x) {
+    // the product moved to another section (e.g. a subcategory was reassigned): keep old links and Google's index working
+    const code = Number(decodeURIComponent(slug).split("-")[0]);
+    for (const c of techCats) {
+      if (c.id === d) continue;
+      const it = (await catItems(c.id))?.find((y) => y.c === code);
+      if (it) permanentRedirect(itemHref(c.id, it));
+    }
+    notFound();
+  }
   if (decodeURIComponent(slug) !== itemSlug(x.it)) permanentRedirect(itemHref(d, x.it));
   const { it, md, seo, cat } = x;
   const rv = await reviewsOf(it.c);
