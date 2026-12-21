@@ -65,6 +65,21 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
     if (w.length < 2) return [];
     return techCats.flatMap((c) => c.subs.filter((s) => matchQuery(s.n, w) && subCount(c.id, s.n)).map((s) => ({ c, s }))).slice(0, 4);
   }, [deb]);
+  // the placeholder must always fit: the longest one that fits the field's current width
+  const inp = useRef<HTMLInputElement>(null);
+  const [ph, setPh] = useState("Пошук товарів");
+  useEffect(() => {
+    const el = inp.current; if (!el) return;
+    const opts = ["Що шукаєте? Наприклад, обігрівач або генератор", "Наприклад, обігрівач або генератор", "Обігрівач, генератор, дриль…", "Пошук товарів"];
+    const fit = () => {
+      const cs = getComputedStyle(el); const c = document.createElement("canvas").getContext("2d"); if (!c) return;
+      c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+      setPh(opts.find((o) => c.measureText(o).width <= room) ?? opts[opts.length - 1]);
+    };
+    fit(); const ro = new ResizeObserver(fit); ro.observe(el); document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, []);
   const go = () => { if (q.trim()) { setOpen(false); router.push(`/search?q=${encodeURIComponent(q.trim())}`); } };
 
   return (
@@ -73,8 +88,8 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
         <label htmlFor={id} className="sr-only">Пошук товарів</label>
         <div className={`flex h-12 flex-1 items-center rounded-l-2xl pl-4 ${dark ? "bg-white text-ink" : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-rule)]"}`}>
           <Ico d={I.search} className="h-5 w-5 flex-none text-mist" />
-          <input id={id} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => { setOpen(true); setTouched(true); }} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-            placeholder="Що шукаєте? Наприклад, обігрівач або генератор" autoComplete="off" role="combobox" aria-expanded={open && !!(hits.length || cats.length)} aria-controls={`${id}-list`}
+          <input ref={inp} id={id} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => { setOpen(true); setTouched(true); }} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+            placeholder={ph} autoComplete="off" role="combobox" aria-expanded={open && !!(hits.length || cats.length)} aria-controls={`${id}-list`}
             className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-mist" />
           {q && <button type="button" onClick={() => { setQ(""); setOpen(false); }} aria-label="Очистити" className="mr-2 grid h-8 w-8 place-items-center rounded-full text-mist hover:bg-paper hover:text-ink"><Ico d={I.close} className="h-4 w-4" /></button>}
         </div>
