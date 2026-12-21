@@ -14,6 +14,9 @@ const SITE = "https://www.diyatorg.com";
 const x = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
 const abs = (u: string) => (u.startsWith("http") ? u : SITE + u);
 /** Google Shopping does not allow motor vehicles (Merchant Center rejected them as «Транспортні засоби»), so they stay on the site only. */
+/** Google Shopping rules: hunting/combat knives are "dangerous knives"; items whose name only looks like a supplement
+ * («Вітамін», «Омега» series of lunch boxes and containers) are flagged as "unapproved supplements". Kept on the site, left out of the feed. */
+const NO_SHOPPING_NAME = /(мисливськ|тактичн|метальн)\w*\s+ніж|ніж\s+(мисливськ|тактичн|метальн)|мачете|кинджал|вітамін|омега/i;
 const NO_SHOPPING = new Set(["Мотоцикли", "Квадроцикли", "Скутери", "Електроскутери", "Електротрицикли", "Електроквадроцикли", "Електромотоцикли"]);
 
 export async function GET() {
@@ -26,7 +29,7 @@ export async function GET() {
     for (const it of (await catItems(cat.id)) ?? []) {
       const raw = md[String(it.c)];
       const m = raw ? { ...raw, i: raw.i.filter((u: string) => !small.has(u)) } : raw;
-      if (!it.p || !m?.i?.length || NO_SHOPPING.has(it.s)) continue;
+      if (!it.p || !m?.i?.length || NO_SHOPPING.has(it.s) || NO_SHOPPING_NAME.test(it.n)) continue;
       const seo = describe(it, cat.name, cat.id);
       const text = (ds[String(it.c)] || `${seo.lead} ${seo.extra ?? ""}`).replace(/\s+/g, " ").trim().slice(0, 4900);
       const price = it.sp && it.sp < it.p ? it.sp : 0;
