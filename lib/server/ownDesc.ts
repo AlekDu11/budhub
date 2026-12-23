@@ -113,5 +113,9 @@ export function reject(orig: string, text: string) {
   // «Живий текст»: AI clichés and dashes everywhere read as machine-written (and Google treats such text as low value)
   if (/відіграє\s+(ключову|важливу|вирішальну)\s+роль|варто\s+(зазначити|відзначити)|важливо\s+(розуміти|пам.ятати)|у\s+сучасному\s+світі|нов(ий|ого)\s+рівень|справжн(ій|ім)\s+прорив|відкриває\s+(нові\s+)?(можливості|горизонти)|ідеальн(е|им)\s+рішення|незамінн(ий|им)\s+помічник|не\s+просто\s+[^,.]{1,40},\s+а\s/i.test(t)) return "cliche";
   if ((t.match(/ [—–] /g) ?? []).length > 2) return "dashes";
+  // no invented figures: every number of two or more digits (power, size, volume…) must come from the source
+  const nums = (x: string) => new Set((x.replace(/(\d)[\s\u00a0](?=\d{3}\b)/g, "$1").match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", ".")));
+  const have = nums(orig);
+  for (const n of nums(t)) if ((n.length >= 2 || n.includes(".")) && !have.has(n)) return "invented";
   return "";
 }

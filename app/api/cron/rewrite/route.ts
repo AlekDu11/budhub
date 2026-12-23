@@ -4,7 +4,7 @@
 // ?status=1 shows progress. Hits, promo and new products go first.
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { catItems, descs } from "@/lib/serverData";
+import { catItems, descs, specDescs } from "@/lib/serverData";
 import { readCatalogText } from "@/lib/server/catalogStore";
 import { handledCodes, saveDesc, failDesc, reject, descStats, descSample, overlap, retryFailed, takenText } from "@/lib/server/ownDesc";
 import { itemHref } from "@/lib/seo";
@@ -21,7 +21,7 @@ const CALLS = 2; // requests per run: 2 every 3 minutes stays under the free per
 const GAP_MS = 100 * 1000;
 const MODELS = (process.env.GEMINI_REWRITE_MODEL || "gemini-flash-lite-latest,gemini-flash-latest,gemini-2.5-flash-lite,gemini-2.5-flash,gemini-2.0-flash,gemini-2.0-flash-lite").split(",").map((s) => s.trim()).filter(Boolean);
 
-type Row = { c: number; d: string; n: string; b: string; s: string; text: string };
+type Row = { c: number; d: string; n: string; b: string; s: string; text: string; short?: boolean };
 
 export async function GET(req: Request) {
   try {
@@ -51,13 +51,14 @@ export async function GET(req: Request) {
 }
 
 async function progress() {
-  const all = Object.keys((await descs()) ?? {}).length;
+  const all = Object.keys((await descs()) ?? {}).length + Object.keys((await specDescs()) ?? {}).length;
   return { total: all, ...(await descStats()) };
 }
 
 /** Products that still have only the supplier text, best sellers first. */
 async function queue(): Promise<Row[]> {
   const src = (await descs()) ?? {};
+  const spec = (await specDescs()) ?? {};
   const done = await handledCodes();
   const first = new Set<number>();
   for (const f of ["hits", "promo", "new"]) {
@@ -66,9 +67,9 @@ async function queue(): Promise<Row[]> {
   const rows: (Row & { p: number })[] = [];
   for (const cat of techCats) {
     for (const it of (await catItems(cat.id)) ?? []) {
-      const text = src[String(it.c)];
+      const text = src[String(it.c)] ?? spec[String(it.c)];
       if (!text || done.has(it.c)) continue;
-      rows.push({ c: it.c, d: cat.id, n: it.n, b: it.b, s: it.s, text, p: it.p });
+      rows.push({ c: it.c, d: cat.id, n: it.n, b: it.b, s: it.s, text, p: it.p, short: !src[String(it.c)] });
     }
   }
   return rows.sort((a, b) => Number(first.has(b.c)) - Number(first.has(a.c)) || b.p - a.p);
@@ -87,6 +88,7 @@ const PROMPT = `Ти редактор інтернет-магазину. Пер�
 - Пиши як жива людина, а не як ШІ: короткі речення різної довжини, конкретика замість похвали. Не став довге тире «—» між частинами речення: замість нього крапка, кома або двокрапка (не більше одного тире на опис).
 - Без штампів: «відіграє ключову/важливу роль», «варто зазначити», «важливо розуміти», «у сучасному світі», «новий рівень», «справжній прорив», «відкриває нові можливості», «ідеальне рішення», «незамінний помічник», «не просто X, а Y».
 - Якщо в запиті кілька схожих товарів (наприклад, одна модель різних кольорів), опис кожного має бути інакшим: інший початок, інший порядок і інші формулювання; згадай колір чи відмінність саме цього товару.
+- Якщо оригінал короткий (одне речення або лише характеристики), напиши 2–3 короткі абзаци до 700 символів: що це за товар, для чого він і кому підійде, і його характеристики. Бери тільки факти з оригіналу й назви. Не додавай жодних цифр, розмірів, потужностей, матеріалів чи функцій, яких там немає; якщо даних мало, текст має бути коротким, а не вигаданим.
 Відповідь — JSON-масив об'єктів {"c": код товару, "t": новий опис}.`;
 
 let busy = "";
@@ -152,7 +154,7 @@ async function run() {
     if (res === "busy") return NextResponse.json({ ok: true, saved, busy }); // Google is overloaded: the next run continues
     for (const r of batch) {
       const t = res.out.get(r.c) ?? "";
-      const why = !t ? "missing" : reject(r.text, t) || ((await takenText(r.c, t)) ? "duplicate" : "");
+      const why = !t ? "missing" : reject(`${r.text}\n${r.n}`, t) || ((await takenText(r.c, t)) ? "duplicate" : "");
       if (why) { failed++; reasons[why] = (reasons[why] ?? 0) + 1; await failDesc(r.c, t, why); continue; }
       await saveDesc(r.c, t, res.model);
       saved++;
