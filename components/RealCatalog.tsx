@@ -241,7 +241,8 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
 
   const cat = techCat(d);
   const subCounts = new Map(count("s"));
-  const subList = cat.subs.filter((sb) => subCounts.get(sb.n));
+  // Before the items load, show every subcategory tile so the row is already there and nothing below it jumps.
+  const subList = items ? cat.subs.filter((sb) => subCounts.get(sb.n)) : cat.subs;
   const LIM = 6;
   const pick = (n: string, on: boolean) => { setSubs(on ? [] : [n]); setAllSubs(false); setTimeout(() => document.getElementById("rc-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
   return (
@@ -256,7 +257,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
               {img ? <img src={img} alt="" loading="lazy" width={84} height={72} className="h-full w-full object-contain" /> : <DirIcon id={d} className="h-9 w-9 text-temper/70" />}
             </span>
             <span className="mt-1.5 flex h-[29px] w-full items-center justify-center"><span className={`line-clamp-2 text-[12px] font-semibold leading-[1.2] [hyphens:manual] ${on ? "text-temper" : "text-ink"}`}>{hyph(sb.n)}</span></span>
-            <span className="tnum mt-1 text-[11.5px] text-mist">{subCounts.get(sb.n)}</span>
+            <span className="tnum mt-1 text-[11.5px] text-mist">{items ? subCounts.get(sb.n) : "\u00a0"}</span>
           </button>
         );
       })}

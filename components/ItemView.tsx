@@ -1,6 +1,6 @@
 "use client";
 import { Reviews, Stars, reviewsLabel, type ReviewData } from "./Reviews";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BuyInfo } from "@/components/BuyInfo";
 import { useAuth } from "@/components/auth";
@@ -28,6 +28,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
   const [added, setAdded] = useState(false);
   const [ph, setPh] = useState(0);
   const [pop, setPop] = useState(false);
+  const [zoom, setZoom] = useState(false);
   const cat = techCat(d);
   const md = md0 ?? get(it.c);
   const chars: [string, string][] = md?.ch ?? [["Бренд", it.b], ["Країна", it.co || "—"], ["Категорія", it.s]] ;
@@ -67,7 +68,16 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
             </div>
           )}
           <div className={`relative grid aspect-square flex-1 place-items-center overflow-hidden rounded-[24px] ${md ? "bg-white shadow-[inset_0_0_0_1px_var(--color-rule)]" : "bg-[linear-gradient(160deg,#EEF1F6,#E2E7EF)] text-temper/60"}`}>
-            {md ? <img src={url(md.i[ph] ?? md.i[0])} alt={name} className="h-full w-full object-contain p-6" /> : <DirIcon id={d} className="h-28 w-28" />}
+            {md ? (
+              <button type="button" onClick={() => setZoom(true)} aria-label="Збільшити фото" className="h-full w-full cursor-zoom-in">
+                <img src={url(md.i[ph] ?? md.i[0])} alt={name} className="h-full w-full object-contain p-6" />
+              </button>
+            ) : <DirIcon id={d} className="h-28 w-28" />}
+            {md && md.i.length > 1 && (
+              <span className="absolute bottom-3 left-0 right-0 flex justify-center gap-1 sm:hidden">
+                {md.i.map((src, k) => <button key={src} type="button" onClick={() => setPh(k)} aria-label={`Фото ${k + 1}`} aria-pressed={k === ph} className="grid h-6 w-6 place-items-center"><span className={`block h-2 rounded-full transition-all ${k === ph ? "w-5 bg-temper" : "w-2 bg-rule"}`} /></button>)}
+              </span>
+            )}
             <span className="absolute left-4 top-4 flex flex-col items-start gap-1">
               {off > 0 && <span className="rounded-md bg-temper px-2.5 py-1 text-[13px] font-semibold text-white">Акція −{off}%</span>}
             </span>
@@ -80,13 +90,13 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
             <span className={`flex items-center gap-1.5 text-[14.5px] font-semibold ${it.q ? "text-ok" : "text-warn"}`}><span className={`h-2 w-2 rounded-full ${it.q ? "bg-ok" : "bg-warn"}`} />{it.q ? "Є в наявності" : "Під замовлення"}</span>
             {it.q > 0 && it.q <= 10 && <span className="rounded-md bg-paper px-2 py-0.5 text-[12.5px] font-medium text-graphite">Залишилось {it.q} шт</span>}
           </div>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-            {!it.p ? <span className="block"><span className="block font-display text-[28px] font-semibold leading-none tracking-[-0.02em]">Ціна за запитом</span><span className="mt-1.5 block text-[13.5px] text-graphite">Менеджер назве ціну й термін поставки</span></span> : <span className="block">
+          <div className="mt-3 flex items-end justify-between gap-3">
+            {!it.p ? <span className="block min-w-0"><span className="block font-display text-[28px] font-semibold leading-none tracking-[-0.02em]">Ціна за запитом</span><span className="mt-1.5 block text-[13.5px] text-graphite">Менеджер назве ціну й термін поставки</span></span> : <span className="block min-w-0">
               {price < it.p ? <span className="tnum block text-[13px] text-mist line-through">{fmt(it.p)} грн</span> : <span className="block h-[19px]" />}
               <span className={`tnum block font-display text-[34px] font-semibold leading-none tracking-[-0.02em] ${price < it.p ? "text-leaf" : ""}`}>{fmt(price)} <span className="text-[14px] font-normal text-graphite">грн</span></span>
               <Link href="/register?b2b=1" className="mt-1.5 block text-[13px] text-graphite hover:text-temper">Підприємцям — <span className="font-semibold text-temper underline underline-offset-2">індивідуальні оптові ціни</span></Link>
             </span>}
-            <div className="flex gap-1">
+            <div className="flex flex-none gap-1">
               <button onClick={() => toggleFav(key)} aria-pressed={fav} className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium ${fav ? "bg-temper-soft text-temper" : "text-graphite hover:bg-paper"}`}><svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={I.heart} /></svg>В обране</button>
             </div>
           </div>
@@ -180,6 +190,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
           <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{cross.map((x) => <Card key={x.c} it={x} d={d} />)}</div>
         </section>
       )}
+      {zoom && md && <PhotoZoom imgs={md.i.map(url)} at={ph} name={name} onPick={setPh} onClose={() => setZoom(false)} />}
       {pop && (
         <div className="fixed inset-0 z-[65] grid place-items-center bg-ink/50 p-4" onClick={() => setPop(false)}>
           <div role="dialog" aria-modal="true" aria-labelledby="added-t" className="max-h-[90vh] w-full max-w-[720px] overflow-y-auto rounded-[24px] bg-card p-6" onClick={(e) => e.stopPropagation()}>
@@ -227,3 +238,28 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
   );
 }
 
+
+/** Full-screen photo viewer: arrows, keyboard, swipe; closes on Esc or a tap outside the photo. */
+function PhotoZoom({ imgs, at, name, onPick, onClose }: { imgs: string[]; at: number; name: string; onPick: (k: number) => void; onClose: () => void }) {
+  const n = imgs.length;
+  const go = (k: number) => onPick((k + n) % n);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); if (e.key === "ArrowRight") go(at + 1); if (e.key === "ArrowLeft") go(at - 1); };
+    window.addEventListener("keydown", key);
+    const o = document.body.style.overflow; document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", key); document.body.style.overflow = o; };
+  });
+  let x0 = 0;
+  return (
+    <div role="dialog" aria-modal="true" aria-label={`Фото: ${name}`} onClick={onClose} className="fixed inset-0 z-[200] flex items-center justify-center bg-ink/90 p-3 sm:p-8"
+      onTouchStart={(e) => { x0 = e.touches[0].clientX; }} onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40 && n > 1) go(at + (dx < 0 ? 1 : -1)); }}>
+      <img src={imgs[at]} alt={name} onClick={(e) => e.stopPropagation()} className="max-h-full max-w-full rounded-2xl bg-white object-contain p-4" />
+      <button type="button" onClick={onClose} aria-label="Закрити" className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"><Ico d={I.close} /></button>
+      {n > 1 && <>
+        <button type="button" onClick={(e) => { e.stopPropagation(); go(at - 1); }} aria-label="Попереднє фото" className="absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-[22px] text-white hover:bg-white/25">‹</button>
+        <button type="button" onClick={(e) => { e.stopPropagation(); go(at + 1); }} aria-label="Наступне фото" className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-[22px] text-white hover:bg-white/25">›</button>
+        <span className="tnum absolute bottom-4 left-0 right-0 text-center text-[14px] text-white/80">{at + 1} / {n}</span>
+      </>}
+    </div>
+  );
+}

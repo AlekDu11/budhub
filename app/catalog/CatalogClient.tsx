@@ -211,7 +211,7 @@ export default function CatalogClient() {
   return (
     <>
       <Header />
-      <Suspense><Catalog /></Suspense>
+      <Suspense fallback={<main className="min-h-[100svh]" aria-busy="true" />}><Catalog /></Suspense>
       <Footer />
     </>
   );
