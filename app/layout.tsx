@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title: "DIYA TORG — техніка, інструмент і товари для дому з доставкою по Україні",
   description: "Інтернет-магазин DIYA TORG: понад 16 000 товарів — генератори, садова й агротехніка, мото і вело, інструмент, сантехніка, побутова техніка, посуд. Ціни оновлюються щодня, доставка по Україні, оптові ціни для підприємців.",
   openGraph: { siteName: "DIYA TORG", locale: "uk_UA", type: "website" },
+  // ChatGPT Business Hub: confirms we own the site
+  other: { "business-profile-verification": "hMLzHNCms4dgd8lSZ1Dla3IScLnWjpqHvZ7KHldoSTw" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
