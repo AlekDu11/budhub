@@ -5,10 +5,10 @@ import { indexNow } from "@/lib/server/indexnow";
 // ?dry=1 (CRM owners only): imports into memory and reports how it differs from the catalog in the repository.
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { fetchRows, build, type Item } from "@/lib/server/catalogImport";
+import { fetchRows, build, parseRules, type Item } from "@/lib/server/catalogImport";
 import { readCatalogText, writeCatalog, hasBlob } from "@/lib/server/catalogStore";
 import { guard } from "@/lib/server/staff";
-import { db } from "@/lib/server/db";
+import { db, setting } from "@/lib/server/db";
 import { techCats } from "@/lib/tech";
 import { itemHref } from "@/lib/seo";
 import { readFile } from "node:fs/promises";
@@ -62,7 +62,8 @@ async function run(dry: boolean, force = false) {
   // «Новинки» show only items with a photo
   const media = JSON.parse(await readFile(path.join(process.cwd(), "public/data/media.json"), "utf8").catch(() => "{}")) as Record<string, unknown>;
   const photo = Object.keys(media).length > 1 ? (c: number) => String(c) in media : () => true;
-  const { files, meta: m } = build(rows, new Map([...before].map(([c, x]) => [c, { w: x.w, d: x.d }])), new Date(), photo);
+  const rules = parseRules(await setting("markup").catch(() => ""));
+  const { files, meta: m } = build(rows, new Map([...before].map(([c, x]) => [c, { w: x.w, d: x.d }])), new Date(), photo, rules);
 
   let price = 0, stock = 0, added = 0, same = 0;
   const now = new Set<number>();

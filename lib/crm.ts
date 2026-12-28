@@ -13,10 +13,35 @@ export const ORDER_STATUS: { k: string; t: string; tone: string; hint: string }[
 // old statuses from before the optbudtorg-style CRM: «рахунок» shows as «Підтверджено», «оплачено» as «В роботі»
 export const statusOf = (k: string) => ORDER_STATUS.find((s) => s.k === (k === "invoiced" ? "confirmed" : k === "paid" ? "work" : k)) ?? ORDER_STATUS[0];
 
+/** The usual next step of an order: one button that moves it on (sending asks for the TTN). */
+export const NEXT_STEP: Record<string, { to: string; t: string; ttn?: boolean }> = {
+  new: { to: "confirmed", t: "Підтвердити наявність" },
+  invoiced: { to: "work", t: "Почати збирати" },
+  confirmed: { to: "work", t: "Почати збирати" },
+  paid: { to: "shipped", t: "Відправити (ТТН)", ttn: true },
+  work: { to: "shipped", t: "Відправити (ТТН)", ttn: true },
+  shipped: { to: "done", t: "Завершити" },
+};
+
+/** Runs the next step of one order; returns the toast text, or "" if the manager cancelled. */
+export async function nextStep(id: number, status: string, ttnNow = ""): Promise<string> {
+  const n = NEXT_STEP[status];
+  if (!n) return "";
+  const body: Record<string, unknown> = { status: n.to };
+  if (n.ttn) {
+    const v = window.prompt("Номер ТТН Нової Пошти (можна залишити порожнім)", ttnNow);
+    if (v === null) return "";
+    if (v.trim()) body.ttn = v.replace(/\s/g, "");
+  }
+  await send(`/api/admin/orders/${id}`, body);
+  return `Статус: ${statusOf(n.to).t}`;
+}
+
 export const LEAD_STATUS: { k: string; t: string; tone: string }[] = [
   { k: "new", t: "Нова", tone: "bg-warn-soft text-warn" },
   { k: "work", t: "В роботі", tone: "bg-temper-soft text-temper-deep" },
   { k: "done", t: "Оброблена", tone: "bg-leaf-soft text-leaf" },
+  { k: "hidden", t: "Сховано", tone: "bg-[#eef1f5] text-[#6b7280]" },
 ];
 export const leadOf = (k: string) => LEAD_STATUS.find((s) => s.k === k) ?? LEAD_STATUS[0];
 

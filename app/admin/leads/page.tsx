@@ -25,6 +25,12 @@ function Leads() {
   const { data, reload } = useApi<Res>(`/api/admin/leads?tab=${tab === "all" ? "" : tab}`, 10000);
   const { refresh } = useStaff();
   const [msg, setMsg] = useState("");
+  const [src, setSrc] = useState("");
+  const [find, setFind] = useState("");
+  const f = find.trim().toLowerCase();
+  const shown = (data?.leads ?? []).filter((l) => (!src || (src === "tg" ? l.source.startsWith("tg") : l.source === src)) &&
+    (!f || `${l.name} ${l.phone} ${l.topic} ${l.note} ${l.tg_username ?? ""}`.toLowerCase().includes(f)));
+  const bySrc = (k: string) => (data?.leads ?? []).filter((l) => (k === "tg" ? l.source.startsWith("tg") : l.source === k)).length;
   const clear = useCallback(() => setMsg(""), []);
   const act = async (fn: () => Promise<unknown>, done: string) => {
     try { await fn(); await reload(); refresh(); setMsg(done); } catch { setMsg("Не вдалося зберегти"); }
@@ -33,13 +39,20 @@ function Leads() {
   return (
     <AdminShell title="Звернення" sub="Питання з Telegram, «Передзвоніть мені», підбір генератора і кинуті кошики. На питання з Telegram можна відповісти прямо тут — відповідь прийде клієнту в бот.">
       <Tabs value={tab} onChange={(t) => router.replace(`/admin/leads?tab=${t}`)}
-        items={[...LEAD_STATUS.map((s) => ({ k: s.k, t: s.k === "new" ? "Нові" : s.k === "work" ? "В роботі" : "Оброблені", n: data?.counts[s.k] ?? 0 })), { k: "all", t: "Усі", n: data?.counts.all ?? 0 }]} />
+        items={[...LEAD_STATUS.filter((s) => s.k !== "hidden").map((s) => ({ k: s.k, t: s.k === "new" ? "Нові" : s.k === "work" ? "В роботі" : "Оброблені", n: data?.counts[s.k] ?? 0 })), { k: "all", t: "Усі", n: data?.counts.all ?? 0 }, { k: "hidden", t: "Сховані", n: data?.counts.hidden ?? 0 }]} />
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {[["", "Усі джерела", data?.leads.length ?? 0], ["tg", "Telegram", bySrc("tg")], ["site", "Сайт", bySrc("site")], ["cart", "Кинуті кошики", bySrc("cart")]].map(([k, t, n]) => (
+          <button key={k} onClick={() => setSrc(String(k))} aria-pressed={src === k}
+            className={`h-8 rounded-full px-3 text-[13px] font-semibold ${src === k ? "bg-[#111827] text-white" : "bg-white text-[#374151] shadow-[0_0_0_1px_#dde3ea] hover:bg-[#f5f7fa]"}`}>{t} <span className="opacity-60">{n}</span></button>
+        ))}
+        <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Пошук: ім'я, телефон, товар" aria-label="Пошук у зверненнях" className={`${inp} ml-auto h-8 w-full sm:w-64`} />
+      </div>
       <div className="mt-4">
-        {!data ? <div className="h-48 animate-pulse rounded-lg bg-[#eef1f5]" /> : !data.leads.length ? (
+        {!data ? <div className="h-48 animate-pulse rounded-lg bg-[#eef1f5]" /> : !shown.length && (src || f) ? <Empty>Нічого не знайдено. Змініть фільтр або пошук.</Empty> : !data.leads.length ? (
           <Empty>{tab === "new" ? "Нових звернень немає. Коли покупець напише в бот або залишить номер на сайті, звернення з'явиться тут." : "Тут поки порожньо."}</Empty>
         ) : (
           <ul className="grid gap-3 xl:grid-cols-2">
-            {data.leads.map((l) => <LeadCard key={l.id} l={l} act={act} />)}
+            {shown.map((l) => <LeadCard key={l.id} l={l} act={act} />)}
           </ul>
         )}
       </div>
@@ -57,6 +70,13 @@ function LeadCard({ l, act }: { l: Lead; act: (fn: () => Promise<unknown>, done:
   const c = code(l.topic);
   const topic = l.topic.replace(/\s*·\s*https?:\/\/\S+/, "");
   const patch = (body: object, done: string) => act(() => send(`/api/admin/leads/${l.id}`, body), done);
+  const router = useRouter();
+  const toOrder = async () => {
+    if (!confirm(`Створити замовлення для «${l.name || l.phone}» з цього звернення?`)) return;
+    const r = await fetch(`/api/admin/leads/${l.id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "order" }) }).then((x) => x.json()).catch(() => null);
+    if (r?.order) router.push(`/admin/orders/${r.order}`); else await act(() => Promise.reject(), "");
+  };
+  const remove = () => { if (confirm("Видалити звернення назавжди? Повернути не вийде.")) act(() => send(`/api/admin/leads/${l.id}`, {}, "DELETE"), "Звернення видалено"); };
 
   return (
     <li className={`rounded-lg border bg-white p-4 ${l.status === "new" ? "border-[#f59e0b] shadow-[0_0_0_1px_#f59e0b]" : "border-[#dde3ea]"}`}>
@@ -105,6 +125,13 @@ function LeadCard({ l, act }: { l: Lead; act: (fn: () => Promise<unknown>, done:
         {l.status === "new" && <button onClick={() => patch({ status: "work" }, "Взято в роботу")} className={btnOut}>Взяти в роботу</button>}
         {l.status !== "done" && <button onClick={() => patch({ status: "done", note }, "Позначено обробленим")} className="inline-flex h-9 items-center rounded-lg bg-[#16a34a] px-3 text-[13.5px] font-semibold text-white hover:bg-[#15803d]">Оброблено</button>}
         {l.status === "done" && <button onClick={() => patch({ status: "work" }, "Повернуто в роботу")} className={btnOut}>Повернути в роботу</button>}
+        <button onClick={toOrder} className={btnOut}>→ В замовлення</button>
+        <span className="ml-auto flex gap-2">
+          {l.status !== "hidden"
+            ? <button onClick={() => patch({ status: "hidden" }, "Звернення сховано")} className={btnOut} title="Прибрати зі списків, без видалення">Сховати</button>
+            : <button onClick={() => patch({ status: "new" }, "Звернення повернуто в нові")} className={btnOut}>Показати знову</button>}
+          <button onClick={remove} className="inline-flex h-9 items-center rounded-lg px-3 text-[13.5px] font-semibold text-[#dc2626] shadow-[0_0_0_1px_#fecaca] hover:bg-[#fef2f2]">Видалити</button>
+        </span>
       </div>
     </li>
   );

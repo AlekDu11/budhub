@@ -10,7 +10,7 @@ import tax from "@/lib/taxonomy.json";
 
 export type Item = { c: number; n: string; d: string; s: string; b: string; p: number; sp: number; r: number; q: number; w: number; co: string; z?: 1 };
 type Row = { group: string; code: number; name: string; country: string; torg: boolean; sale: boolean; rrc: number | null; opt: number | null; salePrice: number | null; total: number };
-type Cat = { id: string; hidden?: boolean; auto?: string[]; subs: { n: string; g: string[]; re?: string }[] };
+type Cat = { id: string; hidden?: boolean; auto?: string[]; merge?: Record<string, string[]>; subs: { n: string; g: string[]; re?: string }[] };
 
 const BASE = "https://optbudtorg.org/api";
 const CATS = (tax as unknown as { cats: Cat[] }).cats;
@@ -22,7 +22,17 @@ const AUTO = CATS.flatMap((c) => (c.auto ?? []).map((g) => [g, c.id] as const)).
 const AUTOS = new Set(CATS.filter((c) => c.auto?.length).map((c) => c.id));
 const HIDDEN = new Set(CATS.filter((c) => c.hidden).map((c) => c.id));
 const BRAND_FIX: Record<string, string> = { "ФОРТЕ": "FORTE", "Х-TREME": "X-TREME", GH: "GRUNHELM" };
-const MARKUP = 1.0; // site price = optbudtorg price, no markup (partners' decision 09.12)
+/** A price rule set in CRM → Імпорт: for a section or one subcategory, the site price = OPT or RRC + pct %. No rule → OPT as is. */
+export type MarkupRule = { d: string; sub?: string; base: "opt" | "rrc"; pct: number };
+export function parseRules(v: string): MarkupRule[] {
+  try {
+    const a = JSON.parse(v || "[]");
+    return Array.isArray(a) ? a.filter((r) => r && typeof r.d === "string" && (r.base === "opt" || r.base === "rrc") && Number.isFinite(r.pct) && r.pct > -50 && r.pct <= 300)
+      .map((r) => ({ d: r.d, sub: typeof r.sub === "string" && r.sub ? r.sub : undefined, base: r.base, pct: Number(r.pct) })) : [];
+  } catch { return []; }
+}
+/** The rule for one product: a subcategory rule wins over its section's. */
+const ruleFor = (rules: MarkupRule[], d: string, sub: string) => rules.find((r) => r.d === d && r.sub === sub) ?? rules.find((r) => r.d === d && !r.sub);
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 /** Python's round(): halves go to the even number, so prices match the old importer exactly. */
@@ -39,11 +49,24 @@ function autoSub(group: string, cid: string) {
   if (m) return nice(m[1].split(",")[0]);
   return nice(top.split(".").at(-1)!);
 }
+// «merge» in a section joins several supplier subcategories into one (all vacuum cleaners together)
+const MERGE = new Map(CATS.flatMap((c) => Object.entries(c.merge ?? {}).flatMap(([to, from]) => from.map((f) => [`${c.id}|${f}`, to] as const))));
+const merged = (r: [string, string]): [string, string] => [r[0], MERGE.get(`${r[0]}|${r[1]}`) ?? r[1]];
 function classify(group: string, name = ""): [string, string] | null {
   const s = SUB.find((x) => group.startsWith(x[0]) && (!x[3] || x[3].test(name)));
-  if (s) return [s[1], s[2]];
+  if (s) return merged([s[1], s[2]]);
   const a = AUTO.find((x) => group.startsWith(x[0]));
-  return a ? [a[1], autoSub(group, a[1])] : null;
+  return a ? merged([a[1], autoSub(group, a[1])]) : null;
+}
+
+/**
+ * Stock we sell from: only the «Центральні» and «Київ» warehouses (optbudtorg cols 2 and 3; col 1 is all hubs).
+ * Goods that sit only in regional hubs show as «Під замовлення». Partners' decision 28.12.
+ */
+function ownStock(x: Record<string, unknown>) {
+  const c = x.cols as Record<string, unknown> | undefined;
+  if (!c || typeof c !== "object") return num(x.total) ?? 0;
+  return Math.max(0, num(c["2"]) ?? 0) + Math.max(0, num(c["3"]) ?? 0);
 }
 
 /** Reads the whole live catalog (about 26 thousand rows, ~520 pages) from optbudtorg. */
@@ -72,7 +95,7 @@ export async function fetchRows(login: string, password: string) {
     const grp = String(x.grp ?? "").trim(), sub = String(x.sub ?? "").trim(), brand = String(x.brand ?? "").trim();
     return {
       group: grp + (sub ? ` (${sub})` : "") + (brand ? ` - ${brand}` : ""), code: Number(x.code), name: String(x.name ?? ""), country: String(x.country ?? ""),
-      torg: !!x.torg, sale: !!x.sale, rrc: num(x.rrc), opt: num(x.opt), salePrice: num(x.sale_price), total: num(x.total) ?? 0,
+      torg: !!x.torg, sale: !!x.sale, rrc: num(x.rrc), opt: num(x.opt), salePrice: num(x.sale_price), total: ownStock(x),
     };
   });
   if (rows.length < 0.8 * (first.total ?? rows.length)) throw new Error(`Отримано лише ${rows.length} з ${first.total} товарів — оновлення скасовано`);
@@ -80,7 +103,7 @@ export async function fetchRows(login: string, password: string) {
 }
 
 /** Builds the site catalog from the rows. `prev` keeps warehouse counts and descriptions from the last import. */
-export function build(rows: Row[], prev: Map<number, { w: number; d: string }>, now = new Date(), hasPhoto: (code: number) => boolean = () => true) {
+export function build(rows: Row[], prev: Map<number, { w: number; d: string }>, now = new Date(), hasPhoto: (code: number) => boolean = () => true, rules: MarkupRule[] = []) {
   const groups = new Map<string, { rows: Row[]; d: string; sub: string }>();
   for (const r of rows) {
     if (!Number.isFinite(r.code) || !r.group) continue;
@@ -103,7 +126,9 @@ export function build(rows: Row[], prev: Map<number, { w: number; d: string }>, 
     const qty = g.rows.reduce((s, x) => s + (x.total || 0), 0);
     const old = prev.get(main.code);
     const wh = old ? old.w : qty > 0 ? 1 : 0;
-    const base = ask ? 0 : main.opt ? Math.ceil(main.opt * MARKUP) : pyRound(main.rrc!);
+    const rule = ruleFor(rules, g.d, merged([g.d, sub])[1]);
+    const from = rule?.base === "rrc" ? main.rrc || main.opt : main.opt || main.rrc;
+    const base = ask || !from ? 0 : rule ? Math.ceil(from * (1 + rule.pct / 100)) : main.opt ? Math.ceil(main.opt) : pyRound(main.rrc!);
     const saleP = main.salePrice && base && main.salePrice < base ? pyRound(main.salePrice) : 0;
     let brand = g.rows[0].group.includes(" - ") ? g.rows[0].group.slice(g.rows[0].group.lastIndexOf(" - ") + 3).trim() : "";
     brand = BRAND_FIX[brand] ?? brand;

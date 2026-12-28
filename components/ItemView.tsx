@@ -7,6 +7,7 @@ import { useAuth } from "@/components/auth";
 import { DirIcon, Ico, I } from "@/components/Icons";
 import { useItems, useMedia, shortName, Card, lineOf, type Item } from "@/components/RealCatalog";
 import { openQuickOrder } from "@/components/QuickOrder";
+import { useCompare } from "@/lib/compare";
 import { openCallback } from "@/lib/leadStore";
 import { fmt } from "@/lib/data";
 import { COMPANY, hasPhone, phoneHref, phoneText } from "@/lib/company";
@@ -24,6 +25,7 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
   const it = items?.find((x) => x.c === it0.c) ?? it0;
   const { user, addToCart, favs, toggleFav } = useAuth();
   const { get, url } = useMedia();
+  const cmp = useCompare();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [ph, setPh] = useState(0);
@@ -97,6 +99,12 @@ export function ItemView({ d, it: it0, md0, seo, reviews }: { d: TechId; it: Ite
               <Link href="/register?b2b=1" className="mt-1.5 block text-[13px] text-graphite hover:text-temper">Підприємцям — <span className="font-semibold text-temper underline underline-offset-2">індивідуальні оптові ціни</span></Link>
             </span>}
             <div className="flex flex-none gap-1">
+              <button onClick={() => cmp.toggle(key)} aria-pressed={cmp.has(key)} title="Порівняти з іншими товарами"
+                className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium ${cmp.has(key) ? "bg-temper-soft text-temper" : "text-graphite hover:bg-paper"}`}>
+                <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7" /></svg>
+                {cmp.has(key) ? "У порівнянні" : "Порівняти"}
+              </button>
+              {cmp.list.length > 1 && cmp.has(key) && <Link href="/compare" className="flex h-10 items-center rounded-xl bg-temper px-3 text-[13.5px] font-semibold text-white hover:bg-temper-deep">Порівняти {cmp.list.length} →</Link>}
               <button onClick={() => toggleFav(key)} aria-pressed={fav} className={`flex h-10 items-center gap-1.5 rounded-xl px-3 text-[13.5px] font-medium ${fav ? "bg-temper-soft text-temper" : "text-graphite hover:bg-paper"}`}><svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d={I.heart} /></svg>В обране</button>
             </div>
           </div>

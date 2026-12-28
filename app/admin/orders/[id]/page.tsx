@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { AdminShell, Panel, Pill, Toast, useStaff, btn, btnOut, inp } from "@/components/AdminShell";
 import { TaskRow, NewTask, type Task } from "@/components/TaskParts";
-import { useApi, when, statusOf, ORDER_STATUS, send } from "@/lib/crm";
+import { useApi, when, statusOf, ORDER_STATUS, NEXT_STEP, nextStep, send } from "@/lib/crm";
 import { GoodsEditor, DocsPanel, DocButtons, short } from "@/components/OrderDocs";
 import { fmt2 } from "@/lib/docs";
 import type { Buyer } from "@/lib/docs";
@@ -59,6 +59,13 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
 
           <div className="grid gap-3 lg:grid-cols-2">
             <Panel title="Статус">
+              {NEXT_STEP[o.status] && (
+                <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-[#eff6ff] p-3">
+                  <span className="text-[13.5px] text-[#1e3a8a]">Наступний крок:</span>
+                  <button disabled={!!busy} onClick={async () => { setBusy("next"); try { const t = await nextStep(o.id, o.status, o.ttn); if (t) { await reload(); refresh(); setMsg(t); } } catch { setMsg("Не вдалося зберегти. Спробуйте ще раз."); } setBusy(""); }}
+                    className={btn}>{NEXT_STEP[o.status].t} →</button>
+                </div>
+              )}
               <div className="flex flex-wrap gap-2">
                 {ORDER_STATUS.map((s) => (
                   <button key={s.k} disabled={!!busy} onClick={() => s.k !== st?.k && save({ status: s.k }, s.k, `Статус: ${s.t}`)} aria-pressed={s.k === st?.k}

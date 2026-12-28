@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AdminShell, Pill, Empty, Table, Toast, btn, btnRed, inp, th, td, useStaff } from "@/components/AdminShell";
-import { useApi, statusOf, ORDER_STATUS, send } from "@/lib/crm";
+import { useApi, statusOf, ORDER_STATUS, NEXT_STEP, nextStep, send } from "@/lib/crm";
 import { fmt2 } from "@/lib/docs";
 import { DocButtons, short } from "@/components/OrderDocs";
 
@@ -74,7 +74,9 @@ function Orders() {
                   <td className={td}><Link href={`/admin/orders/${o.id}`} className="font-bold tabular-nums hover:text-[#2563eb]">{o.id}</Link></td>
                   <td className={`${td} whitespace-nowrap tabular-nums`}>{short(o.at)}</td>
                   <td className={td}><Link href={`/admin/orders/${o.id}`} className="hover:text-[#2563eb]">{o.company || o.cname || o.name}<span className="block text-[13px] text-[#6b7280]">{o.company ? o.cname || o.name : o.phone}</span></Link></td>
-                  <td className={td}><Pill tone={st.tone}>{st.t}</Pill></td>
+                  <td className={td}><Pill tone={st.tone}>{st.t}</Pill>
+                    {NEXT_STEP[o.status] && <button onClick={async () => { try { const t = await nextStep(o.id, o.status); if (t) { await reload(); refresh(); setMsg(`№${o.id} · ${t}`); } } catch { setMsg("Не вдалося. Спробуйте ще раз."); } }}
+                      className="mt-1 block text-[12.5px] font-semibold text-[#2563eb] hover:underline">{NEXT_STEP[o.status].t} →</button>}</td>
                   <td className={`${td} text-right tabular-nums`}>{o.items}</td>
                   <td className={`${td} whitespace-nowrap text-right font-bold tabular-nums`}>{fmt2(o.total).replace(/,00$/, "")} ₴</td>
                   <td className={`${td} max-w-[360px] text-[13.5px]`}>{o.note}</td>
