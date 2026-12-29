@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([
           { "@context": "https://schema.org", "@type": "OnlineStore", "@id": "https://www.diyatorg.com/#store", name: "DIYA TORG", url: "https://www.diyatorg.com/", logo: "https://www.diyatorg.com/icon.svg",
             description: "Інтернет-магазин техніки, інструменту і товарів для дому: понад 16 000 товарів з наявності, роздріб і опт, доставка по Україні.",
-            areaServed: { "@type": "Country", name: "Україна" }, currenciesAccepted: "UAH", sameAs: ["https://t.me/diyatorg_bot"],
+            areaServed: { "@type": "Country", name: "Україна" }, currenciesAccepted: "UAH", sameAs: ["https://t.me/diyatorg_bot", "https://www.instagram.com/diyatorg/", "https://www.facebook.com/profile.php?id=61598205260283"],
             ...(COMPANY.legalName ? { legalName: COMPANY.legalName } : {}), ...(hasPhone() ? { telephone: phoneText() } : {}), ...(COMPANY.email ? { email: COMPANY.email } : {}) },
           { "@context": "https://schema.org", "@type": "WebSite", name: "DIYA TORG", url: "https://www.diyatorg.com/", inLanguage: "uk",
             potentialAction: { "@type": "SearchAction", target: "https://www.diyatorg.com/search?q={search_term_string}", "query-input": "required name=search_term_string" } },

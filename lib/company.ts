@@ -16,6 +16,8 @@ export const COMPANY = {
   hours: "Пн–Пт 9:00–18:00, Сб 9:00–15:00",
   telegram: "", // посилання t.me/...
   viber: "", // посилання viber://chat?number=...
+  instagram: "https://www.instagram.com/diyatorg/",
+  facebook: "https://www.facebook.com/profile.php?id=61598205260283",
   freeDeliveryFrom: 0, // сума в грн, від якої доставка безкоштовна; 0 — не діє
   refundDays: 0, // за скільки днів повертаємо кошти після отримання товару
 };

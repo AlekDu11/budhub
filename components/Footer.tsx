@@ -32,6 +32,14 @@ export function Footer() {
             {COMPANY.telegram && <a href={COMPANY.telegram} className="rounded-full bg-[#229ED9] px-4 py-2.5 text-[14px] font-medium text-white">Telegram</a>}
             {COMPANY.viber && <a href={COMPANY.viber} className="rounded-full bg-[#7360F2] px-4 py-2.5 text-[14px] font-medium text-white">Viber</a>}
           </div>
+          <div className="mt-3 flex gap-2" aria-label="Ми в соцмережах">
+            <a href={COMPANY.instagram} target="_blank" rel="noopener" aria-label="Instagram DIYA TORG" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
+            </a>
+            <a href={COMPANY.facebook} target="_blank" rel="noopener" aria-label="Facebook DIYA TORG" className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z" /></svg>
+            </a>
+          </div>
           {COMPANY.legalName && <p className="mt-4 text-[12.5px] leading-relaxed text-white/60">{COMPANY.legalName}{COMPANY.edrpou ? `, ЄДРПОУ ${COMPANY.edrpou}` : ""}{COMPANY.legalAddress && <><br />{COMPANY.legalAddress}</>}</p>}
         </div>
       </div>
