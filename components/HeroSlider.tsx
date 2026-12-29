@@ -78,33 +78,35 @@ function SideBanner({ href, code, bg, chip, title, sub, dark }: { href: string; 
   const { get, url } = useMedia();
   const md = get(code);
   return (
-    <Link href={href} className={`group relative isolate flex min-h-[132px] overflow-hidden rounded-[20px] p-4 md:min-h-[200px] md:rounded-[28px] md:p-6 ${dark ? "text-white" : "text-ink"}`} style={{ background: bg }}>
+    <Link href={href} className={`group relative isolate flex min-h-[150px] flex-col overflow-hidden rounded-[20px] p-3.5 md:min-h-[200px] md:rounded-[28px] md:p-6 ${dark ? "text-white" : "text-ink"}`} style={{ background: bg }}>
       <span className="relative z-10 flex max-w-full flex-col md:max-w-[58%]">
         <span className={`w-fit rounded-full px-2 py-0.5 text-[11px] md:px-3 md:py-1 md:text-[12.5px] font-semibold ${dark ? "bg-white/15" : "bg-white/80"}`}>{chip}</span>
-        <span className="mt-2 font-display text-[15px] font-semibold leading-tight md:mt-3 md:text-[22px]">{title}</span>
+        <span className="mt-2 font-display text-[14.5px] font-semibold leading-[1.15] md:mt-3 md:text-[22px] md:leading-tight">{title}</span>
         <span className={`mt-1.5 hidden text-[13.5px] md:block ${dark ? "text-white/75" : "text-graphite"}`}>{sub}</span>
       </span>
-      <span className={`absolute bottom-3 right-3 grid aspect-square h-[46%] place-items-center overflow-hidden rounded-2xl md:top-1/2 md:h-[72%] md:max-h-[150px] md:-translate-y-1/2 ${dark ? "bg-white p-2 shadow-[0_12px_30px_rgba(0,0,0,.25)]" : ""}`}>
+      {/* phone: the picture sits under the text, never on top of it; desktop: to the right */}
+      <span className={`mt-auto grid h-[64px] w-[64px] flex-none place-items-center self-end overflow-hidden rounded-2xl md:absolute md:right-3 md:top-1/2 md:mt-0 md:h-[130px] md:w-[130px] md:-translate-y-1/2 ${dark ? "bg-white p-1.5 shadow-[0_12px_30px_rgba(0,0,0,.25)] md:p-2" : ""}`}>
         {md && <img src={url(md.i[0])} alt="" className={`h-full w-full object-contain transition-transform duration-500 group-hover:scale-105 ${dark ? "" : "mix-blend-multiply"}`} />}
       </span>
     </Link>
   );
 }
 
-const tileCats: [TechId, number, string][] = [["climate", 131290, "#FFF1E6"], ["gen", 44907, "#EAF0FF"], ["transport", 146827, "#F1F3F5"], ["appliances", 127161, "#EEF7F1"], ["tools", 138116, "#F3EEFF"]];
+const tileCats: [TechId, number, string][] = [["climate", 131290, "#FFF1E6"], ["gen", 44907, "#EAF0FF"], ["transport", 146827, "#F1F3F5"], ["agro", 142227, "#EEF7F1"], ["appliances", 127161, "#F2F6F9"], ["tools", 138116, "#F3EEFF"]];
+/** Phone: a 3×2 grid with nothing cut off (short name, picture under it). Desktop: one row of six. */
 function CatTiles() {
   const { get, url } = useMedia();
   return (
-    <div className="-mx-4 mt-3 flex snap-x gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:mt-4 md:grid md:grid-cols-3 md:gap-3 md:overflow-visible md:px-0 lg:grid-cols-5">
+    <div className="mt-3 grid grid-cols-3 gap-2 md:mt-4 md:gap-3 lg:grid-cols-6">
       {tileCats.map(([id, code, bg]) => {
         const c = techCat(id);
         const md = get(code);
         return (
-          <Link key={id} href={techHref(id)} className="group relative flex aspect-[5/4] w-[42%] flex-none snap-start sm:w-[30%] flex-col overflow-hidden rounded-[18px] p-3.5 md:w-auto md:rounded-[22px] md:p-4" style={{ background: bg }}>
-            <span className="relative z-10 font-display text-[14.5px] font-semibold leading-tight text-ink md:text-[17px]">{c.name}</span>
-            <span className="tnum relative z-10 mt-0.5 text-[12.5px] text-graphite">{techCount(id)} товарів</span>
-            <span className="absolute bottom-3 left-[28%] right-3 top-[46%]">
-              {md ? <img src={url(md.i[0])} alt="" className="h-full w-full object-contain object-right-bottom mix-blend-multiply transition-transform duration-500 group-hover:scale-110" /> : <DirIcon id={id} className="h-14 w-14 text-temper/50" />}
+          <Link key={id} href={techHref(id)} className="group flex aspect-[4/5] flex-col overflow-hidden rounded-[16px] p-2.5 md:aspect-[5/4] md:rounded-[22px] lg:aspect-square md:p-4" style={{ background: bg }}>
+            <span className="font-display text-[13px] font-semibold leading-tight text-ink md:text-[17px]">{c.short}</span>
+            <span className="tnum mt-0.5 text-[11.5px] text-graphite md:text-[12.5px]">{techCount(id)} товарів</span>
+            <span className="mt-1.5 grid min-h-0 flex-1 place-items-center md:place-items-end">
+              {md ? <img src={url(md.i[0])} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110" /> : <DirIcon id={id} className="h-12 w-12 text-temper/50" />}
             </span>
           </Link>
         );
