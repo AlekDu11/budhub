@@ -280,11 +280,11 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
         const on = subs.length === 1 && subs[0] === sb.n;
         return (
           <button key={sb.n} onClick={() => pick(sb.n, on)} aria-pressed={on} className={`flex h-[140px] w-[116px] flex-none snap-start flex-col items-center rounded-2xl bg-card px-2 pb-2.5 pt-2 text-center transition-shadow md:w-[128px] ${on ? "shadow-[inset_0_0_0_2px_var(--color-temper)]" : "shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-graphite)]"}`}>
-            <span className="grid h-[72px] w-[84px] flex-none place-items-center">
-              {img ? <img src={img} alt="" loading="lazy" width={84} height={72} className="h-full w-full object-contain" /> : <DirIcon id={d} className="h-9 w-9 text-temper/70" />}
+            <span className="grid h-[66px] w-[84px] flex-none place-items-center overflow-hidden">
+              {img ? <img src={img} alt="" loading="lazy" width={84} height={66} className="h-[66px] w-[84px] object-contain" /> : <DirIcon id={d} className="h-9 w-9 text-temper/70" />}
             </span>
-            <span className="mt-1.5 flex h-[29px] w-full items-center justify-center"><span className={`line-clamp-2 text-[12px] font-semibold leading-[1.2] [hyphens:manual] ${on ? "text-temper" : "text-ink"}`}>{hyph(sb.n)}</span></span>
-            <span className="tnum mt-1 text-[11.5px] text-mist">{items ? subCounts.get(sb.n) : "\u00a0"}</span>
+            <span className="mt-2.5 flex h-[29px] w-full items-start justify-center"><span className={`line-clamp-2 text-[12px] font-semibold leading-[1.2] [hyphens:manual] ${on ? "text-temper" : "text-ink"}`}>{hyph(sb.n)}</span></span>
+            <span className="tnum mt-auto text-[11.5px] leading-none text-mist">{items ? subCounts.get(sb.n) : "\u00a0"}</span>
           </button>
         );
       })}
