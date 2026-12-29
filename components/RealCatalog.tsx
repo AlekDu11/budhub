@@ -51,10 +51,12 @@ export function useMedia() {
 
 let coversCache: Promise<Record<string, Record<string, string>>> | null = null;
 /** Cover photo of every section and subcategory: its most popular product that has a photo. */
+// bump when covers.json changes: browsers otherwise keep the old file for up to a day
+const COVERS_V = "2026-12-29";
 export function useCovers() {
   const [c, setC] = useState<Record<string, Record<string, string>>>({});
   useEffect(() => {
-    coversCache ??= fetch("/data/covers.json").then((r) => r.json()).catch(() => ({}));
+    coversCache ??= fetch(`/data/covers.json?v=${COVERS_V}`).then((r) => r.json()).catch(() => ({}));
     coversCache.then(setC);
   }, []);
   return (d: string, sub = "_") => c[d]?.[sub] ?? "";
