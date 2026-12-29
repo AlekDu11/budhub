@@ -267,7 +267,9 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const cat = techCat(d);
   const subCounts = new Map(count("s"));
   // Before the items load, show every subcategory tile so the row is already there and nothing below it jumps.
-  const subList = items ? cat.subs.filter((sb) => subCounts.get(sb.n)) : cat.subs;
+  // tiles with a photo first: a subcategory whose goods have no photos yet goes to the end of the row
+  const hasImg = (sb: { n: string; img?: string }) => Number(!!(sb.img || cover(d, sb.n)));
+  const subList = (items ? cat.subs.filter((sb) => subCounts.get(sb.n)) : cat.subs).slice().sort((a, b) => hasImg(b) - hasImg(a));
   const LIM = 6;
   const pick = (n: string, on: boolean) => { setSubs(on ? [] : [n]); setAllSubs(false); setTimeout(() => document.getElementById("rc-results")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
   return (

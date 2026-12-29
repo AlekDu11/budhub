@@ -85,7 +85,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
               </div>
               {(open === i || dept !== "tech") && (
                 <ul className="grid grid-cols-3 gap-2 px-5 pb-4 sm:grid-cols-4 lg:hidden">
-                  {x.subs.map((sb) => { const im = sb.img || (x.tech ? cover(x.id, sb.n) : ""); return (
+                  {x.subs.slice().sort((a, b) => (x.tech ? Number(!!(b.img || cover(x.id, b.n))) - Number(!!(a.img || cover(x.id, a.n))) : 0)).map((sb) => { const im = sb.img || (x.tech ? cover(x.id, sb.n) : ""); return (
                     <li key={sb.n}><Link href={sb.href} onClick={onClose} className="flex h-full flex-col items-center rounded-xl bg-card p-2 text-center shadow-[inset_0_0_0_1px_var(--color-rule-soft)]">
                       <span className="grid h-14 w-full place-items-center">{im ? <img src={im} alt="" loading="lazy" className="max-h-14 max-w-full object-contain" /> : <DirIcon id={x.id as "agro"} className="h-8 w-8 text-temper/60" />}</span>
                       <span className="mt-1.5 text-[12.5px] font-medium leading-tight">{sb.n}</span>
@@ -117,7 +117,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
             </ul>
           ) : c.tech ? (
             <ul className="mt-6 grid grid-cols-3 gap-3 xl:grid-cols-4">
-              {c.subs.map((sb) => (
+              {c.subs.slice().sort((a, b) => Number(!!(b.img || cover(c.id, b.n))) - Number(!!(a.img || cover(c.id, a.n)))).map((sb) => (
                 <li key={sb.n}>
                   <Link href={sb.href} onClick={onClose} className="group flex h-full flex-col items-center rounded-2xl p-3 text-center hover:bg-paper">
                     <span className="grid h-24 w-full place-items-center">
