@@ -6,12 +6,13 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { catItems, descs, specDescs } from "@/lib/serverData";
 import { readCatalogText } from "@/lib/server/catalogStore";
-import { handledCodes, saveDesc, failDesc, reject, descStats, descSample, overlap, retryFailed, takenText } from "@/lib/server/ownDesc";
+import { handledCodes, saveDesc, failDesc, reject, descStats, descSample, overlap, retryFailed, takenText, exportDescs } from "@/lib/server/ownDesc";
 import { itemHref } from "@/lib/seo";
 import { guard } from "@/lib/server/staff";
 import { techCats } from "@/lib/tech";
 import { db } from "@/lib/server/db";
 import { notifyAbandoned } from "@/lib/server/cartDrafts";
+import { exportReviewCodes } from "@/lib/server/reviews";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -42,9 +43,11 @@ export async function GET(req: Request) {
       const rows = (await descSample(Number(url.searchParams.get("n")) || 6)).map((r) => ({ ...r, orig: src[String(r.code)] ?? "", overlap: overlap(src[String(r.code)] ?? "", r.text || r.draft) }));
       return NextResponse.json({ ok: true, rows });
     }
-    // every 3 minutes anyway: tell managers about carts left with a phone 30+ minutes ago
+    // every hour (vercel.json): tell managers about carts left with a phone 30+ minutes ago; nothing else
+    if (url.searchParams.get("carts") === "1") return NextResponse.json({ ok: true, carts: await notifyAbandoned().catch(() => "error") });
     await notifyAbandoned().catch(() => {});
-    return await run();
+    if (url.searchParams.get("export") === "1" && !(await guard(true))) return NextResponse.json({ ok: false, error: "auth" }, { status: 401 });
+    return await run(url.searchParams.get("export") === "1");
   } catch (e) {
     return NextResponse.json({ ok: false, error: String((e as Error)?.message || e).slice(0, 300) }, { status: 500 });
   }
@@ -124,7 +127,7 @@ async function gemini(key: string, batch: Row[]): Promise<{ model: string; out: 
   return limited ? "limit" : "busy";
 }
 
-async function run() {
+async function run(forceExport = false) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return NextResponse.json({ ok: false, error: "no-gemini-key" }, { status: 503 });
 
@@ -138,7 +141,12 @@ async function run() {
   await q`insert into settings (key, value) values ('rewrite_at', ${String(Date.now())}) on conflict (key) do update set value = excluded.value`;
 
   const todo = await queue();
-  if (!todo.length) return NextResponse.json({ ok: true, finished: true, ...(await progress()) });
+  if (!todo.length) {
+    // nothing to rewrite: still make sure the description files exist (first run after this change, or ?export=1)
+    const exp = forceExport || !(await readCatalogText("own-desc-tools").catch(() => null));
+    if (exp) await exportReviewCodes().catch(() => {});
+    return NextResponse.json({ ok: true, finished: true, exported: exp ? await exportDescs().catch(() => -1) : 0, ...(await progress()) });
+  }
 
   let saved = 0, failed = 0, limit = false;
   spent.clear(); busy = "";
@@ -161,5 +169,7 @@ async function run() {
       revalidatePath(itemHref(r.d, { c: r.c, n: r.n }));
     }
   }
-  return NextResponse.json({ ok: true, saved, failed, reasons, limit, left: todo.length - saved, next: todo[saved + failed]?.n ?? "" });
+  // product pages read descriptions from files: refresh them when anything new was written
+  const exported = saved ? await exportDescs().catch(() => -1) : 0;
+  return NextResponse.json({ ok: true, saved, failed, reasons, limit, exported, left: todo.length - saved, next: todo[saved + failed]?.n ?? "" });
 }

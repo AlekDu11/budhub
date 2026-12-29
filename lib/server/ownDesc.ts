@@ -1,6 +1,9 @@
 // Our own product descriptions, rewritten from the supplier text so the site has no copied text.
 // Stored in Postgres (table descs). Pages use them first, the supplier text only until a product is rewritten.
 import { db, hasDb } from "./db";
+import { hasBlob, readCatalogText, writeOne } from "./catalogStore";
+import { catItems } from "@/lib/serverData";
+import { techCats } from "@/lib/tech";
 
 let ready: Promise<void> | null = null;
 async function sql() {
@@ -14,8 +17,43 @@ async function sql() {
   return q;
 }
 
-/** The rewritten description of one product, or null when it is not ready yet. */
-export async function ownDesc(code: number): Promise<string | null> {
+// Product pages read descriptions from a file per section, so Google crawling thousands of pages does not wake the
+// database (Neon bills every hour it is awake). The rewrite cron writes the files after each run.
+const cache = new Map<string, { at: number; v: Record<string, string> | null }>();
+const TTL = 6 * 3600_000;
+async function sectionFile(d: string) {
+  const c = cache.get(d);
+  if (c && Date.now() - c.at < TTL) return c.v;
+  let v: Record<string, string> | null = null;
+  if (hasBlob) { try { const t = await readCatalogText(`own-desc-${d}`); v = t ? JSON.parse(t) : null; } catch { v = null; } }
+  cache.set(d, { at: Date.now(), v });
+  return v;
+}
+
+/** All descriptions for the feeds: from the section files when they exist, else from the database. */
+export async function ownDescFeed(): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const c of techCats) { const f = await sectionFile(c.id); if (!f) return ownDescAll(); Object.assign(out, f); }
+  return out;
+}
+
+/** Writes the descriptions of every section to its file. Returns how many were written. */
+export async function exportDescs() {
+  const all = await ownDescAll();
+  let n = 0;
+  for (const c of techCats) {
+    const out: Record<string, string> = {};
+    for (const it of (await catItems(c.id)) ?? []) { const t = all[String(it.c)]; if (t) out[String(it.c)] = t; }
+    await writeOne(`own-desc-${c.id}`, out);
+    n += Object.keys(out).length;
+  }
+  cache.clear();
+  return n;
+}
+
+/** The rewritten description of one product, or null when it is not ready yet. With its section, read from the file. */
+export async function ownDesc(code: number, d?: string): Promise<string | null> {
+  if (d) { const f = await sectionFile(d); if (f) return f[String(code)] ?? null; }
   if (!hasDb) return null;
   try {
     const q = await sql();

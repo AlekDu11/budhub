@@ -24,7 +24,7 @@ async function find(d: string, slug: string) {
   const md = raw ? { ...raw, i: raw.i.map((p) => (p.startsWith("http") ? p : p.startsWith("/") ? SITE + p : (m?._base ?? "") + p)) } : undefined;
   const cat = techCat(d);
   const seo = describe(it, cat.name, d);
-  const own = await ownDesc(it.c);
+  const own = await ownDesc(it.c, cat.id);
   const text = own ? null : (await descs())?.[String(it.c)];
   if (own) seo.extra = own;
   else if (text) seo.extra = text.replace(/^Опис\s+/, "").replace(/\s*(Особливості|Переваги|Комплектація|Характеристики|Призначення|Застосування)\s*:/g, "\n\n$1:").trim();

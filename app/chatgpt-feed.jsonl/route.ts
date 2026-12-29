@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { ownDescAll } from "@/lib/server/ownDesc";
+import { ownDescFeed } from "@/lib/server/ownDesc";
 import { techCats } from "@/lib/tech";
 import { catItems, media, descs } from "@/lib/serverData";
 import { describe, itemHref } from "@/lib/seo";
@@ -19,7 +19,7 @@ const money = (n: number) => `${Number(n).toFixed(2)} UAH`;
 export async function GET() {
   const md = (await media()) ?? {};
   const small = new Set<string>(JSON.parse(await readFile(path.join(process.cwd(), "public", "data", "small-img.json"), "utf8").catch(() => "[]")));
-  const ds = { ...((await descs()) ?? {}), ...(await ownDescAll()) };
+  const ds = { ...((await descs()) ?? {}), ...(await ownDescFeed()) };
   const out: string[] = [];
   for (const cat of techCats) {
     for (const it of (await catItems(cat.id)) ?? []) {

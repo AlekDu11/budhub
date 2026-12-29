@@ -6,6 +6,7 @@ import { notify, esc } from "@/lib/server/tg";
 import { catItems } from "@/lib/serverData";
 import { isTechId } from "@/lib/tech";
 import { itemHref } from "@/lib/seo";
+import { exportReviewCodes } from "@/lib/server/reviews";
 
 /** Reviews of a product. */
 export async function GET(req: Request) {
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
   const r = (await q`insert into reviews (code, section, order_id, customer_id, name, rating, text, verified) values (${c}, ${d}, ${o?.id ?? null}, ${cid}, ${name}, ${rating}, ${text}, ${!!o})
     on conflict (customer_id, code) do nothing returning id`) as { id: number }[];
   if (!r.length) return Response.json({ error: "Ви вже залишили відгук про цей товар." }, { status: 409 });
+  await exportReviewCodes().catch(() => {});
   revalidatePath(itemHref(d, it));
   await notify(`⭐ <b>Новий відгук ${"★".repeat(rating)}${"☆".repeat(5 - rating)}</b>${o ? ` (покупець, замовлення №${o.id})` : ""}\n${esc(it.n)}\n${esc(name)}: ${esc(text.slice(0, 500))}`).catch(() => {});
   return Response.json({ ok: true });
