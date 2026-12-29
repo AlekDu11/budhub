@@ -7,7 +7,7 @@
     },
     {
       "path": "/api/cron/rewrite",
-      "schedule": "*/3 * * * *"
+      "schedule": "50 7 * * *"
     }
   ]
 }
