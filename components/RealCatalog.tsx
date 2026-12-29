@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { loadState, saveState, useScrollRestore } from "@/lib/backRestore";
 import { fmt } from "@/lib/data";
 import { techCat, techImg, isTechId, priceDate, type TechId, techHref } from "@/lib/tech";
+import { SPECS } from "@/lib/specs";
 import { useAuth } from "./auth";
 import { DirIcon, Ico, I } from "./Icons";
 
@@ -182,7 +183,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const { get, ready } = useMedia();
   // after «Back» from a product page: the same filters, depth and scroll as before
   const KEY = `cat:${d}:${sub0}:${q0}`;
-  type Saved = { q: string; subs: string[]; brands: string[]; onlyStock: boolean; onlySale: boolean; onlyPhoto: boolean; sort: Sort; view: "grid" | "table"; page: number; allSubs: boolean };
+  type Saved = { q: string; subs: string[]; brands: string[]; onlyStock: boolean; onlySale: boolean; onlyPhoto: boolean; sort: Sort; view: "grid" | "table"; page: number; allSubs: boolean; spec?: Record<string, string[]>; lo?: string; hi?: string };
   const [sv] = useState(() => loadState<Saved>(KEY));
   const [q, setQ] = useState(sv?.q ?? q0);
   const [subs, setSubs] = useState<string[]>(sv?.subs ?? (sub0 ? [sub0] : []));
@@ -194,22 +195,33 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const [view, setView] = useState<"grid" | "table">(sv?.view ?? "grid");
   const [page, setPage] = useState(sv?.page ?? 1);
   const [allSubs, setAllSubs] = useState(sv?.allSubs ?? false);
+  const [spec, setSpec] = useState<Record<string, string[]>>(sv?.spec ?? {});
+  const [lo, setLo] = useState(sv?.lo ?? "");
+  const [hi, setHi] = useState(sv?.hi ?? "");
   const [showF, setShowF] = useState(false);
   const cover = useCovers();
   // reset to page 1 only when the section or a filter really changes (not on the first render, so «Back» keeps the depth)
   const dKey = `${d}|${sub0}`;
   const prevD = useRef(dKey);
-  useEffect(() => { if (prevD.current === dKey) return; prevD.current = dKey; setSubs(sub0 ? [sub0] : []); setBrands([]); setPage(1); }, [dKey, sub0]);
-  const fKey = JSON.stringify([q, subs, brands, onlyStock, onlySale, onlyPhoto, sort]);
+  useEffect(() => { if (prevD.current === dKey) return; prevD.current = dKey; setSubs(sub0 ? [sub0] : []); setBrands([]); setSpec({}); setLo(""); setHi(""); setPage(1); }, [dKey, sub0]);
+  const fKey = JSON.stringify([q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, spec, lo, hi]);
   const prevF = useRef(fKey);
   useEffect(() => { if (prevF.current === fKey) return; prevF.current = fKey; setPage(1); }, [fKey]);
-  useEffect(() => saveState(KEY, { q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, view, page, allSubs }), [KEY, q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, view, page, allSubs]);
+  useEffect(() => saveState(KEY, { q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, view, page, allSubs, spec, lo, hi }), [KEY, q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, view, page, allSubs, spec, lo, hi]);
   useScrollRestore(KEY, !!items && ready);
 
+  // price range and characteristics (from the name): an item passes when it fits every chosen group
+  const pLo = Number(lo) || 0, pHi = Number(hi) || 0;
+  const extra = (it: Item, skip?: string) => {
+    const p = it.sp || it.p;
+    if ((pLo && (!p || p < pLo)) || (pHi && (!p || p > pHi))) return false;
+    for (const f of SPECS) { const want = spec[f.k]; if (f.k !== skip && want?.length && !want.includes(f.get(it) ?? "")) return false; }
+    return true;
+  };
   const list = useMemo(() => {
     if (!items) return [];
     const s = q.trim().toLowerCase();
-    const r = items.filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!onlyPhoto || !!get(it.c)) && (!s || matchQuery(it.n + " " + searchTitle(it.n, it.b) + " " + it.d + " " + it.c, s)));
+    const r = items.filter((it) => extra(it) && (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!onlyPhoto || !!get(it.c)) && (!s || matchQuery(it.n + " " + searchTitle(it.n, it.b) + " " + it.d + " " + it.c, s)));
     if (sort === "pop") r.sort((a, b) => featuredRank(a.c) - featuredRank(b.c) || Number(!!get(b.c)) - Number(!!get(a.c)) || b.w - a.w || b.q - a.q);
     const pr = (x: Item) => x.sp || x.p || 1e12;
     if (sort === "cheap") r.sort((a, b) => pr(a) - pr(b));
@@ -218,7 +230,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     if (sort === "sale") r.sort((a, b) => (b.z ?? 0) - (a.z ?? 0));
     return r;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, ready]);
+  }, [items, q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, ready, spec, lo, hi]);
   // facet counts: brands are counted inside the chosen categories (and categories inside the chosen brands),
   // with the other filters applied, so the list shows only what can actually be found
   const count = (key: "s" | "b") => {
@@ -227,7 +239,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     for (const it of items ?? []) {
       if (key === "b" && subs.length && !subs.includes(it.s)) continue;
       if (key === "s" && brands.length && !brands.includes(it.b)) continue;
-      if ((onlyStock && it.q <= 0) || (onlySale && !(it.sp > 0)) || (onlyPhoto && !get(it.c))) continue;
+      if ((onlyStock && it.q <= 0) || (onlySale && !(it.sp > 0)) || (onlyPhoto && !get(it.c)) || !extra(it)) continue;
       if (sq && !matchQuery(it.n + " " + searchTitle(it.n, it.b) + " " + it.d + " " + it.c, sq)) continue;
       m.set(it[key], (m.get(it[key]) ?? 0) + 1);
     }
@@ -235,6 +247,19 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     for (const v of chosen) if (!m.has(v)) m.set(v, 0);
     return [...m.entries()].sort((a, b) => Number(chosen.includes(b[0])) - Number(chosen.includes(a[0])) || b[1] - a[1]);
   };
+  // a characteristic is offered when, among the products in view, at least 2 values cover 40% of them
+  const specFacets = SPECS.map((f) => {
+    const sq = q.trim();
+    const pool = (items ?? []).filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!onlyPhoto || !!get(it.c)) && extra(it, f.k) && (!sq || matchQuery(it.n + " " + searchTitle(it.n, it.b) + " " + it.d + " " + it.c, sq)));
+    const m = new Map<string, number>();
+    for (const it of pool) { const v = f.get(it); if (v) m.set(v, (m.get(v) ?? 0) + 1); }
+    for (const v of spec[f.k] ?? []) if (!m.has(v)) m.set(v, 0);
+    const covered = [...m.values()].reduce((a, b) => a + b, 0);
+    const vals = [...m.entries()].sort((a, b) => (f.order ? f.order(a[0], b[0]) : b[1] - a[1]));
+    return { k: f.k, vals, show: (m.size >= 2 && covered >= pool.length * 0.4) || !!spec[f.k]?.length };
+  }).filter((x) => x.show);
+  const prices = (items ?? []).filter((it) => !subs.length || subs.includes(it.s)).map((it) => it.sp || it.p).filter(Boolean);
+  const pMin = prices.length ? Math.min(...prices) : 0, pMax = prices.length ? Math.max(...prices) : 0;
   const [allF, setAllF] = useState<Record<string, boolean>>({});
   const tog = (arr: string[], set: (x: string[]) => void, v: string) => set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
   const shown = list.slice(0, page * PAGE);
@@ -266,7 +291,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
       <aside className={`${showF ? "fixed inset-0 z-[60] h-[100dvh] max-h-[100dvh] overflow-y-auto pb-0" : "hidden"} self-start bg-card p-5 lg:block lg:rounded-2xl lg:shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto`}>
         <div className="flex items-center justify-between">
           <span className="font-display text-[18px] font-semibold">Фільтр</span>
-          <button onClick={() => { setSubs([]); setBrands([]); setQ(""); setOnlySale(false); setOnlyPhoto(false); }} className="ml-auto text-[13.5px] text-temper hover:underline lg:ml-0">Скинути</button>
+          <button onClick={() => { setSubs([]); setBrands([]); setQ(""); setOnlySale(false); setOnlyPhoto(false); setSpec({}); setLo(""); setHi(""); }} className="ml-auto text-[13.5px] text-temper hover:underline lg:ml-0">Скинути</button>
           <button onClick={() => setShowF(false)} aria-label="Закрити фільтр" className="ml-3 grid h-10 w-10 place-items-center rounded-full bg-paper lg:hidden"><Ico d={I.close} /></button>
         </div>
         <label htmlFor="rq" className="mt-4 block text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Пошук</label>
@@ -284,6 +309,28 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
               ))}
               {all.length > 12 && <button type="button" onClick={() => setAllF((x) => ({ ...x, [key as string]: !open }))} className="mt-1 text-[14px] font-semibold text-temper hover:underline">{open ? "Згорнути" : `Показати всі (${all.length})`}</button>}
               </>); })()}
+            </div>
+          </fieldset>
+        ))}
+        <fieldset className="mt-5">
+          <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Ціна, грн</legend>
+          <div className="mt-2 flex items-center gap-2">
+            <input value={lo} onChange={(e) => setLo(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={pMin ? `від ${fmt(pMin)}` : "від"} aria-label="Ціна від, грн" className="tnum h-10 w-full min-w-0 rounded-xl border border-rule px-3 text-[14.5px] outline-none focus:border-temper" />
+            <span className="text-mist">—</span>
+            <input value={hi} onChange={(e) => setHi(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={pMax ? `до ${fmt(pMax)}` : "до"} aria-label="Ціна до, грн" className="tnum h-10 w-full min-w-0 rounded-xl border border-rule px-3 text-[14.5px] outline-none focus:border-temper" />
+          </div>
+        </fieldset>
+        {specFacets.map((f) => (
+          <fieldset key={f.k} className="mt-5">
+            <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">{f.k}</legend>
+            <div className="mt-2 space-y-0.5">
+              {(allF[f.k] ? f.vals : f.vals.slice(0, 8)).map(([v, n]) => (
+                <label key={v} className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]">
+                  <input type="checkbox" checked={!!spec[f.k]?.includes(v)} onChange={() => setSpec((x) => { const cur = x[f.k] ?? []; return { ...x, [f.k]: cur.includes(v) ? cur.filter((y) => y !== v) : [...cur, v] }; })} className="h-4 w-4 accent-[var(--color-temper)]" />
+                  <span className="flex-1">{v}</span><span className="tnum text-[13px] text-mist">{n}</span>
+                </label>
+              ))}
+              {f.vals.length > 8 && <button type="button" onClick={() => setAllF((x) => ({ ...x, [f.k]: !x[f.k] }))} className="mt-1 text-[14px] font-semibold text-temper hover:underline">{allF[f.k] ? "Згорнути" : `Показати всі (${f.vals.length})`}</button>}
             </div>
           </fieldset>
         ))}
