@@ -26,6 +26,7 @@ export default function Home() {
     <>
       <Header />
       <main>
+        <h1 className="sr-only">DIYA TORG — техніка, інструмент і товари для дому з доставкою по Україні</h1>
         <link rel="preload" as="image" href="/img/p/131290-0.webp" fetchPriority="high" />
         <HeroSlider />
 

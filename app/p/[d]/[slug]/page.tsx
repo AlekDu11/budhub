@@ -57,6 +57,8 @@ export default async function Page({ params }: P) {
       const it = (await catItems(c.id))?.find((y) => y.c === code);
       if (it) permanentRedirect(itemHref(c.id, it));
     }
+    // the supplier dropped the product: send people and Google to its section instead of a dead 404 page
+    if (techCats.some((c) => c.id === d)) permanentRedirect(`/catalog?d=${d}`);
     notFound();
   }
   if (decodeURIComponent(slug) !== itemSlug(x.it)) permanentRedirect(itemHref(d, x.it));
