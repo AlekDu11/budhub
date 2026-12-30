@@ -36,6 +36,7 @@ const TABS: { href: string; label: string; badge?: "orders" | "tasks" | "leads";
   { href: "/admin/cash", label: "Каса" },
   { href: "/admin/import", label: "Імпорт" },
   { href: "/admin/tasks", label: "Задачі", badge: "tasks" },
+  { href: "/admin/rules", label: "Правила" },
 ];
 
 /** CRM frame in the style of the team's optbudtorg admin: a white top bar, a row of section buttons, plain tables. */
