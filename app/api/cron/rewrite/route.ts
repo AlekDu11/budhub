@@ -21,7 +21,7 @@ export const maxDuration = 120;
 const PER_CALL = 12; // products per Gemini request: the free key is limited by requests a day, so more products per request
 const CALLS = 2; // requests per run: 2 every 3 minutes stays under the free per-minute and per-day limits
 const GAP_MS = 100 * 1000;
-const MODELS = (process.env.GEMINI_REWRITE_MODEL || "gemini-flash-lite-latest,gemini-flash-latest,gemini-2.5-flash-lite,gemini-2.5-flash,gemini-2.0-flash,gemini-2.0-flash-lite").split(",").map((s) => s.trim()).filter(Boolean);
+const MODELS = (process.env.GEMINI_REWRITE_MODEL || "gemini-flash-lite-latest,gemini-flash-latest,gemini-3.5-flash-lite,gemini-3.5-flash").split(",").map((s) => s.trim()).filter(Boolean);
 
 type Row = { c: number; d: string; n: string; b: string; s: string; text: string; short?: boolean };
 
