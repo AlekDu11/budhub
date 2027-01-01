@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { catItems, media } from "@/lib/serverData";
+import { catItemsOrLocal, media } from "@/lib/serverData";
 import { techHref, type TechId } from "@/lib/tech";
 import { itemHref } from "@/lib/seo";
 import { searchTitle } from "@/lib/title";
@@ -21,7 +21,7 @@ export async function ArticleShop({ slug }: { slug: string }) {
   const cfg = ARTICLE_SHOP[slug];
   if (!cfg) return null;
   const [d, subs] = cfg;
-  const items = (await catItems(d).catch(() => null)) ?? [];
+  const items = (await catItemsOrLocal(d).catch(() => null)) ?? [];
   const mAll = (await media().catch(() => null)) ?? {};
   const md = mAll as unknown as Record<string, { i: string[] }>;
   const base = (mAll as { _base?: string })._base ?? "";

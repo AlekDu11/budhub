@@ -16,7 +16,7 @@ const SITE = "https://www.diyatorg.com";
 
 export const dynamicParams = false;
 // the shelf of products under each article follows the daily price import
-export const revalidate = 21600;
+export const revalidate = 3600;
 export function generateStaticParams() { return POSTS.map((p) => ({ slug: p.slug })); }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
