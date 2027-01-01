@@ -73,7 +73,10 @@ export default async function Page({ params }: P) {
         aggregateRating: { "@type": "AggregateRating", ratingValue: rv.avg, reviewCount: rv.count, bestRating: 5, worstRating: 1 },
         review: rv.list.slice(0, 10).map((r) => ({ "@type": "Review", author: { "@type": "Person", name: r.name }, datePublished: new Date(r.at).toISOString().slice(0, 10), reviewBody: r.text, reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5, worstRating: 1 } })),
       } : {}),
-      ...(it.p ? { offers: { "@type": "Offer", url: `${SITE}${itemHref(d, it)}`, priceCurrency: "UAH", price: it.sp || it.p, availability: it.q > 0 ? "https://schema.org/InStock" : "https://schema.org/PreOrder", itemCondition: "https://schema.org/NewCondition" } } : {}),
+      ...(it.p ? { offers: { "@type": "Offer", url: `${SITE}${itemHref(d, it)}`, priceCurrency: "UAH", price: it.sp || it.p, availability: it.q > 0 ? "https://schema.org/InStock" : "https://schema.org/PreOrder", itemCondition: "https://schema.org/NewCondition",
+        seller: { "@type": "Organization", name: "DIYA TORG" },
+        // the terms on /returns: 14 days to return an item of proper quality, by post
+        hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "UA", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail" } } } : {}),
     },
     {
       "@context": "https://schema.org", "@type": "BreadcrumbList",
