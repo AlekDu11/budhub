@@ -483,7 +483,7 @@ export function ItemRail({ title, note, href, list }: { title: string; note?: st
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]"><T>{title}</T></h2>
-          {note && <p className="mt-1 text-[14.5px] text-graphite">{note}</p>}
+          {note && <p className="mt-1 text-[14.5px] text-graphite"><T>{note}</T></p>}
         </div>
         {href && <Link href={href} className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline"><T>Дивитись усі</T> <Ico d={I.chev} className="h-4 w-4" /></Link>}
       </div>

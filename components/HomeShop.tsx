@@ -8,7 +8,7 @@ import { fmt } from "@/lib/data";
 import { DirIcon, Ico, I } from "./Icons";
 import { companies } from "@/lib/companies";
 import { ph } from "@/lib/photos";
-import { T } from "@/components/T";
+import { T, useT } from "@/components/T";
 
 type Trend = { t: string; s: string; href: string; code: number; from: string; bg: string; big?: boolean };
 /** Seasonal picks for the home page (December: heating, power outages, New Year). */
@@ -27,9 +27,9 @@ function TrendTile({ x }: { x: Trend }) {
     <Link href={x.href} className={`group relative isolate flex w-[78%] flex-none snap-start overflow-hidden rounded-[20px] p-5 md:w-auto md:rounded-[24px] md:p-6 ${x.big ? "min-h-[180px] flex-col justify-between md:min-h-[320px] md:row-span-2" : "min-h-[180px] items-center md:min-h-[150px]"}`} style={{ background: x.bg }}>
       <div className={`relative z-10 ${x.big ? "max-w-[60%]" : "max-w-[58%]"}`}>
         {x.big && <span className="hidden rounded-full bg-white/80 md:inline px-3 py-1 text-[12.5px] font-semibold text-ink"><T>Зараз у тренді</T></span>}
-        <h3 className={`font-display font-semibold leading-[1.05] tracking-[-0.02em] text-ink ${x.big ? "text-[20px] md:mt-4 md:text-[clamp(26px,2.6vw,36px)]" : "text-[20px]"}`}>{x.t}</h3>
-        <p className="mt-1.5 text-[14px] text-graphite">{x.s}</p>
-        <span className="mt-3 inline-flex items-center gap-1 rounded-xl bg-ink px-3.5 py-2 text-[13.5px] font-semibold text-white group-hover:bg-temper">{x.from}<Ico d={I.chev} className="h-4 w-4" /></span>
+        <h3 className={`font-display font-semibold leading-[1.05] tracking-[-0.02em] text-ink ${x.big ? "text-[20px] md:mt-4 md:text-[clamp(26px,2.6vw,36px)]" : "text-[20px]"}`}><T>{x.t}</T></h3>
+        <p className="mt-1.5 text-[14px] text-graphite"><T>{x.s}</T></p>
+        <span className="mt-3 inline-flex items-center gap-1 rounded-xl bg-ink px-3.5 py-2 text-[13.5px] font-semibold text-white group-hover:bg-temper"><T>{x.from}</T><Ico d={I.chev} className="h-4 w-4" /></span>
       </div>
       <span className={`absolute ${x.big ? "bottom-2 right-2 h-[70%] w-[55%]" : "bottom-1 right-1 top-1 w-[42%]"} grid place-items-center`}>
         {md ? <img src={url(md.i[0])} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105" /> : <Ico d={I.sparkle} className="h-16 w-16 text-ink/20" />}
@@ -39,6 +39,7 @@ function TrendTile({ x }: { x: Trend }) {
 }
 
 export function HomeShop({ part }: { part: "top" | "bottom" }) {
+  const t = useT();
   const promo = useList("promo");
   const fresh = useList("new");
   const hits = useList("hits");
@@ -65,7 +66,7 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
           </div>
         </section>
 
-        <ItemRail title="Розпродаж" note={`Товари з розпродажу в наявності · ціни на ${priceDate}`} href="/promo" list={byPhoto(promo, 12, 500)} />
+        <ItemRail title="Розпродаж" note={`${t("Товари з розпродажу в наявності · ціни на")} ${priceDate}`} href="/promo" list={byPhoto(promo, 12, 500)} />
 
 
         <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14" key={`pop${ready}`}>

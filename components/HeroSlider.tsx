@@ -43,13 +43,13 @@ function Slider() {
     <div className="relative isolate min-h-[250px] overflow-hidden rounded-[22px] md:min-h-[420px] md:rounded-[28px] transition-[background] duration-700 lg:min-h-[480px]" style={{ background: s.bg }} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="карусель" aria-label="Пропозиції">
       <Link href={href} key={i} className={`grid h-full min-h-[inherit] animate-[fadein_.6s_ease] grid-cols-[1fr_38%] items-center gap-2 p-5 pb-14 md:grid-cols-[1.05fr_1fr] md:gap-4 md:p-12 md:pb-20 ${s.dark ? "text-white" : "text-ink"}`} aria-live="polite">
         <div className="relative z-10">
-          <span className={`inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold md:px-3 md:py-1 md:text-[13px] ${s.dark ? "bg-white/15" : "bg-white/80"}`}>{s.chip}</span>
+          <span className={`inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold md:px-3 md:py-1 md:text-[13px] ${s.dark ? "bg-white/15" : "bg-white/80"}`}><T>{s.chip}</T></span>
           <h2 className="mt-2.5 font-display text-[clamp(21px,3.8vw,50px)] md:mt-4 font-semibold leading-[1.02] tracking-[-0.035em]"><T>{s.title}</T></h2>
-          <p className={`mt-3 hidden max-w-[42ch] text-[16px] md:block leading-relaxed ${s.dark ? "text-white/80" : "text-graphite"}`}>{s.sub}</p>
+          <p className={`mt-3 hidden max-w-[42ch] text-[16px] md:block leading-relaxed ${s.dark ? "text-white/80" : "text-graphite"}`}><T>{s.sub}</T></p>
           <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-1.5 md:mt-6">
             <span className="tnum font-display text-[26px] font-semibold md:text-[38px] leading-none tracking-[-0.03em]">{fmt(price)} <span className="text-[18px]"><T>грн</T></span></span>
           </div>
-          <span className={`mt-3.5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[14px] md:mt-6 md:px-6 md:py-3.5 md:text-[15.5px] font-semibold ${s.dark ? "bg-white text-ink" : "bg-temper text-white"}`}><Ico d={I.cart} className="h-5 w-5" />{s.cta ?? "Купити зараз"}</span>
+          <span className={`mt-3.5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[14px] md:mt-6 md:px-6 md:py-3.5 md:text-[15.5px] font-semibold ${s.dark ? "bg-white text-ink" : "bg-temper text-white"}`}><Ico d={I.cart} className="h-5 w-5" /><T>{s.cta ?? "Купити зараз"}</T></span>
         </div>
         <div className="relative grid h-[150px] place-items-center md:h-[380px]">
 
@@ -81,9 +81,9 @@ function SideBanner({ href, code, bg, chip, title, sub, dark }: { href: string; 
   return (
     <Link href={href} className={`group relative isolate flex min-h-[150px] flex-col overflow-hidden rounded-[20px] p-3.5 md:min-h-[200px] md:rounded-[28px] md:p-6 ${dark ? "text-white" : "text-ink"}`} style={{ background: bg }}>
       <span className="relative z-10 flex max-w-full flex-col md:max-w-[58%]">
-        <span className={`w-fit rounded-full px-2 py-0.5 text-[11px] md:px-3 md:py-1 md:text-[12.5px] font-semibold ${dark ? "bg-white/15" : "bg-white/80"}`}>{chip}</span>
+        <span className={`w-fit rounded-full px-2 py-0.5 text-[11px] md:px-3 md:py-1 md:text-[12.5px] font-semibold ${dark ? "bg-white/15" : "bg-white/80"}`}><T>{chip}</T></span>
         <span className="mt-2 font-display text-[14.5px] font-semibold leading-[1.15] md:mt-3 md:text-[22px] md:leading-tight"><T>{title}</T></span>
-        <span className={`mt-1.5 hidden text-[13.5px] md:block ${dark ? "text-white/75" : "text-graphite"}`}>{sub}</span>
+        <span className={`mt-1.5 hidden text-[13.5px] md:block ${dark ? "text-white/75" : "text-graphite"}`}><T>{sub}</T></span>
       </span>
       {/* phone: the picture sits under the text, never on top of it; desktop: to the right */}
       <span className={`mt-auto grid h-[64px] w-[64px] flex-none place-items-center self-end overflow-hidden rounded-2xl md:absolute md:right-3 md:top-1/2 md:mt-0 md:h-[130px] md:w-[130px] md:-translate-y-1/2 ${dark ? "bg-white p-1.5 shadow-[0_12px_30px_rgba(0,0,0,.25)] md:p-2" : ""}`}>
@@ -139,7 +139,7 @@ export function HeroSlider() {
         ].map(([d, t, s]) => (
           <div key={t} className="flex items-center gap-2.5 px-1 py-1 md:gap-3 md:px-2">
             <span className="grid h-9 w-9 flex-none place-items-center rounded-xl bg-temper-soft text-temper md:h-11 md:w-11"><Ico d={d} /></span>
-            <span><span className="block text-[13px] font-semibold leading-tight md:text-[15px]">{t}</span><span className="hidden text-[13px] text-graphite md:block">{s}</span></span>
+            <span><span className="block text-[13px] font-semibold leading-tight md:text-[15px]"><T>{t}</T></span><span className="hidden text-[13px] text-graphite md:block"><T>{s}</T></span></span>
           </div>
         ))}
       </div>

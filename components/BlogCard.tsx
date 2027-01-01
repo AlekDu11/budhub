@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/L";
 import Image from "next/image";
 import { type Post, readMin, postDate } from "@/lib/blog";
 

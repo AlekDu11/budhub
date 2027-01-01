@@ -2,6 +2,7 @@ import "@fontsource-variable/geologica";
 import "@fontsource-variable/onest";
 import "./globals.css";
 import type { Metadata } from "next";
+import { HtmlLang } from "@/components/HtmlLang";
 import { AuthProvider } from "@/components/auth";
 import { SiteChrome } from "@/components/SiteChrome";
 import { Analytics } from "@vercel/analytics/next";
@@ -22,8 +23,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uk">
+    <html lang="uk" suppressHydrationWarning>
       <body className="overflow-x-clip">
+        {/* the Russian pages say so before any script runs */}
+        <script dangerouslySetInnerHTML={{ __html: 'if(/^\\/ru(\\/|$)/.test(location.pathname))document.documentElement.lang="ru"' }} />
+        <HtmlLang />
         <AuthProvider>
           {children}
           <SiteChrome />
