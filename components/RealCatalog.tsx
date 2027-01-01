@@ -408,7 +408,7 @@ export function RealRail() {
           <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Техніка з наявності</h2>
           <p className="mt-1 text-[14.5px] text-graphite">Реальні товари і ціни з прайсу {a.meta ? `на ${a.meta.updated}` : ""}</p>
         </div>
-        <Link href="/catalog?d=transport" className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Увесь каталог техніки <Ico d={I.chev} className="h-4 w-4" /></Link>
+        <Link href="/catalog/transport" className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Увесь каталог техніки <Ico d={I.chev} className="h-4 w-4" /></Link>
       </div>
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:px-8">
         {list.map(({ it, d }) => <div key={it.c} className="w-[min(46vw,240px)] flex-none snap-start sm:w-[250px]"><Card it={it} d={d} /></div>)}

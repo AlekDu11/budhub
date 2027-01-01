@@ -65,11 +65,13 @@ function Table({ list }: { list: Product[] }) {
   );
 }
 
-function Catalog() {
+function Catalog({ pd, psub }: { pd?: string; psub?: string }) {
   const sp = useSearchParams();
   const router = useRouter();
   const { user } = useAuth();
-  const raw = sp.get("d");
+  // section and subcategory come from the path (/catalog/gen/invertorni-heneratory); ?d= is the old form
+  const raw = pd ?? sp.get("d");
+  const subQ = psub ?? sp.get("sub") ?? "";
   const tech = isTechId(raw) ? techCat(raw) : null;
   const d = (tech ? null : (raw as Direction | null)) ?? null;
   const f = sp.get("f");
@@ -102,7 +104,7 @@ function Catalog() {
   const catCounts = Array.from(new Set(base.map((p) => p.category))).map((c) => [c, base.filter((p) => p.category === c).length] as const);
   const toggle = (c: string) => setCats(cats.includes(c) ? cats.filter((x) => x !== c) : [...cats, c]);
   const reset = () => { setCats([]); setOnlyStock(false); setOnlySale(false); setOnlyNew(false); setQ(""); };
-  const title = tech ? (sp.get("sub") || tech.name) : onlyNew && !d ? "Новинки" : dir ? dir.title : "Каталог товарів";
+  const title = tech ? (subQ || tech.name) : onlyNew && !d ? "Новинки" : dir ? dir.title : "Каталог товарів";
   const heroImg = tech ? ({ agro: P.tractor, transport: P.atv, garden: P.sprayer, gen: P.warehouse, water: P.pump } as Record<string, string>)[tech.id] : co?.hero;
 
   if (!tech) return (
@@ -117,7 +119,7 @@ function Catalog() {
   );
   return (
     <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
-      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {tech ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {sp.get("sub") || sp.get("all") ? <><Link href={techHref(tech.id)} className="hover:text-ink">{tech.name}</Link> / {sp.get("sub") || "Усі товари"}</> : tech.name}</> : dir ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {dir.short}</> : "Каталог"}</nav>
+      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {tech ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {subQ || sp.get("all") ? <><Link href={techHref(tech.id)} className="hover:text-ink">{tech.name}</Link> / {subQ || "Усі товари"}</> : tech.name}</> : dir ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {dir.short}</> : "Каталог"}</nav>
 
       <h1 className="mt-2 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] md:hidden">{title}</h1>
       <div className="relative isolate mt-4 hidden overflow-hidden rounded-[24px] bg-ink px-6 py-8 text-white md:block md:px-10 md:py-10">
@@ -133,7 +135,7 @@ function Catalog() {
         {[{ id: null as string | null, short: "Усі товари" }, ...techCats.map((c) => ({ id: c.id as string, short: c.short })), ...directions.filter((x) => !["agro", "moto", "velo"].includes(x.id))].map((x) => {
           const on = (raw ?? null) === x.id;
           return (
-            <button key={x.id ?? "all"} onClick={() => { setCats([]); router.replace(x.id ? `/catalog?d=${x.id}` : "/catalog"); }}
+            <button key={x.id ?? "all"} onClick={() => { setCats([]); router.replace(x.id && isTechId(x.id) ? techHref(x.id) : x.id ? `/catalog?d=${x.id}` : "/catalog"); }}
               className={`flex h-11 flex-none items-center gap-2 rounded-xl px-4 text-[15px] font-semibold ${on ? "bg-ink text-white" : "bg-card text-graphite shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-ink"}`}>
               {x.id && <DirIcon id={x.id as "agro"} className="h-[18px] w-[18px]" />}{x.short}
             </button>
@@ -142,7 +144,7 @@ function Catalog() {
       </div>
       )}
 
-      {tech ? <RealCatalog key={tech.id + (sp.get("sub") ?? "") + (sp.get("all") ?? "")} d={tech.id} q={sp.get("q") ?? ""} sub={sp.get("sub") ?? ""} /> : (
+      {tech ? <RealCatalog key={tech.id + (subQ ?? "") + (sp.get("all") ?? "")} d={tech.id} q={sp.get("q") ?? ""} sub={subQ ?? ""} /> : (
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
           <div className="flex items-center justify-between">
@@ -207,11 +209,11 @@ function Catalog() {
   );
 }
 
-export default function CatalogClient({ seo }: { seo?: ReactNode }) {
+export default function CatalogClient({ seo, d, sub }: { seo?: ReactNode; d?: string; sub?: string }) {
   return (
     <>
       <Header />
-      <Suspense fallback={<main className="min-h-[100svh]" aria-busy="true" />}><Catalog /></Suspense>
+      <Suspense fallback={<main className="min-h-[100svh]" aria-busy="true" />}><Catalog pd={d} psub={sub} /></Suspense>
       {seo}
       <Footer />
     </>

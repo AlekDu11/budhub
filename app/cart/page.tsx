@@ -63,7 +63,7 @@ export default function Cart() {
               ))}
             </ol>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/catalog?d=transport" className="rounded-xl bg-temper px-5 py-3 text-[15px] font-semibold text-white">Продовжити покупки</Link>
+              <Link href="/catalog/transport" className="rounded-xl bg-temper px-5 py-3 text-[15px] font-semibold text-white">Продовжити покупки</Link>
               {user ? <Link href="/cabinet" className="rounded-xl bg-ink px-5 py-3 text-[15px] font-semibold text-white">Стежити в кабінеті</Link> : <Link href="/register" className="rounded-xl bg-leaf px-5 py-3 text-[15px] font-semibold text-white">Зареєструватися, щоб стежити за замовленням</Link>}
             </div>
           </div>
@@ -72,7 +72,7 @@ export default function Cart() {
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-paper text-mist"><Ico d={I.cart} className="h-8 w-8" /></span>
             <p className="mt-4 font-display text-[22px] font-semibold">Кошик порожній</p>
             <p className="mt-2 text-[15px] text-graphite">Додайте товари з каталогу, і вони з'являться тут.</p>
-            <Link href="/catalog?d=transport" className="mt-6 inline-block rounded-xl bg-temper px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-temper-deep">Перейти до каталогу</Link>
+            <Link href="/catalog/transport" className="mt-6 inline-block rounded-xl bg-temper px-6 py-3.5 text-[15px] font-semibold text-white hover:bg-temper-deep">Перейти до каталогу</Link>
           </div>
         ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
@@ -104,7 +104,7 @@ export default function Cart() {
               </ul>
               <div className="flex items-center justify-between px-4 pb-3 pt-1 text-[14px]">
                 <button onClick={clearCart} className="text-graphite hover:text-ink hover:underline">Очистити кошик</button>
-                <Link href="/catalog?d=transport" className="font-semibold text-temper hover:underline">Продовжити покупки</Link>
+                <Link href="/catalog/transport" className="font-semibold text-temper hover:underline">Продовжити покупки</Link>
               </div>
             </section>
 

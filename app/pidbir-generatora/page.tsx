@@ -15,7 +15,7 @@ export default function Page() {
     <>
       <Header />
       <main className="mx-auto max-w-[1080px] px-5 pt-6 md:px-8">
-        <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / <Link href="/catalog?d=gen" className="hover:text-ink">Генератори</Link> / Підбір</nav>
+        <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / <Link href="/catalog/gen" className="hover:text-ink">Генератори</Link> / Підбір</nav>
         <h1 className="mt-4 font-display text-[clamp(30px,3.6vw,46px)] font-semibold leading-[1.08] tracking-[-0.03em]">Підберемо генератор за 30 секунд</h1>
         <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-graphite">Чотири питання — і ви побачите потрібну потужність та 2–3 моделі з наявності з цінами. Без реєстрації.</p>
         <div className="mt-7"><GenQuiz /></div>

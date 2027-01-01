@@ -12,11 +12,11 @@ import { ph } from "@/lib/photos";
 type Trend = { t: string; s: string; href: string; code: number; from: string; bg: string; big?: boolean };
 /** Seasonal picks for the home page (December: heating, power outages, New Year). */
 const trends: Trend[] = [
-  { t: "Обігрівачі і теплові гармати", s: "Конвектори, тепловентилятори, інфрачервоні обігрівачі", href: "/catalog?d=climate", code: 131290, from: "Обрати обігрівач", bg: "#FFE9D6", big: true },
-  { t: "Генератори", s: "Бензинові, інверторні, дизельні", href: "/catalog?d=gen", code: 44907, from: "Обрати генератор", bg: "#E4ECFF" },
+  { t: "Обігрівачі і теплові гармати", s: "Конвектори, тепловентилятори, інфрачервоні обігрівачі", href: "/catalog/climate", code: 131290, from: "Обрати обігрівач", bg: "#FFE9D6", big: true },
+  { t: "Генератори", s: "Бензинові, інверторні, дизельні", href: "/catalog/gen", code: 44907, from: "Обрати генератор", bg: "#E4ECFF" },
   { t: "Стабілізатори напруги", s: "Захист техніки від перепадів у мережі", href: `/search?q=${encodeURIComponent("стабілізатор")}`, code: 28986, from: "Дивитись", bg: "#E3F4EA" },
-  { t: "Новорічні гірлянди", s: "Світлодіодні гірлянди і декор", href: `/catalog?d=home&sub=${encodeURIComponent("Гірлянди світлодіодні")}`, code: 162235, from: "Святковий декор", bg: "#FDE7EC" },
-  { t: "Шуруповерти і інструмент", s: "Подарунок, який точно знадобиться", href: "/catalog?d=tools", code: 138116, from: "До інструментів", bg: "#EDE9FE" },
+  { t: "Новорічні гірлянди", s: "Світлодіодні гірлянди і декор", href: "/catalog/home/hirliandy-svitlodiodni", code: 162235, from: "Святковий декор", bg: "#FDE7EC" },
+  { t: "Шуруповерти і інструмент", s: "Подарунок, який точно знадобиться", href: "/catalog/tools", code: 138116, from: "До інструментів", bg: "#EDE9FE" },
 ];
 
 function TrendTile({ x }: { x: Trend }) {
@@ -102,7 +102,7 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
         </div>
       </section>
       <ItemRail title="Новинки" note="Нові надходження, які вже є на складах" href="/new" list={byPhoto(fresh, 12)} />
-      <ItemRail title="Хіти продажів" note="Моделі, що є на більшості складів" href="/catalog?d=transport" list={byPhoto(hits, 12, 300)} />
+      <ItemRail title="Хіти продажів" note="Моделі, що є на більшості складів" href="/catalog/transport" list={byPhoto(hits, 12, 300)} />
     </>
   );
 }

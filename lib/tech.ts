@@ -1,3 +1,4 @@
+import { translit } from "./translit";
 import tax from "./taxonomy.json";
 import meta from "@/public/data/meta.json";
 
@@ -19,5 +20,9 @@ export const techImg = (p: string) => (p ? (p.startsWith("http") || p.startsWith
 export const techCount = (id: string) => m.counts[id] ?? 0;
 export const totalCount = Object.values(m.counts).reduce((a, b) => a + b, 0);
 export const subCount = (id: string, sub: string) => m.subs?.[id]?.[sub] ?? 0;
-export const techHref = (id: TechId, sub?: string) => `/catalog?d=${id}${sub ? `&sub=${encodeURIComponent(sub)}` : ""}`;
+/** Short, readable address of a section or a subcategory: /catalog/gen/invertorni-heneratory. */
+export const subSlug = (sub: string) => translit(sub);
+export const techHref = (id: TechId, sub?: string) => `/catalog/${id}${sub ? `/${subSlug(sub)}` : ""}`;
+/** The subcategory of a section whose slug this is (or undefined). */
+export const subBySlug = (id: TechId, slug: string) => techCat(id).subs.find((s) => subSlug(s.n) === slug)?.n;
 export const priceDate = m.updated;

@@ -58,7 +58,7 @@ export default async function Page({ params }: P) {
       if (it) permanentRedirect(itemHref(c.id, it));
     }
     // the supplier dropped the product: send people and Google to its section instead of a dead 404 page
-    if (techCats.some((c) => c.id === d)) permanentRedirect(`/catalog?d=${d}`);
+    if (techCats.some((c) => c.id === d)) permanentRedirect(techHref(d as Parameters<typeof techHref>[0]));
     notFound();
   }
   if (decodeURIComponent(slug) !== itemSlug(x.it)) permanentRedirect(itemHref(d, x.it));
