@@ -39,10 +39,20 @@ export async function CatalogSeo({ d, sub }: { d: TechId; sub?: string }) {
   const counts = new Map<string, number>();
   for (const x of all) counts.set(x.s, (counts.get(x.s) ?? 0) + 1);
   const subs = c.subs.filter((s) => counts.get(s.n) && s.n !== sub);
-  const ld = {
-    "@context": "https://schema.org", "@type": "ItemList", name,
-    itemListElement: top.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + itemHref(d, x), name: searchTitle(x.n, x.b) })),
-  };
+  const date = meta?.updated ? ` (станом на ${meta.updated})` : "";
+  // questions buyers ask before ordering; every answer is today's data or how we actually deliver and take payment
+  const faq: [string, string][] = [
+    ...(sub && lo ? [[`Скільки коштують ${name.toLowerCase()}?`, `Моделі в наявності коштують від ${fmt(lo)} до ${fmt(hi)} грн${date}. Ціни оновлюються щодня з каталогу постачальника.`] as [string, string]] : []),
+    ...(brands.length ? [[`Які бренди є в розділі «${name}»?`, `${brands.join(", ")}. Усього ${pool.length} ${models(pool.length)}, з них ${inStock.length} в наявності.`] as [string, string]] : []),
+    ["Як ви доставляєте?", "Новою Поштою по всій Україні: на відділення, у поштомат або кур'єром; також САТ. У Києві можна забрати зі складу за попередньою домовленістю."],
+    ["Як можна оплатити?", "Накладеним платежем при отриманні або безготівково за рахунком з ПДВ для ФОП і компаній."],
+    ["Чи є оптові ціни?", "Так. Зареєструйтеся як підприємець або залиште заявку: менеджер запропонує ціну під ваш обсяг і виставить рахунок."],
+  ];
+  const ld = [
+    { "@context": "https://schema.org", "@type": "ItemList", name, itemListElement: top.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + itemHref(d, x), name: searchTitle(x.n, x.b) })) },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Головна", "/"], ["Каталог", "/catalog"], [c.name, techHref(d)], ...(sub ? [[sub, techHref(d, sub)]] : [])].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + u })) },
+    { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+  ];
   return (
     <section aria-labelledby="cat-facts" className="mx-auto max-w-[1440px] px-5 pb-12 md:px-8">
       <div className="rounded-3xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] md:p-8">
@@ -66,6 +76,17 @@ export async function CatalogSeo({ d, sub }: { d: TechId; sub?: string }) {
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="mt-6">
+          <h3 className="text-[15px] font-semibold">Часті питання</h3>
+          <div className="mt-2 divide-y divide-rule-soft">
+            {faq.map(([q, a]) => (
+              <details key={q} className="group py-2.5">
+                <summary className="cursor-pointer list-none text-[14.5px] font-medium marker:hidden">{q}</summary>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-graphite">{a}</p>
+              </details>
+            ))}
+          </div>
         </div>
         {subs.length > 0 && (
           <nav aria-label={sub ? `Інші підкатегорії: ${c.name}` : `Підкатегорії: ${c.name}`} className="mt-6">
