@@ -19,6 +19,7 @@ const loadLive = <T,>(name: string): Promise<T> => {
   return p as Promise<T>;
 };
 export const catItems = (d: string) => loadLive<Item[]>(d);
+export const liveMeta = () => loadLive<{ updated?: string; counts?: Record<string, number> }>("meta");
 export const media = () => load<Record<string, { i: string[]; ch?: [string, string][] }> & { _base?: string }>("media-full.json");
 export const descs = () => load<Record<string, string>>("desc.json");
 /** For products the supplier gave no description: its short text and characteristics, the only facts the rewrite may use. */

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import CatalogClient from "./CatalogClient";
 import { catItems } from "@/lib/serverData";
 import { techCat, isTechId, techHref } from "@/lib/tech";
+import { CatalogSeo } from "@/components/CatalogSeo";
 
 const SITE = "https://www.diyatorg.com";
 const models = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "модель" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "моделі" : "моделей");
@@ -40,5 +41,5 @@ export default async function Page({ searchParams }: P) {
   const { d, sub } = await searchParams;
   if (d && sub && MOVED[sub]) permanentRedirect(`/catalog?d=${d}&sub=${encodeURIComponent(MOVED[sub])}`);
   if (d && sub && MOVED_SECTION[`${d}|${sub}`]) permanentRedirect(`/catalog?d=${MOVED_SECTION[`${d}|${sub}`]}&sub=${encodeURIComponent(sub)}`);
-  return <CatalogClient />;
+  return <CatalogClient seo={d && isTechId(d) ? <CatalogSeo d={d} sub={sub || undefined} /> : undefined} />;
 }

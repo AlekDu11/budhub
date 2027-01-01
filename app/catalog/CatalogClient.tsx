@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -207,11 +207,12 @@ function Catalog() {
   );
 }
 
-export default function CatalogClient() {
+export default function CatalogClient({ seo }: { seo?: ReactNode }) {
   return (
     <>
       <Header />
       <Suspense fallback={<main className="min-h-[100svh]" aria-busy="true" />}><Catalog /></Suspense>
+      {seo}
       <Footer />
     </>
   );

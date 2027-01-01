@@ -8,12 +8,15 @@ import { BlogCard } from "@/components/BlogCard";
 import { CallButton } from "@/components/CallButton";
 import { Md, mdHeadings, slugId } from "@/components/Md";
 import { POSTS, postBy, readMin, postDate } from "@/lib/blog";
+import { ArticleShop } from "@/components/ArticleShop";
 const BRAND = "DIYA TORG";
 
 type P = { params: Promise<{ slug: string }> };
 const SITE = "https://www.diyatorg.com";
 
 export const dynamicParams = false;
+// the shelf of products under each article follows the daily price import
+export const revalidate = 21600;
 export function generateStaticParams() { return POSTS.map((p) => ({ slug: p.slug })); }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -51,6 +54,7 @@ export default async function Page({ params }: P) {
               <Image src={p.cover} alt={p.title} fill priority sizes="(min-width:1024px) 760px, 100vw" className="object-contain p-8" />
             </div>
             <div className="mt-6"><Md src={p.body} /></div>
+            <ArticleShop slug={p.slug} />
           </article>
           <aside className="hidden lg:block">
             <div className="sticky top-24 space-y-4">
