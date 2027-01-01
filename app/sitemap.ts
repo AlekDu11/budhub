@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { subFacets, facetHref } from "@/lib/server/facetData";
 import { techCats, techHref } from "@/lib/tech";
 import { catItems } from "@/lib/serverData";
 import { itemHref } from "@/lib/seo";
@@ -21,7 +22,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const main = [u("/", 1), u("/catalog", 0.9), u("/pidbir-generatora", 0.8), u("/new", 0.7), u("/promo", 0.7)];
   const cats = techCats.flatMap((c) => [u(techHref(c.id), 0.9), ...c.subs.map((s) => u(techHref(c.id, s.n).replace(/&/g, "&amp;"), 0.8))]);
   const items = (await Promise.all(techCats.map(async (c) => ((await catItems(c.id)) ?? []).map((it) => u(itemHref(c.id, it), it.q > 0 ? 0.7 : 0.4))))).flat();
+  // landing pages for the ways people search inside a subcategory (brand, power, engine size…)
+  const facets = (await Promise.all(techCats.flatMap((c) => c.subs.map(async (s) => ((await subFacets(c.id, s.n).catch(() => null))?.facets ?? []).map((f) => u(facetHref(c.id, s.n, f), 0.7)))))).flat();
   const blog = [u("/blog", 0.6), ...POSTS.map((p) => u(`/blog/${p.slug}`, 0.6, new Date(p.date)))];
   const info = ["/delivery", "/returns", "/service", "/contacts", "/about", ...(legalReady() ? ["/offer", "/privacy"] : [])].map((p) => u(p, 0.3, INFO_DATE));
-  return [...main, ...cats, ...items, ...blog, ...info];
+  return [...main, ...cats, ...facets, ...items, ...blog, ...info];
 }

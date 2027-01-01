@@ -4,6 +4,8 @@ import { techCat, techHref, type TechId } from "@/lib/tech";
 import { itemHref } from "@/lib/seo";
 import { searchTitle } from "@/lib/title";
 import { CAT_TEXTS } from "@/lib/catTexts";
+import { subFacets, facetHref } from "@/lib/server/facetData";
+import { facetName } from "@/lib/facets";
 
 const SITE = "https://www.diyatorg.com";
 const fmt = (n: number) => n.toLocaleString("uk-UA").replace(/\s/g, "\u00a0");
@@ -40,6 +42,7 @@ export async function CatalogSeo({ d, sub }: { d: TechId; sub?: string }) {
   const counts = new Map<string, number>();
   for (const x of all) counts.set(x.s, (counts.get(x.s) ?? 0) + 1);
   const subs = c.subs.filter((s) => counts.get(s.n) && s.n !== sub);
+  const facets = sub ? (await subFacets(d, sub).catch(() => null))?.facets ?? [] : [];
   const date = meta?.updated ? ` (станом на ${meta.updated})` : "";
   // questions buyers ask before ordering; every answer is today's data or how we actually deliver and take payment
   const faq: [string, string][] = [
@@ -83,6 +86,12 @@ export async function CatalogSeo({ d, sub }: { d: TechId; sub?: string }) {
             </tbody>
           </table>
         </div>
+        {facets.length > 0 && (
+          <nav aria-label={`Підбірки: ${name}`} className="mt-6">
+            <h3 className="text-[15px] font-semibold">Підбірки</h3>
+            <ul className="mt-2 flex flex-wrap gap-2">{facets.map((f) => <li key={f.slug}><Link href={facetHref(d, sub!, f)} className="inline-flex rounded-full bg-paper px-3 py-1.5 text-[13.5px] hover:text-temper">{facetName(name, f)}</Link></li>)}</ul>
+          </nav>
+        )}
         <div className="mt-6">
           <h3 className="text-[15px] font-semibold">Часті питання</h3>
           <div className="mt-2 divide-y divide-rule-soft">
