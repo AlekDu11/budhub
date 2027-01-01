@@ -13,8 +13,8 @@ import { COMPANY, hasPhone, phoneText } from "@/lib/company";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.diyatorg.com"),
-  title: "DIYA TORG — техніка, інструмент і товари для дому з доставкою по Україні",
-  description: "Інтернет-магазин DIYA TORG: понад 16 000 товарів — генератори, садова й агротехніка, мото і вело, інструмент, сантехніка, побутова техніка, посуд. Ціни оновлюються щодня, доставка по Україні, оптові ціни для підприємців.",
+  title: "DIYA TORG: техніка, інструмент і товари для дому в Україні",
+  description: "Генератори, мотоблоки, мото і вело, інструмент, техніка для дому: 16 000+ товарів з наявності. Ціни щодня, доставка Новою Поштою, опт.",
   openGraph: { siteName: "DIYA TORG", locale: "uk_UA", type: "website" },
   // ChatGPT Business Hub: confirms we own the site
   other: { "business-profile-verification": "jIXAsUceHH-3G0z3ymoXTOe3FUpTGCc0TZO8cg2Qbbs" },

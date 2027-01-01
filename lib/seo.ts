@@ -54,5 +54,10 @@ export function describe(it: SeoItem, catName: string, catId: string) {
     ["Яка гарантія?", "Гарантія виробника. Обмін і повернення — згідно із законом про захист прав споживачів."],
     ["Чи можна купити оптом?", "Так. Для підприємців знижка після консультації з менеджером, рахунок з ПДВ."],
   ];
-  return { name, lead, extra, why, faq, title: it.p ? `${name} — купити за ${fmt(it.p)} грн | DIYA TORG` : `${name} — купити, ціна за запитом | DIYA TORG`, meta: `${name}: ${it.p ? `ціна ${fmt(it.p)} грн` : "ціна за запитом"}${it.q > 0 ? ", є в наявності" : ""}. ${sub}, ${it.b}. Доставка Новою Поштою по Україні, гарантія, рахунок з ПДВ для бізнесу.` };
+  const t0 = it.p ? `${name} — купити за ${fmt(it.p)} грн` : `${name} — купити, ціна за запитом`;
+  const m0 = `${name}: ${it.p ? `ціна ${fmt(it.p)} грн` : "ціна за запитом"}${it.q > 0 ? ", є в наявності" : ""}. ${sub}, ${it.b}.`;
+  // search engines cut titles past ~70 characters and descriptions past ~160: the shop name and the extras go first
+  const title = t0.length + 12 <= 70 ? `${t0} | DIYA TORG` : t0;
+  const tail = [" Доставка Новою Поштою по Україні, гарантія, рахунок з ПДВ для бізнесу.", " Доставка Новою Поштою по Україні.", ""].find((x) => (m0 + x).length <= 160) ?? "";
+  return { name, lead, extra, why, faq, title, meta: m0 + tail };
 }
