@@ -66,7 +66,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
           {depts.map((x) => (
             <button key={x.id} role="tab" aria-selected={dept === x.id} onMouseEnter={() => setDept(x.id)} onFocus={() => setDept(x.id)} onClick={() => setDept(x.id)}
               className={`-mb-px flex flex-none items-center gap-2 border-b-[3px] px-4 py-3.5 text-[16px] font-semibold ${dept === x.id ? "border-temper text-temper" : "border-transparent text-graphite hover:text-ink"}`}>
-              <DirIcon id={(x.id === "tech" ? "tools" : x.id) as "agro"} className="h-5 w-5" />{x.name}
+              <DirIcon id={(x.id === "tech" ? "tools" : x.id) as "agro"} className="h-5 w-5" /><T>{x.name}</T>
               {x.note ? <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[11.5px] font-semibold text-leaf">{x.note}</span> : <span className="tnum text-[12.5px] font-normal text-mist">{techCats.reduce((a, t) => a + techCount(t.id), 0)}</span>}
             </button>
           ))}
@@ -79,7 +79,7 @@ function MegaMenu({ onClose }: { onClose: () => void }) {
               <div className={`flex items-center ${i === active ? "lg:bg-card" : ""}`}>
                 <Link href={x.href} onClick={onClose} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} className={`flex flex-1 items-center gap-3.5 px-5 py-3 text-[15.5px] font-semibold md:px-7 ${i === active ? "lg:text-temper" : ""}`}>
                   <span className={`grid h-11 w-11 flex-none place-items-center overflow-hidden rounded-xl bg-white shadow-[inset_0_0_0_1px_var(--color-rule-soft)] ${i === active ? "ring-2 ring-temper" : ""}`}>{x.tech && cover(x.id) ? <img src={cover(x.id)} alt="" className="h-full w-full object-contain p-1" /> : <DirIcon id={x.id as "agro"} className="text-ink" />}</span>
-                  <span className="leading-tight">{x.name}{x.tech && <span className="tnum block text-[12px] font-normal text-mist">{techCount(x.id)} товарів</span>}</span>
+                  <span className="leading-tight"><T>{x.name}</T>{x.tech && <span className="tnum block text-[12px] font-normal text-mist">{techCount(x.id)} <T>товарів</T></span>}</span>
                 </Link>
                 <button onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} aria-label={`Підкатегорії: ${x.name}`} className="mr-3 grid h-10 w-10 place-items-center rounded-full hover:bg-rule-soft lg:hidden">
                   <Ico d={open === i ? I.minus : I.plus} />

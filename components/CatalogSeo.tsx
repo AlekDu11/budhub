@@ -1,6 +1,7 @@
 import Link from "@/components/L";
 import type { Lang } from "@/lib/lang";
 import { RU } from "@/lib/ru";
+import { ruSection } from "@/lib/server/ruTr";
 import { catItems, liveMeta } from "@/lib/serverData";
 import { techCat, techHref, type TechId } from "@/lib/tech";
 import { itemHref } from "@/lib/seo";
@@ -22,6 +23,8 @@ export async function CatalogSeo({ d, sub, lang = "uk" }: { d: TechId; sub?: str
   const c = techCat(d);
   const r = lang === "ru";
   const tr = (uk: string) => (r ? RU[uk] ?? uk : uk);
+  const ruN = r ? (await ruSection(d).catch(() => null)) ?? {} : {};
+  const title = (x: { c: number; n: string; b: string }) => ruN[String(x.c)]?.[0] || searchTitle(x.n, x.b);
   const mdl = (n: number) => (r ? (n % 10 === 1 && n % 100 !== 11 ? "модель" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "модели" : "моделей") : models(n));
   const all = (await catItems(d).catch(() => null)) ?? [];
   if (!all.length) return null;
@@ -65,7 +68,7 @@ export async function CatalogSeo({ d, sub, lang = "uk" }: { d: TechId; sub?: str
     ["Чи є оптові ціни?", "Так. Зареєструйтеся як підприємець або залиште заявку: менеджер запропонує ціну під ваш обсяг і виставить рахунок."],
   ];
   const ld = [
-    { "@context": "https://schema.org", "@type": "ItemList", name, itemListElement: top.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + itemHref(d, x), name: searchTitle(x.n, x.b) })) },
+    { "@context": "https://schema.org", "@type": "ItemList", name, itemListElement: top.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + itemHref(d, x), name: title(x) })) },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [[tr("Головна"), r ? "/ru" : "/"], [tr("Каталог"), "/catalog"], [cName, techHref(d)], ...(sub ? [[name, techHref(d, sub)]] : [])].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + (r && u !== "/ru" ? "/ru" + u : u) })) },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
@@ -96,7 +99,7 @@ export async function CatalogSeo({ d, sub, lang = "uk" }: { d: TechId; sub?: str
             <tbody>
               {top.map((x) => (
                 <tr key={x.c} className="border-b border-rule-soft last:border-0">
-                  <td className="py-2 pr-3"><Link href={itemHref(d, x)} className="hover:text-temper">{searchTitle(x.n, x.b)}</Link><span className={`block text-[12.5px] sm:hidden ${x.q > 0 ? "text-ok" : "text-warn"}`}>{tr(x.q > 0 ? "є в наявності" : "під замовлення")}</span></td>
+                  <td className="py-2 pr-3"><Link href={itemHref(d, x)} className="hover:text-temper">{title(x)}</Link><span className={`block text-[12.5px] sm:hidden ${x.q > 0 ? "text-ok" : "text-warn"}`}>{tr(x.q > 0 ? "є в наявності" : "під замовлення")}</span></td>
                   <td className="tnum whitespace-nowrap py-2 pr-3 text-right align-top font-semibold sm:pr-3">{fmt(x.sp || x.p)}</td>
                   <td className={`hidden py-2 text-right sm:table-cell ${x.q > 0 ? "text-ok" : "text-warn"}`}>{tr(x.q > 0 ? "є в наявності" : "під замовлення")}</td>
                 </tr>

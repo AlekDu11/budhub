@@ -105,7 +105,7 @@ function CatTiles() {
         return (
           <Link key={id} href={techHref(id)} className="group flex aspect-[4/5] flex-col overflow-hidden rounded-[16px] p-2.5 md:aspect-[5/4] md:rounded-[22px] lg:aspect-square md:p-4" style={{ background: bg }}>
             <span className="font-display text-[13px] font-semibold leading-tight text-ink md:text-[17px]"><T>{c.short}</T></span>
-            <span className="tnum mt-0.5 text-[11.5px] text-graphite md:text-[12.5px]">{techCount(id)} товарів</span>
+            <span className="tnum mt-0.5 text-[11.5px] text-graphite md:text-[12.5px]">{techCount(id)} <T>товарів</T></span>
             <span className="mt-1.5 grid min-h-0 flex-1 place-items-center md:place-items-end">
               {md ? <img src={url(md.i[0])} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110" /> : <DirIcon id={id} className="h-12 w-12 text-temper/50" />}
             </span>

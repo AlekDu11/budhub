@@ -4,6 +4,7 @@ import { PhoneField, validPhone } from "./LeadForm";
 import { useAuth } from "./auth";
 import { track } from "./GoogleAnalytics";
 import { fmt } from "@/lib/data";
+import { T } from "@/components/T";
 
 type Line = { c: string; name: string; price: number; qty: number; img?: string };
 
@@ -66,18 +67,18 @@ export function QuickOrder() {
         </div>
         {done ? (
           <>
-            <p className="mt-4 text-[16px] leading-relaxed text-graphite">{done > 0 ? <>Номер замовлення <b className="tnum text-ink">№{done}</b>. </> : null}Менеджер зателефонує на <span className="tnum">{phone}</span>, підтвердить наявність і узгодить доставку та оплату.</p>
-            <button onClick={() => setLine(null)} className="mt-5 h-12 w-full rounded-xl bg-ink text-[16px] font-semibold text-white">Добре</button>
+            <p className="mt-4 text-[16px] leading-relaxed text-graphite">{done > 0 ? <><T>Номер замовлення</T> <b className="tnum text-ink">№{done}</b>. </> : null}Менеджер зателефонує на <span className="tnum">{phone}</span><T>, підтвердить наявність і узгодить доставку та оплату.</T></p>
+            <button onClick={() => setLine(null)} className="mt-5 h-12 w-full rounded-xl bg-ink text-[16px] font-semibold text-white"><T>Добре</T></button>
           </>
         ) : (
           <form noValidate className="mt-5 space-y-4" onSubmit={submit}>
             <div>
-              <label htmlFor="qo-name" className="text-[14px] font-medium">Як до вас звертатися</label>
+              <label htmlFor="qo-name" className="text-[14px] font-medium"><T>Як до вас звертатися</T></label>
               <input id="qo-name" value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} autoComplete="name" className="mt-2 w-full rounded-xl border border-rule px-4 py-3.5 text-[16px] outline-none focus:border-ink" />
             </div>
             <PhoneField id="qo-phone" value={phone} onChange={(v) => { setPhone(v); setErr(""); }} error={err} />
             <button disabled={busy} className="w-full rounded-xl bg-temper py-4 text-[16px] font-semibold text-white hover:bg-temper-deep disabled:opacity-60">{busy ? "Оформлюємо…" : "Замовити"}</button>
-            <p className="text-center text-[12.5px] text-mist">Без кошика і форм: доставку й оплату менеджер узгодить телефоном.</p>
+            <p className="text-center text-[12.5px] text-mist"><T>Без кошика і форм: доставку й оплату менеджер узгодить телефоном.</T></p>
           </form>
         )}
       </div>

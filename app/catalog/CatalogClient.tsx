@@ -15,7 +15,7 @@ import { RealCatalog, CatCard } from "@/components/RealCatalog";
 import { techCats, techCat, isTechId, techHref, techCount, totalCount } from "@/lib/tech";
 import { fmt as fmtN } from "@/lib/data";
 import { P } from "@/lib/photos";
-import { T } from "@/components/T";
+import { T, useT } from "@/components/T";
 
 type Sort = "pop" | "cheap" | "dear" | "sale";
 
@@ -67,6 +67,7 @@ function Table({ list }: { list: Product[] }) {
 }
 
 function Catalog({ pd, psub }: { pd?: string; psub?: string }) {
+  const t = useT();
   const sp = useSearchParams();
   const router = useRouter();
   const { user } = useAuth();
@@ -112,7 +113,7 @@ function Catalog({ pd, psub }: { pd?: string; psub?: string }) {
     <main className="mx-auto max-w-[1280px] px-4 pt-4 md:px-8 md:pt-6">
       <nav className="text-[13px] md:text-[14px] text-graphite"><Link href="/" className="hover:text-ink"><T>Головна</T></Link> <T>/ Каталог</T></nav>
       <h1 className="mt-4 font-display text-[clamp(30px,3.4vw,46px)] font-semibold tracking-[-0.03em]"><T>Каталог товарів</T></h1>
-      <p className="tnum mt-2 text-[16px] text-graphite">{fmtN(totalCount)} товарів у {techCats.length} розділах</p>
+      <p className="tnum mt-2 text-[16px] text-graphite">{fmtN(totalCount)} <T>товарів у</T> {techCats.length} <T>розділах</T></p>
       <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3 lg:grid-cols-4 xl:grid-cols-5">
         {techCats.map((c) => <CatCard key={c.id} id={c.id} name={c.name} count={techCount(c.id)} href={techHref(c.id)} />)}
       </div>
@@ -127,7 +128,7 @@ function Catalog({ pd, psub }: { pd?: string; psub?: string }) {
         <Image src={ph(heroImg ?? "1697698532634-ea59b636ccea", 1600)} alt="" fill priority sizes="1280px" className="-z-10 object-cover opacity-45" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(14,17,22,.9),rgba(14,17,22,.2))]" />
         <h1 className="font-display text-[clamp(30px,3.6vw,46px)] font-semibold leading-none tracking-[-0.03em]"><T>{title}</T></h1>
-        <p className="mt-3 max-w-[56ch] text-[16px] text-white/80">{tech ? `${tech.subs.map((x) => x.n.toLowerCase()).slice(0, 6).join(", ")} — з наявності, ціни щодня.` : dir ? dir.text : "Шість напрямків в одному кошику: метал, фасади, будматеріали, агро, мото і вело."}</p>
+        <p className="mt-3 max-w-[56ch] text-[16px] text-white/80">{tech ? `${tech.subs.map((x) => t(x.n).toLowerCase()).slice(0, 6).join(", ")} — ${t("з наявності, ціни щодня.")}` : dir ? t(dir.text) : t("Шість напрямків в одному кошику: метал, фасади, будматеріали, агро, мото і вело.")}</p>
         {tech?.id === "gen" && <Link href="/pidbir-generatora" className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-[15px] font-semibold text-ink hover:bg-white/90"><T>Не знаєте, яка потужність потрібна? Підбір за 30 секунд →</T></Link>}
       </div>
 
@@ -182,7 +183,7 @@ function Catalog({ pd, psub }: { pd?: string; psub?: string }) {
 
         <section>
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <span className="tnum text-[14px] text-graphite">{list.length} товарів</span>
+            <span className="tnum text-[14px] text-graphite">{list.length} <T>товарів</T></span>
             <label htmlFor="sort" className="ml-auto text-[14px] text-graphite"><T>Сортування</T></label>
             <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 rounded-xl border border-rule bg-card px-3 text-[14px]">
               <option value="pop"><T>Популярні</T></option><option value="cheap"><T>Спочатку дешевші</T></option><option value="dear"><T>Спочатку дорожчі</T></option><option value="sale"><T>Найбільша знижка</T></option>

@@ -2,6 +2,7 @@ import Link from "@/components/L";
 import { inLang, type Lang } from "@/lib/lang";
 import { langAlternates } from "@/lib/catalogMeta";
 import { RU } from "@/lib/ru";
+import { ruSection } from "@/lib/server/ruTr";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Header } from "@/components/Header";
@@ -55,6 +56,8 @@ export async function FacetPageImpl(p: FacetProps, lang: Lang = "uk") {
   const ru = lang === "ru";
   const tr = (uk: string) => (ru ? RU[uk] ?? uk : uk);
   const name = tr(name0);
+  const ruN = ru ? (await ruSection(d).catch(() => null)) ?? {} : {};
+  const title = (x: { c: number; n: string; b: string }) => ruN[String(x.c)]?.[0] || searchTitle(x.n, x.b);
   const meta = await liveMeta().catch(() => null);
   const h1 = facetName(name, f, lang);
   const sorted = [...list].sort((a, b) => Number(b.q > 0) - Number(a.q > 0) || (a.sp || a.p) - (b.sp || b.p));
@@ -67,7 +70,7 @@ export async function FacetPageImpl(p: FacetProps, lang: Lang = "uk") {
   const sub = name0;
   const ld = [
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [[tr("Головна"), "/"], [tr("Каталог"), "/catalog"], [tr(c.name), techHref(d)], [name, techHref(d, sub)], [h1, facetHref(d, sub, f)]].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + (ru ? (u === "/" ? "/ru" : "/ru" + u) : u) })) },
-    { "@context": "https://schema.org", "@type": "ItemList", name: h1, itemListElement: sorted.slice(0, 48).map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + itemHref(d, x), name: searchTitle(x.n, x.b) })) },
+    { "@context": "https://schema.org", "@type": "ItemList", name: h1, itemListElement: sorted.slice(0, 48).map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + itemHref(d, x), name: title(x) })) },
   ];
   return (
     <>
@@ -87,8 +90,8 @@ export async function FacetPageImpl(p: FacetProps, lang: Lang = "uk") {
             return (
               <li key={x.c}>
                 <Link href={itemHref(d, x)} className="flex h-full flex-col rounded-[20px] bg-card p-3 shadow-[inset_0_0_0_1px_var(--color-rule)] hover:shadow-[inset_0_0_0_1px_var(--color-graphite)] md:p-4">
-                  <span className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-white">{im ? <img src={im} alt={searchTitle(x.n, x.b)} loading="lazy" className="h-full w-full object-contain p-2" /> : null}</span>
-                  <span className="mt-3 line-clamp-3 text-[14px] font-medium leading-snug">{searchTitle(x.n, x.b)}</span>
+                  <span className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-white">{im ? <img src={im} alt={title(x)} loading="lazy" className="h-full w-full object-contain p-2" /> : null}</span>
+                  <span className="mt-3 line-clamp-3 text-[14px] font-medium leading-snug">{title(x)}</span>
                   <span className="mt-auto pt-2">
                     <span className="tnum block text-[16px] font-semibold">{x.p ? `${fmt(x.sp || x.p)} грн` : tr("Ціна за запитом")}</span>
                     <span className={`text-[12.5px] ${x.q > 0 ? "text-ok" : "text-warn"}`}>{tr(x.q > 0 ? "є в наявності" : "під замовлення")}</span>

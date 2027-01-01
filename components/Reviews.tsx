@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useAuth } from "./auth";
+import { T } from "@/components/T";
 
 export type ReviewData = { list: { name: string; rating: number; text: string; at: number; verified?: boolean }[]; avg: number; count: number };
 
@@ -42,12 +43,12 @@ export function Reviews({ d, c, initial }: { d: string; c: number; initial: Revi
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 id="reviews" className="scroll-mt-36 font-display text-[22px] font-semibold">Відгуки покупців</h2>
+        <h2 id="reviews" className="scroll-mt-36 font-display text-[22px] font-semibold"><T>Відгуки покупців</T></h2>
         {data.count > 0 && <span className="flex items-center gap-2 text-[15px]"><Stars value={data.avg} /><b className="tnum">{data.avg.toFixed(1)}</b><span className="text-graphite">· {reviewsLabel(data.count)}</span></span>}
       </div>
 
-      {data.count === 0 && !done && <p className="mt-3 text-[15px] text-graphite">Відгуків ще немає. Будьте першим — розкажіть, як вам цей товар.</p>}
-      {done && <p className="mt-3 rounded-xl bg-leaf-soft px-4 py-3 text-[15px] text-leaf">Дякуємо! Ваш відгук опубліковано.</p>}
+      {data.count === 0 && !done && <p className="mt-3 text-[15px] text-graphite"><T>Відгуків ще немає. Будьте першим — розкажіть, як вам цей товар.</T></p>}
+      {done && <p className="mt-3 rounded-xl bg-leaf-soft px-4 py-3 text-[15px] text-leaf"><T>Дякуємо! Ваш відгук опубліковано.</T></p>}
 
       {data.list.length > 0 && (
         <ul className="mt-4 space-y-3">
@@ -56,7 +57,7 @@ export function Reviews({ d, c, initial }: { d: string; c: number; initial: Revi
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <b className="text-[15px]">{r.name}</b>
                 <Stars value={r.rating} size={16} />
-                {r.verified && <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[12px] font-semibold text-leaf">Купив у нас</span>}
+                {r.verified && <span className="rounded-full bg-leaf-soft px-2 py-0.5 text-[12px] font-semibold text-leaf"><T>Купив у нас</T></span>}
                 <span className="ml-auto text-[13px] text-mist">{new Date(r.at).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })}</span>
               </div>
               <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{r.text}</p>
@@ -66,13 +67,13 @@ export function Reviews({ d, c, initial }: { d: string; c: number; initial: Revi
       )}
 
       {!open && !done && (user
-        ? <button onClick={() => setOpen(true)} className="mt-4 h-11 rounded-xl border-2 border-ink px-5 text-[15px] font-semibold hover:bg-paper">Залишити відгук</button>
-        : <p className="mt-4 text-[14.5px] text-graphite"><a href="/register" className="font-semibold text-temper hover:underline">Зареєструйтесь або увійдіть</a>, щоб залишити відгук.</p>)}
+        ? <button onClick={() => setOpen(true)} className="mt-4 h-11 rounded-xl border-2 border-ink px-5 text-[15px] font-semibold hover:bg-paper"><T>Залишити відгук</T></button>
+        : <p className="mt-4 text-[14.5px] text-graphite"><a href="/register" className="font-semibold text-temper hover:underline"><T>Зареєструйтесь або увійдіть</T></a><T>, щоб залишити відгук.</T></p>)}
       {open && (
         <form onSubmit={submit} noValidate className="mt-4 max-w-[640px] space-y-3 rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)]">
           <p className="text-[14px] text-graphite">Відгук буде підписано ім'ям з вашого профілю: {user?.name || "Покупець"}.</p>
           <fieldset>
-            <legend className="text-[14px] font-medium">Ваша оцінка</legend>
+            <legend className="text-[14px] font-medium"><T>Ваша оцінка</T></legend>
             <div className="mt-1 flex" onMouseLeave={() => setHover(0)}>
               {[1, 2, 3, 4, 5].map((i) => (
                 <button key={i} type="button" onClick={() => { setRating(i); setErr(""); }} onMouseEnter={() => setHover(i)} aria-label={`${i} з 5`} aria-pressed={rating === i} className="grid h-11 w-11 place-items-center">
@@ -81,13 +82,13 @@ export function Reviews({ d, c, initial }: { d: string; c: number; initial: Revi
               ))}
             </div>
           </fieldset>
-          <label className="block text-[14px] font-medium">Відгук
+          <label className="block text-[14px] font-medium"><T>Відгук</T>
             <textarea value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} rows={4} maxLength={2000} placeholder="Що сподобалось, що ні, як працює в справі" className="mt-1 w-full rounded-xl border border-rule bg-card px-3.5 py-2.5 text-[15px] outline-none focus:border-ink" />
           </label>
           {err && <p role="alert" className="text-[14px] text-[#B42318]">{err}</p>}
           <div className="flex gap-2">
             <button disabled={busy} className="h-11 rounded-xl bg-temper px-6 text-[15px] font-semibold text-white hover:bg-temper-deep disabled:opacity-60">{busy ? "Надсилаємо…" : "Опублікувати"}</button>
-            <button type="button" onClick={() => setOpen(false)} className="h-11 rounded-xl px-4 text-[15px] text-graphite hover:text-ink">Скасувати</button>
+            <button type="button" onClick={() => setOpen(false)} className="h-11 rounded-xl px-4 text-[15px] text-graphite hover:text-ink"><T>Скасувати</T></button>
           </div>
         </form>
       )}

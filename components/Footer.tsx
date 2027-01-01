@@ -17,11 +17,11 @@ export function Footer() {
         </div>
         <nav className="text-[15px] leading-8" aria-label="Каталог">
           <div className="mb-1 font-semibold text-white"><T>Каталог</T></div>
-          {techCats.map((c) => <Link key={c.id} href={techHref(c.id)} className="block hover:text-white">{c.name}</Link>)}
+          {techCats.map((c) => <Link key={c.id} href={techHref(c.id)} className="block hover:text-white"><T>{c.name}</T></Link>)}
         </nav>
         <nav className="text-[15px] leading-8" aria-label="Покупцям">
           <div className="mb-1 font-semibold text-white"><T>Покупцям</T></div>
-          {info.map(([h, t]) => <Link key={h} href={h} className="block hover:text-white">{t}</Link>)}
+          {info.map(([h, t]) => <Link key={h} href={h} className="block hover:text-white"><T>{t}</T></Link>)}
         </nav>
         <div>
           <div className="mb-2 text-[15px] font-semibold text-white"><T>Контакти</T></div>
@@ -41,11 +41,11 @@ export function Footer() {
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H7.9v3h2.6V21h3z" /></svg>
             </a>
           </div>
-          {COMPANY.legalName && <p className="mt-4 text-[12.5px] leading-relaxed text-white/60">{COMPANY.legalName}{COMPANY.edrpou ? `, ЄДРПОУ ${COMPANY.edrpou}` : ""}{COMPANY.legalAddress && <><br />{COMPANY.legalAddress}</>}</p>}
+          {COMPANY.legalName && <p className="mt-4 text-[12.5px] leading-relaxed text-white/60">{COMPANY.legalName}{COMPANY.edrpou ? <>, <T>ЄДРПОУ</T> {COMPANY.edrpou}</> : ""}{COMPANY.legalAddress && <><br /><T>{COMPANY.legalAddress}</T></>}</p>}
         </div>
       </div>
       <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 border-t border-white/10 px-5 py-5 text-[13px] md:px-8">
-        <span>© 2026–{new Date().getFullYear()} DIYA TORG. Усі права захищено.</span>
+        <span>© 2026–{new Date().getFullYear()} DIYA TORG. <T>Усі права захищено.</T></span>
         {legalReady() && <span className="flex flex-wrap gap-4"><Link href="/offer" className="hover:text-white"><T>Публічна оферта</T></Link><Link href="/privacy" className="hover:text-white"><T>Політика конфіденційності</T></Link></span>}
       </div>
     </footer>

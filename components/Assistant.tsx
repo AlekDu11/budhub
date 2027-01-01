@@ -1,11 +1,12 @@
 "use client";
 import { itemHref } from "@/lib/seo";
-import Link from "next/link";
+import Link from "@/components/L";
 import { useEffect, useRef, useState } from "react";
 import { fmt } from "@/lib/data";
 import { openCallback } from "@/lib/leadStore";
 import { useSearchIndex, searchHits, type Hit } from "./Search";
 import { Ico, I } from "./Icons";
+import { T } from "@/components/T";
 
 type Msg = { me?: boolean; text: string; hits?: Hit[]; more?: string };
 
@@ -86,14 +87,14 @@ export function Assistant() {
         <div role="dialog" aria-label="Особистий помічник" className="flex h-[min(600px,calc(100vh-120px))] w-[min(380px,calc(100vw-40px))] flex-col overflow-hidden rounded-[24px] bg-card shadow-[0_30px_70px_-15px_rgba(14,17,22,.45)] ring-1 ring-rule">
           <div className="flex items-center gap-3 bg-ink px-4 py-3.5 text-white">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-[linear-gradient(135deg,#2343C4,#17784A)]"><Ico d={I.sparkle} className="h-5 w-5" /></span>
-            <span className="flex-1 leading-tight"><span className="block text-[15px] font-semibold">Ваш особистий помічник</span><span className="flex items-center gap-1.5 text-[12.5px] text-white/65"><span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />допоможе підібрати і заощадити · 24/7</span></span>
+            <span className="flex-1 leading-tight"><span className="block text-[15px] font-semibold"><T>Ваш особистий помічник</T></span><span className="flex items-center gap-1.5 text-[12.5px] text-white/65"><span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" /><T>допоможе підібрати і заощадити · 24/7</T></span></span>
             <button onClick={() => setOpen(false)} aria-label="Закрити чат" className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10"><Ico d={I.close} className="h-4 w-4" /></button>
           </div>
           <div className="flex-1 space-y-3 overflow-y-auto bg-paper p-4" aria-live="polite">
             {msgs.map((m, i) => (
               <div key={i} className={m.me ? "flex justify-end" : ""}>
                 <div className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[14.5px] leading-relaxed ${m.me ? "rounded-br-md bg-temper text-white" : "rounded-bl-md bg-card shadow-[inset_0_0_0_1px_var(--color-rule-soft)]"}`}>
-                  {m.text}
+                  <T>{m.text}</T>
                   {m.hits && (
                     <ul className="mt-2.5 space-y-1.5">
                       {m.hits.map((h) => (
@@ -106,7 +107,7 @@ export function Assistant() {
                       ))}
                     </ul>
                   )}
-                  {m.more && <Link href={`/search?q=${encodeURIComponent(m.more)}`} onClick={() => setOpen(false)} className="mt-2 inline-block text-[13.5px] font-semibold text-temper hover:underline">Усі варіанти</Link>}
+                  {m.more && <Link href={`/search?q=${encodeURIComponent(m.more)}`} onClick={() => setOpen(false)} className="mt-2 inline-block text-[13.5px] font-semibold text-temper hover:underline"><T>Усі варіанти</T></Link>}
                 </div>
               </div>
             ))}
@@ -119,19 +120,19 @@ export function Assistant() {
             <div ref={end} />
           </div>
           <form onSubmit={(e) => { e.preventDefault(); ask(q); }} className="flex items-center gap-2 border-t border-rule bg-card p-3">
-            <label htmlFor="ai-q" className="sr-only">Ваше питання</label>
+            <label htmlFor="ai-q" className="sr-only"><T>Ваше питання</T></label>
             <input id="ai-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Напишіть питання…" autoComplete="off" className="h-11 min-w-0 flex-1 rounded-xl bg-paper px-3.5 text-[15px] outline-none focus:ring-2 focus:ring-temper/30" />
             <button aria-label="Надіслати" className="grid h-11 w-11 place-items-center rounded-xl bg-temper text-white hover:bg-temper-deep"><Ico d={I.send} /></button>
           </form>
           <div className="flex items-center justify-between gap-2 border-t border-rule-soft bg-card px-3 py-2 text-[12.5px]">
-            <button onClick={() => openCallback("Питання з чату консультанта")} className="font-semibold text-graphite hover:text-ink">Замовити дзвінок</button>
-            <a href="#" className="font-semibold text-[#229ED9]">Написати в Telegram</a>
+            <button onClick={() => openCallback("Питання з чату консультанта")} className="font-semibold text-graphite hover:text-ink"><T>Замовити дзвінок</T></button>
+            <a href="#" className="font-semibold text-[#229ED9]"><T>Написати в Telegram</T></a>
           </div>
         </div>
       )}
       <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Особистий помічник: допоможе підібрати товар і заощадити" className="max-md:hidden flex h-14 items-center gap-2.5 rounded-full bg-[linear-gradient(135deg,#2343C4,#18308F)] pl-2 pr-5 text-[15px] font-semibold text-white shadow-[0_12px_32px_-8px_rgba(35,67,196,.6)] hover:brightness-110">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-white/15"><Ico d={open ? I.close : I.sparkle} /></span>
-        {open ? "Закрити" : <span className="text-left leading-tight"><span className="block">Особистий помічник</span><span className="block text-[11.5px] font-medium text-white/75">підбере і допоможе заощадити</span></span>}
+        {open ? <T>Закрити</T> : <span className="text-left leading-tight"><span className="block"><T>Особистий помічник</T></span><span className="block text-[11.5px] font-medium text-white/75"><T>підбере і допоможе заощадити</T></span></span>}
       </button>
     </div>
   );
