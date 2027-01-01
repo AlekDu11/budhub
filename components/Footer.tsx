@@ -1,8 +1,9 @@
-import Link from "next/link";
+import Link from "@/components/L";
 import { CallButton } from "./CallButton";
 import { COMPANY, hasPhone, phoneHref, phoneText, legalReady } from "@/lib/company";
 import { Logo } from "./Header";
 import { techCats, techHref } from "@/lib/tech";
+import { T } from "@/components/T";
 
 const info = [["/about", "Про компанію"], ["/delivery", "Доставка і оплата"], ["/returns", "Повернення і обмін"], ["/service", "Сервіс і гарантія"], ["/promo", "Акції"], ["/new", "Новинки"], ["/blog", "Поради"], ["/contacts", "Контакти"]];
 
@@ -12,23 +13,23 @@ export function Footer() {
       <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:grid-cols-2 md:px-8 lg:grid-cols-[1.3fr_1fr_1fr_1.1fr]">
         <div>
           <Logo light />
-          <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed">Мото-, вело- та електротранспорт, агро- і садова техніка, генератори і насоси з наявності. Доставка по всій Україні.</p>
+          <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed"><T>Мото-, вело- та електротранспорт, агро- і садова техніка, генератори і насоси з наявності. Доставка по всій Україні.</T></p>
         </div>
         <nav className="text-[15px] leading-8" aria-label="Каталог">
-          <div className="mb-1 font-semibold text-white">Каталог</div>
+          <div className="mb-1 font-semibold text-white"><T>Каталог</T></div>
           {techCats.map((c) => <Link key={c.id} href={techHref(c.id)} className="block hover:text-white">{c.name}</Link>)}
         </nav>
         <nav className="text-[15px] leading-8" aria-label="Покупцям">
-          <div className="mb-1 font-semibold text-white">Покупцям</div>
+          <div className="mb-1 font-semibold text-white"><T>Покупцям</T></div>
           {info.map(([h, t]) => <Link key={h} href={h} className="block hover:text-white">{t}</Link>)}
         </nav>
         <div>
-          <div className="mb-2 text-[15px] font-semibold text-white">Контакти</div>
+          <div className="mb-2 text-[15px] font-semibold text-white"><T>Контакти</T></div>
           {hasPhone() && <a href={phoneHref()} className="tnum block font-display text-[20px] font-semibold text-white">{phoneText()}</a>}
           {COMPANY.email && <a href={`mailto:${COMPANY.email}`} className="mt-1 block text-[15px] hover:text-white">{COMPANY.email}</a>}
           {COMPANY.hours && <p className="mt-1 text-[14px]">{COMPANY.hours}</p>}
           <div className="mt-4 flex flex-wrap gap-2">
-            <CallButton topic="З підвалу сайту" className="rounded-full bg-temper px-4 py-2.5 text-[14px] font-medium text-white">Замовити дзвінок</CallButton>
+            <CallButton topic="З підвалу сайту" className="rounded-full bg-temper px-4 py-2.5 text-[14px] font-medium text-white"><T>Замовити дзвінок</T></CallButton>
             {COMPANY.telegram && <a href={COMPANY.telegram} className="rounded-full bg-[#229ED9] px-4 py-2.5 text-[14px] font-medium text-white">Telegram</a>}
             {COMPANY.viber && <a href={COMPANY.viber} className="rounded-full bg-[#7360F2] px-4 py-2.5 text-[14px] font-medium text-white">Viber</a>}
           </div>
@@ -45,7 +46,7 @@ export function Footer() {
       </div>
       <div className="mx-auto flex max-w-[1280px] flex-wrap justify-between gap-3 border-t border-white/10 px-5 py-5 text-[13px] md:px-8">
         <span>© 2026–{new Date().getFullYear()} DIYA TORG. Усі права захищено.</span>
-        {legalReady() && <span className="flex flex-wrap gap-4"><Link href="/offer" className="hover:text-white">Публічна оферта</Link><Link href="/privacy" className="hover:text-white">Політика конфіденційності</Link></span>}
+        {legalReady() && <span className="flex flex-wrap gap-4"><Link href="/offer" className="hover:text-white"><T>Публічна оферта</T></Link><Link href="/privacy" className="hover:text-white"><T>Політика конфіденційності</T></Link></span>}
       </div>
     </footer>
   );

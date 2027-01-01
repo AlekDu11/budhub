@@ -4,7 +4,7 @@ import { matchQuery } from "@/lib/ruua";
 import { featuredRank } from "@/lib/featured";
 import { itemHref } from "@/lib/seo";
 import { openCallback } from "@/lib/leadStore";
-import Link from "next/link";
+import Link from "@/components/L";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { loadState, saveState, useScrollRestore } from "@/lib/backRestore";
 import { fmt } from "@/lib/data";
@@ -12,6 +12,7 @@ import { techCat, techImg, isTechId, type TechId, techHref } from "@/lib/tech";
 import { SPECS } from "@/lib/specs";
 import { useAuth } from "./auth";
 import { DirIcon, Ico, I } from "./Icons";
+import { T, useT } from "@/components/T";
 
 /** One product from the supplier price list (public/data/<dir>.json, built by scripts/import_stock.py). */
 export type Item = { c: number; n: string; d: string; s: string; b: string; p: number; sp: number; r: number; q: number; w: number; co: string; z?: number; k?: TechId };
@@ -71,7 +72,7 @@ export function CatCard({ id, name, count, href }: { id: TechId; name: string; c
       <span className="grid aspect-[4/3] place-items-center overflow-hidden rounded-xl bg-white">
         {img ? <img src={img} alt="" loading="lazy" className="h-[78%] w-[78%] object-contain transition-transform duration-300 group-hover:scale-105" /> : <DirIcon id={id} className="h-10 w-10 text-temper/60" />}
       </span>
-      <span className="mt-2.5 px-1 text-[14.5px] font-semibold leading-tight md:text-[15.5px]">{name}</span>
+      <span className="mt-2.5 px-1 text-[14.5px] font-semibold leading-tight md:text-[15.5px]"><T>{name}</T></span>
       <span className="tnum px-1 pb-1 pt-0.5 text-[12.5px] text-mist">{count.toLocaleString("uk-UA")} товарів</span>
     </Link>
   );
@@ -86,19 +87,19 @@ export const isReal = isTechId;
 export function RealPrice({ it, big = false }: { it: Item; big?: boolean }) {
   const now = it.sp || it.p;
   const cls = big ? "text-[34px]" : "text-[21px]";
-  if (!it.p) return <span className="block"><span className="block h-[18px]" /><span className="block font-display text-[17px] font-semibold leading-tight text-graphite">Ціна за запитом</span></span>;
+  if (!it.p) return <span className="block"><span className="block h-[18px]" /><span className="block font-display text-[17px] font-semibold leading-tight text-graphite"><T>Ціна за запитом</T></span></span>;
   return (
     <span className="block">
       {it.sp ? <span className="tnum block text-[12.5px] text-mist line-through">{fmt(it.p)} грн</span> : <span className="block h-[18px]" />}
-      <span className={`tnum block font-display font-semibold leading-none tracking-[-0.02em] ${it.sp ? "text-temper" : ""} ${cls}`}>{fmt(now)} <span className="text-[13px] font-normal text-graphite">грн</span></span>
+      <span className={`tnum block font-display font-semibold leading-none tracking-[-0.02em] ${it.sp ? "text-temper" : ""} ${cls}`}>{fmt(now)} <span className="text-[13px] font-normal text-graphite"><T>грн</T></span></span>
     </span>
   );
 }
 
 function Stock({ it }: { it: Item }) {
   return it.q > 0
-    ? <span className="flex items-center gap-1 font-medium text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok" />Є в наявності</span>
-    : <span className="flex items-center gap-1 font-medium text-warn"><span className="h-1.5 w-1.5 rounded-full bg-warn" />Під замовлення</span>;
+    ? <span className="flex items-center gap-1 font-medium text-ok"><span className="h-1.5 w-1.5 rounded-full bg-ok" /><T>Є в наявності</T></span>
+    : <span className="flex items-center gap-1 font-medium text-warn"><span className="h-1.5 w-1.5 rounded-full bg-warn" /><T>Під замовлення</T></span>;
 }
 
 export function Card({ it, d }: { it: Item; d: TechId }) {
@@ -113,12 +114,12 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
   return (
     <article className="group relative flex flex-col rounded-2xl bg-card p-3 shadow-[inset_0_0_0_1px_var(--color-rule)] transition-shadow hover:shadow-[inset_0_0_0_1px_var(--color-rule),0_18px_40px_-22px_rgba(14,17,22,.45)]">
       <Link href={href} tabIndex={-1} aria-hidden="true" className={`relative grid aspect-square place-items-center overflow-hidden rounded-xl ${md ? "bg-white" : "bg-paper text-mist"}`}>
-        {md ? <img src={url(md.i[0])} alt="" loading="lazy" className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.05]" /> : <span className="flex flex-col items-center gap-1.5"><DirIcon id={d} className="h-9 w-9 opacity-60" /><span className="text-[12px]">Фото незабаром</span></span>}
+        {md ? <img src={url(md.i[0])} alt="" loading="lazy" className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.05]" /> : <span className="flex flex-col items-center gap-1.5"><DirIcon id={d} className="h-9 w-9 opacity-60" /><span className="text-[12px]"><T>Фото незабаром</T></span></span>}
         <span className="absolute bottom-2 right-2 rounded-md bg-white/80 px-1.5 py-0.5 text-[11px] font-semibold text-graphite">{it.b}</span>
       </Link>
       <span className="pointer-events-none absolute left-5 top-5 flex flex-col items-start gap-1">
         {off > 0 && <span className="rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Акція −{off}%</span>}
-        {it.z ? <span className="rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white">Розпродаж</span> : null}
+        {it.z ? <span className="rounded-md bg-temper px-2 py-0.5 text-[12px] font-semibold text-white"><T>Розпродаж</T></span> : null}
         {it.q > 0 && it.q <= 5 && <span className="rounded-md bg-[#FFF1E6] px-2 py-0.5 text-[12px] font-semibold text-[#B4530A]">Залишилось {it.q} шт</span>}
       </span>
       <button onClick={() => toggleFav(key)} aria-pressed={fav} aria-label="В обране" className={`absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-[0_1px_4px_rgba(0,0,0,.08)] ${fav ? "text-temper" : "text-graphite hover:text-ink"}`}>
@@ -127,13 +128,13 @@ export function Card({ it, d }: { it: Item; d: TechId }) {
       <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3">
         <div className="flex items-center gap-2 text-[12px] text-mist"><Stock it={it} /></div>
         <h3 className="mt-1.5 line-clamp-2 min-h-[42px] text-[15px] font-semibold leading-snug [hyphens:manual] max-sm:text-[14px]"><Link href={href} className="hover:text-temper">{hyph(searchTitle(it.n, it.b))}</Link></h3>
-        <p className="mt-1 text-[12.5px] text-graphite">{it.s}</p>
+        <p className="mt-1 text-[12.5px] text-graphite"><T>{it.s}</T></p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div className="min-w-0">
             <RealPrice it={it} />
-            {it.p > 0 && <Link href="/register?b2b=1" className="mt-1.5 block text-[11.5px] leading-tight text-graphite hover:text-temper">Підприємцям — <span className="font-semibold text-temper underline-offset-2 hover:underline">оптові ціни</span></Link>}
+            {it.p > 0 && <Link href="/register?b2b=1" className="mt-1.5 block text-[11.5px] leading-tight text-graphite hover:text-temper"><T>Підприємцям —</T> <span className="font-semibold text-temper underline-offset-2 hover:underline"><T>оптові ціни</T></span></Link>}
           </div>
-          {!it.p ? <button onClick={() => openCallback(`Уточнити ціну: ${shortName(it.n)} (арт. ${it.c})`)} className="h-11 flex-none rounded-xl border-2 border-temper px-3 text-[13.5px] font-semibold text-temper hover:bg-temper-soft">Уточнити ціну</button> : <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined)); setAdded(true); }} aria-label={added ? "Додано в кошик" : `Додати в кошик: ${shortName(it.n)}`} className={`grid h-11 w-11 flex-none place-items-center rounded-xl text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>
+          {!it.p ? <button onClick={() => openCallback(`Уточнити ціну: ${shortName(it.n)} (арт. ${it.c})`)} className="h-11 flex-none rounded-xl border-2 border-temper px-3 text-[13.5px] font-semibold text-temper hover:bg-temper-soft"><T>Уточнити ціну</T></button> : <button onClick={() => { addToCart(lineOf(it, d, md ? url(md.i[0]) : undefined)); setAdded(true); }} aria-label={added ? "Додано в кошик" : `Додати в кошик: ${shortName(it.n)}`} className={`grid h-11 w-11 flex-none place-items-center rounded-xl text-white ${added ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}>
             <Ico d={added ? "M5 12l5 5 9-10" : I.cart} />
           </button>}
         </div>
@@ -150,22 +151,22 @@ function Table({ list, d }: { list: Item[]; d: TechId }) {
       <table className="w-full min-w-[760px] text-[14px]">
         <thead>
           <tr className="border-b border-rule text-left text-[12.5px] text-graphite">
-            <th className="px-2 py-3 font-medium">Найменування</th><th className="px-2 py-3 font-medium">Бренд</th>
-            <th className="px-2 py-3 text-right font-medium">{user ? "Ваша ціна" : "Ціна"}</th><th className="px-2 py-3 text-right font-medium">Залишок</th><th className="px-4 py-3 text-right font-medium">Замовити</th>
+            <th className="px-2 py-3 font-medium"><T>Найменування</T></th><th className="px-2 py-3 font-medium"><T>Бренд</T></th>
+            <th className="px-2 py-3 text-right font-medium">{user ? "Ваша ціна" : "Ціна"}</th><th className="px-2 py-3 text-right font-medium"><T>Залишок</T></th><th className="px-4 py-3 text-right font-medium"><T>Замовити</T></th>
           </tr>
         </thead>
         <tbody>
           {list.map((it) => (
             <tr key={it.c} className="border-b border-rule-soft last:border-0 hover:bg-paper">
-              <td className="px-4 py-2.5"><Link href={itemHref(d, it)} className="font-medium hover:text-temper">{searchTitle(it.n, it.b)}</Link>{it.sp > 0 && <span className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">Акція</span>}</td>
+              <td className="px-4 py-2.5"><Link href={itemHref(d, it)} className="font-medium hover:text-temper">{searchTitle(it.n, it.b)}</Link>{it.sp > 0 && <span className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white"><T>Акція</T></span>}</td>
               <td className="px-2 py-2.5 text-graphite">{it.b}</td>
-              <td className="tnum px-2 py-2.5 text-right font-semibold">{it.p ? <>{fmt(it.sp || it.p)} <span className="font-normal text-graphite">грн</span></> : <span className="font-normal text-graphite">за запитом</span>}</td>
+              <td className="tnum px-2 py-2.5 text-right font-semibold">{it.p ? <>{fmt(it.sp || it.p)} <span className="font-normal text-graphite"><T>грн</T></span></> : <span className="font-normal text-graphite"><T>за запитом</T></span>}</td>
               <td className={`tnum px-2 py-2.5 text-right ${it.q ? "text-ok" : "text-warn"}`}>{it.q ? (it.q > 50 ? "50+" : it.q) : "—"}</td>
               <td className="px-4 py-2">
                 <div className="flex items-center justify-end gap-1.5">
-                  <label htmlFor={`q${it.c}`} className="sr-only">Кількість</label>
+                  <label htmlFor={`q${it.c}`} className="sr-only"><T>Кількість</T></label>
                   <input id={`q${it.c}`} type="number" min={1} placeholder="к-сть" className="tnum h-9 w-20 rounded-lg border border-rule px-2 text-[14px]" />
-                  {!it.p ? <button onClick={() => openCallback(`Уточнити ціну: ${shortName(it.n)} (арт. ${it.c})`)} className="h-9 rounded-lg border-2 border-temper px-2.5 text-[13px] font-semibold text-temper">Уточнити</button> : <button onClick={() => { const el = document.getElementById(`q${it.c}`) as HTMLInputElement | null; addToCart(lineOf(it, d, undefined, Math.max(1, Number(el?.value) || 1))); setDone({ ...done, [it.c]: true }); }} aria-label={`Додати: ${shortName(it.n)}`} className={`grid h-9 w-9 place-items-center rounded-lg text-white ${done[it.c] ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={done[it.c] ? "M5 12l5 5 9-10" : I.plus} className="h-4 w-4" /></button>}
+                  {!it.p ? <button onClick={() => openCallback(`Уточнити ціну: ${shortName(it.n)} (арт. ${it.c})`)} className="h-9 rounded-lg border-2 border-temper px-2.5 text-[13px] font-semibold text-temper"><T>Уточнити</T></button> : <button onClick={() => { const el = document.getElementById(`q${it.c}`) as HTMLInputElement | null; addToCart(lineOf(it, d, undefined, Math.max(1, Number(el?.value) || 1))); setDone({ ...done, [it.c]: true }); }} aria-label={`Додати: ${shortName(it.n)}`} className={`grid h-9 w-9 place-items-center rounded-lg text-white ${done[it.c] ? "bg-leaf" : "bg-temper hover:bg-temper-deep"}`}><Ico d={done[it.c] ? "M5 12l5 5 9-10" : I.plus} className="h-4 w-4" /></button>}
                 </div>
               </td>
             </tr>
@@ -180,6 +181,7 @@ const PAGE = 48;
 type Sort = "pop" | "cheap" | "dear" | "sale" | "new";
 
 export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: string; sub?: string }) {
+  const t = useT();
   const { user } = useAuth();
   const { items, meta } = useItems(d);
   const { get, ready } = useMedia();
@@ -285,7 +287,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
             <span className="grid h-[66px] w-[84px] flex-none place-items-center overflow-hidden">
               {img ? <img src={img} alt="" loading="lazy" width={84} height={66} className="h-[66px] w-[84px] object-contain" /> : <DirIcon id={d} className="h-9 w-9 text-temper/70" />}
             </span>
-            <span className="mt-2.5 flex h-[29px] w-full items-start justify-center"><span className={`line-clamp-2 text-[12px] font-semibold leading-[1.2] [hyphens:manual] ${on ? "text-temper" : "text-ink"}`}>{hyph(sb.n)}</span></span>
+            <span className="mt-2.5 flex h-[29px] w-full items-start justify-center"><span className={`line-clamp-2 text-[12px] font-semibold leading-[1.2] [hyphens:manual] ${on ? "text-temper" : "text-ink"}`}>{hyph(t(sb.n))}</span></span>
             <span className="tnum mt-auto text-[11.5px] leading-none text-mist">{items ? subCounts.get(sb.n) : "\u00a0"}</span>
           </button>
         );
@@ -294,11 +296,11 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
       <aside className={`${showF ? "fixed inset-0 z-[60] h-[100dvh] max-h-[100dvh] overflow-y-auto pb-0" : "hidden"} self-start bg-card p-5 lg:block lg:rounded-2xl lg:shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto`}>
         <div className="flex items-center justify-between">
-          <span className="font-display text-[18px] font-semibold">Фільтр</span>
-          <button onClick={() => { setSubs([]); setBrands([]); setQ(""); setOnlySale(false); setOnlyPhoto(false); setSpec({}); setLo(""); setHi(""); }} className="ml-auto text-[13.5px] text-temper hover:underline lg:ml-0">Скинути</button>
+          <span className="font-display text-[18px] font-semibold"><T>Фільтр</T></span>
+          <button onClick={() => { setSubs([]); setBrands([]); setQ(""); setOnlySale(false); setOnlyPhoto(false); setSpec({}); setLo(""); setHi(""); }} className="ml-auto text-[13.5px] text-temper hover:underline lg:ml-0"><T>Скинути</T></button>
           <button onClick={() => setShowF(false)} aria-label="Закрити фільтр" className="ml-3 grid h-10 w-10 place-items-center rounded-full bg-paper lg:hidden"><Ico d={I.close} /></button>
         </div>
-        <label htmlFor="rq" className="mt-4 block text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Пошук</label>
+        <label htmlFor="rq" className="mt-4 block text-[13px] font-semibold uppercase tracking-[.04em] text-graphite"><T>Пошук</T></label>
         <input id="rq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Назва або модель" className="mt-2 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
         {[["Категорія", "s", subs, setSubs], ["Бренд", "b", brands, setBrands]].map(([t, key, arr, set]) => (
           <fieldset key={t as string} className="mt-5">
@@ -308,7 +310,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
               {(open ? all : all.slice(0, 12)).map(([v, n]) => (
                 <label key={v} className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]">
                   <input type="checkbox" checked={(arr as string[]).includes(v)} onChange={() => tog(arr as string[], set as (x: string[]) => void, v)} className="h-4 w-4 accent-[var(--color-temper)]" />
-                  <span className="flex-1">{v || "Інше"}</span><span className="tnum text-[13px] text-mist">{n}</span>
+                  <span className="flex-1">{v || "Інше"}</span><span className="tnum text-[13px] text-mist"><T>{n}</T></span>
                 </label>
               ))}
               {all.length > 12 && <button type="button" onClick={() => setAllF((x) => ({ ...x, [key as string]: !open }))} className="mt-1 text-[14px] font-semibold text-temper hover:underline">{open ? "Згорнути" : `Показати всі (${all.length})`}</button>}
@@ -317,7 +319,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
           </fieldset>
         ))}
         <fieldset className="mt-5">
-          <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Ціна, грн</legend>
+          <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite"><T>Ціна, грн</T></legend>
           <div className="mt-2 flex items-center gap-2">
             <input value={lo} onChange={(e) => setLo(e.target.value.replace(/\D/g, ""))} inputMode="numeric" placeholder={pMin ? `від ${fmt(pMin)}` : "від"} aria-label="Ціна від, грн" className="tnum h-10 w-full min-w-0 rounded-xl border border-rule px-3 text-[14.5px] outline-none focus:border-temper" />
             <span className="text-mist">—</span>
@@ -331,7 +333,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
               {(allF[f.k] ? f.vals : f.vals.slice(0, 8)).map(([v, n]) => (
                 <label key={v} className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]">
                   <input type="checkbox" checked={!!spec[f.k]?.includes(v)} onChange={() => setSpec((x) => { const cur = x[f.k] ?? []; return { ...x, [f.k]: cur.includes(v) ? cur.filter((y) => y !== v) : [...cur, v] }; })} className="h-4 w-4 accent-[var(--color-temper)]" />
-                  <span className="flex-1">{v}</span><span className="tnum text-[13px] text-mist">{n}</span>
+                  <span className="flex-1">{v}</span><span className="tnum text-[13px] text-mist"><T>{n}</T></span>
                 </label>
               ))}
               {f.vals.length > 8 && <button type="button" onClick={() => setAllF((x) => ({ ...x, [f.k]: !x[f.k] }))} className="mt-1 text-[14px] font-semibold text-temper hover:underline">{allF[f.k] ? "Згорнути" : `Показати всі (${f.vals.length})`}</button>}
@@ -339,10 +341,10 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
           </fieldset>
         ))}
         <fieldset className="mt-5 space-y-1">
-          <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Показати</legend>
-          <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки в наявності</label>
-          <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlySale} onChange={(e) => setOnlySale(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки зі знижками</label>
-          <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlyPhoto} onChange={(e) => setOnlyPhoto(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> Тільки з фото</label>
+          <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite"><T>Показати</T></legend>
+          <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlyStock} onChange={(e) => setOnlyStock(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> <T>Тільки в наявності</T></label>
+          <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlySale} onChange={(e) => setOnlySale(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> <T>Тільки зі знижками</T></label>
+          <label className="flex cursor-pointer items-center gap-2.5 py-1 text-[14.5px]"><input type="checkbox" checked={onlyPhoto} onChange={(e) => setOnlyPhoto(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> <T>Тільки з фото</T></label>
         </fieldset>
         {/* mobile: the button sits in its own white bar at the bottom of the panel, so it never covers the last brands */}
         {showF && (
@@ -359,28 +361,28 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
         </div>
         {!user && (
           <div className="mb-4 flex items-center gap-3 rounded-2xl bg-leaf-soft px-4 py-2.5 md:flex-wrap md:px-5 md:py-3.5">
-            <p className="flex-1 text-[13.5px] text-leaf md:min-w-[240px] md:text-[14.5px]">Ви підприємець або купуєте оптом? Зареєструйтесь — менеджер дасть індивідуальні ціни.</p>
-            <Link href="/register?b2b=1" className="whitespace-nowrap rounded-xl bg-leaf px-4 py-2 text-[14px] font-semibold text-white hover:brightness-110">Оптові ціни</Link>
+            <p className="flex-1 text-[13.5px] text-leaf md:min-w-[240px] md:text-[14.5px]"><T>Ви підприємець або купуєте оптом? Зареєструйтесь — менеджер дасть індивідуальні ціни.</T></p>
+            <Link href="/register?b2b=1" className="whitespace-nowrap rounded-xl bg-leaf px-4 py-2 text-[14px] font-semibold text-white hover:brightness-110"><T>Оптові ціни</T></Link>
           </div>
         )}
         <div className="mb-4 flex flex-wrap items-center gap-2 md:gap-3">
-          <button onClick={() => setShowF(true)} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-card text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] lg:hidden"><Ico d="M4 6h16M7 12h10M10 18h4" />Фільтри{subs.length + brands.length + (onlySale ? 1 : 0) + (onlyPhoto ? 1 : 0) > 0 && <span className="rounded-full bg-temper px-2 text-[12px] text-white">{subs.length + brands.length + (onlySale ? 1 : 0) + (onlyPhoto ? 1 : 0)}</span>}</button>
+          <button onClick={() => setShowF(true)} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-card text-[15px] font-semibold shadow-[inset_0_0_0_1px_var(--color-rule)] lg:hidden"><Ico d="M4 6h16M7 12h10M10 18h4" /><T>Фільтри</T>{subs.length + brands.length + (onlySale ? 1 : 0) + (onlyPhoto ? 1 : 0) > 0 && <span className="rounded-full bg-temper px-2 text-[12px] text-white">{subs.length + brands.length + (onlySale ? 1 : 0) + (onlyPhoto ? 1 : 0)}</span>}</button>
           <span className="tnum hidden text-[14px] text-graphite lg:inline">{items ? `${list.length} товарів` : "Завантажуємо каталог…"}</span>
-          <label htmlFor="rsort" className="ml-auto hidden text-[14px] text-graphite lg:inline">Сортування</label>
+          <label htmlFor="rsort" className="ml-auto hidden text-[14px] text-graphite lg:inline"><T>Сортування</T></label>
           <select id="rsort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 flex-1 rounded-xl border border-rule bg-card px-3 text-[14px] lg:flex-none">
-            <option value="pop">Популярні</option><option value="cheap">Спочатку дешевші</option><option value="dear">Спочатку дорожчі</option><option value="new">Новинки</option><option value="sale">Спочатку розпродаж</option>
+            <option value="pop"><T>Популярні</T></option><option value="cheap"><T>Спочатку дешевші</T></option><option value="dear"><T>Спочатку дорожчі</T></option><option value="new"><T>Новинки</T></option><option value="sale"><T>Спочатку розпродаж</T></option>
           </select>
           <div className="hidden rounded-xl bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)] md:flex" role="group" aria-label="Вигляд каталогу">
-            <button onClick={() => setView("grid")} aria-pressed={view === "grid"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "grid" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.grid} className="h-4 w-4" />Картки</button>
-            <button onClick={() => setView("table")} aria-pressed={view === "table"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "table" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.rows} className="h-4 w-4" />Таблиця (опт)</button>
+            <button onClick={() => setView("grid")} aria-pressed={view === "grid"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "grid" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.grid} className="h-4 w-4" /><T>Картки</T></button>
+            <button onClick={() => setView("table")} aria-pressed={view === "table"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "table" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.rows} className="h-4 w-4" /><T>Таблиця (опт)</T></button>
           </div>
         </div>
         {!items ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-[3/4] animate-pulse rounded-2xl bg-rule-soft" />)}</div>
         ) : !list.length ? (
           <div className="rounded-2xl bg-card p-10 text-center shadow-[inset_0_0_0_1px_var(--color-rule)]">
-            <p className="font-display text-[20px] font-medium">Нічого не знайшли</p>
-            <p className="mt-2 text-[15px] text-graphite">Змініть фільтри або напишіть менеджеру: знайдемо під замовлення.</p>
+            <p className="font-display text-[20px] font-medium"><T>Нічого не знайшли</T></p>
+            <p className="mt-2 text-[15px] text-graphite"><T>Змініть фільтри або напишіть менеджеру: знайдемо під замовлення.</T></p>
           </div>
         ) : view === "table" ? <Table list={shown} d={d} /> : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{shown.map((it) => <Card key={it.c} it={it} d={d} />)}</div>
@@ -405,10 +407,10 @@ export function RealRail() {
     <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Техніка з наявності</h2>
+          <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]"><T>Техніка з наявності</T></h2>
           <p className="mt-1 text-[14.5px] text-graphite">Реальні товари і ціни з прайсу {a.meta ? `на ${a.meta.updated}` : ""}</p>
         </div>
-        <Link href="/catalog/transport" className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Увесь каталог техніки <Ico d={I.chev} className="h-4 w-4" /></Link>
+        <Link href="/catalog/transport" className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline"><T>Увесь каталог техніки</T> <Ico d={I.chev} className="h-4 w-4" /></Link>
       </div>
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:px-8">
         {list.map(({ it, d }) => <div key={it.c} className="w-[min(46vw,240px)] flex-none snap-start sm:w-[250px]"><Card it={it} d={d} /></div>)}
@@ -463,10 +465,10 @@ export function ItemRail({ title, note, href, list }: { title: string; note?: st
     <section className="mx-auto max-w-[1280px] px-5 pt-14 md:px-8">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">{title}</h2>
+          <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]"><T>{title}</T></h2>
           {note && <p className="mt-1 text-[14.5px] text-graphite">{note}</p>}
         </div>
-        {href && <Link href={href} className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Дивитись усі <Ico d={I.chev} className="h-4 w-4" /></Link>}
+        {href && <Link href={href} className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline"><T>Дивитись усі</T> <Ico d={I.chev} className="h-4 w-4" /></Link>}
       </div>
       <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:-mx-8 md:px-8">
         {list.map(({ it, d }) => <div key={d + it.c} className="w-[min(46vw,240px)] flex-none snap-start sm:w-[250px]"><Card it={it} d={d} /></div>)}

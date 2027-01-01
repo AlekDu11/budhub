@@ -1,6 +1,6 @@
 "use client";
 import { itemHref } from "@/lib/seo";
-import Link from "next/link";
+import Link from "@/components/L";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fmt } from "@/lib/data";
@@ -8,6 +8,7 @@ import { techCats, techImg, techHref, subCount, type TechId } from "@/lib/tech";
 import { useMedia } from "./RealCatalog";
 import { DirIcon, Ico, I } from "./Icons";
 import { matchQuery } from "@/lib/ruua";
+import { T, useT } from "@/components/T";
 
 /** [code, section, name as buyers search it, subcategory, price, old price, in stock, supplier name] */
 export type Hit = [number, TechId, string, string, number, number, number, string?];
@@ -67,6 +68,7 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
   }, [deb]);
   // the placeholder must always fit: the longest one that fits the field's current width
   const inp = useRef<HTMLInputElement>(null);
+  const t = useT();
   const [ph, setPh] = useState("Пошук товарів");
   useEffect(() => {
     const el = inp.current; if (!el) return;
@@ -85,22 +87,22 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
   return (
     <div ref={box} className="relative flex-1">
       <form onSubmit={(e) => { e.preventDefault(); go(); }} className="flex rounded-2xl transition-shadow focus-within:shadow-[0_0_0_3px_rgba(124,149,255,.55)]" role="search">
-        <label htmlFor={id} className="sr-only">Пошук товарів</label>
+        <label htmlFor={id} className="sr-only"><T>Пошук товарів</T></label>
         <div className={`flex h-12 flex-1 items-center rounded-l-2xl pl-4 ${dark ? "bg-white text-ink" : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--color-rule)]"}`}>
           <Ico d={I.search} className="h-5 w-5 flex-none text-mist" />
           <input ref={inp} id={id} value={q} onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => { setOpen(true); setTouched(true); }} onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-            placeholder={ph} autoComplete="off" role="combobox" aria-expanded={open && !!(hits.length || cats.length)} aria-controls={`${id}-list`}
+            placeholder={t(ph)} autoComplete="off" role="combobox" aria-expanded={open && !!(hits.length || cats.length)} aria-controls={`${id}-list`}
             className="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-mist" />
           {q && <button type="button" onClick={() => { setQ(""); setOpen(false); }} aria-label="Очистити" className="mr-2 grid h-8 w-8 place-items-center rounded-full text-mist hover:bg-paper hover:text-ink"><Ico d={I.close} className="h-4 w-4" /></button>}
         </div>
-        <button className="h-12 rounded-r-2xl bg-temper px-6 text-[15px] font-semibold text-white hover:bg-temper-deep">Знайти</button>
+        <button className="h-12 rounded-r-2xl bg-temper px-6 text-[15px] font-semibold text-white hover:bg-temper-deep"><T>Знайти</T></button>
       </form>
 
       {open && deb.trim().length > 1 && (
         <div id={`${id}-list`} className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 max-h-[70vh] overflow-y-auto rounded-2xl bg-card p-3 text-ink shadow-[0_24px_60px_-12px_rgba(14,17,22,.4)] ring-1 ring-rule">
           {cats.length > 0 && (
             <>
-              <div className="px-2 pb-2 text-[12.5px] font-semibold uppercase tracking-[.04em] text-graphite">Категорії</div>
+              <div className="px-2 pb-2 text-[12.5px] font-semibold uppercase tracking-[.04em] text-graphite"><T>Категорії</T></div>
               <div className="mb-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {cats.map(({ c, s }) => (
                   <Link key={c.id + s.n} href={techHref(c.id, s.n)} onClick={() => setOpen(false)} className="flex flex-col items-center rounded-xl p-2 text-center hover:bg-paper">
@@ -112,7 +114,7 @@ export function SearchBox({ dark = false, id = "hq" }: { dark?: boolean; id?: st
             </>
           )}
           <div className="px-2 pb-1 text-[12.5px] font-semibold uppercase tracking-[.04em] text-graphite">Товари{hits.length ? ` · ${hits.length}` : ""}</div>
-          {!idx ? <p className="px-2 py-3 text-[14px] text-graphite">Завантажуємо каталог…</p> : !hits.length ? (
+          {!idx ? <p className="px-2 py-3 text-[14px] text-graphite"><T>Завантажуємо каталог…</T></p> : !hits.length ? (
             <p className="px-2 py-3 text-[14px] text-graphite">Нічого не знайшли за «{deb}». Спробуйте іншу назву.</p>
           ) : (
             <ul>

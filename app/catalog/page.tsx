@@ -8,7 +8,7 @@ type SP = Record<string, string | undefined>;
 type P = { searchParams: Promise<SP> };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: "Каталог товарів — DIYA TORG", description: "Техніка, інструмент, сад, дім і будматеріали: понад 16 000 товарів з наявності, ціни оновлюються щодня, доставка по Україні.", alternates: { canonical: `${SITE}/catalog` } };
+  return { title: "Каталог товарів — DIYA TORG", description: "Техніка, інструмент, сад, дім і будматеріали: понад 16 000 товарів з наявності, ціни оновлюються щодня, доставка по Україні.", alternates: { canonical: `${SITE}/catalog`, languages: { uk: `${SITE}/catalog`, ru: `${SITE}/ru/catalog`, "x-default": `${SITE}/catalog` } } };
 }
 
 /** Subcategories that were split or renamed: old links keep working. */

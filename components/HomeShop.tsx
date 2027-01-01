@@ -1,6 +1,6 @@
 "use client";
 import { featuredRank } from "@/lib/featured";
-import Link from "next/link";
+import Link from "@/components/L";
 import { useState } from "react";
 import { useList, useItems, useMedia, ItemRail, Card, CatCard, type Item } from "./RealCatalog";
 import { techCats, techHref, techCount, totalCount, priceDate, type TechId } from "@/lib/tech";
@@ -8,6 +8,7 @@ import { fmt } from "@/lib/data";
 import { DirIcon, Ico, I } from "./Icons";
 import { companies } from "@/lib/companies";
 import { ph } from "@/lib/photos";
+import { T } from "@/components/T";
 
 type Trend = { t: string; s: string; href: string; code: number; from: string; bg: string; big?: boolean };
 /** Seasonal picks for the home page (December: heating, power outages, New Year). */
@@ -25,7 +26,7 @@ function TrendTile({ x }: { x: Trend }) {
   return (
     <Link href={x.href} className={`group relative isolate flex w-[78%] flex-none snap-start overflow-hidden rounded-[20px] p-5 md:w-auto md:rounded-[24px] md:p-6 ${x.big ? "min-h-[180px] flex-col justify-between md:min-h-[320px] md:row-span-2" : "min-h-[180px] items-center md:min-h-[150px]"}`} style={{ background: x.bg }}>
       <div className={`relative z-10 ${x.big ? "max-w-[60%]" : "max-w-[58%]"}`}>
-        {x.big && <span className="hidden rounded-full bg-white/80 md:inline px-3 py-1 text-[12.5px] font-semibold text-ink">Зараз у тренді</span>}
+        {x.big && <span className="hidden rounded-full bg-white/80 md:inline px-3 py-1 text-[12.5px] font-semibold text-ink"><T>Зараз у тренді</T></span>}
         <h3 className={`font-display font-semibold leading-[1.05] tracking-[-0.02em] text-ink ${x.big ? "text-[20px] md:mt-4 md:text-[clamp(26px,2.6vw,36px)]" : "text-[20px]"}`}>{x.t}</h3>
         <p className="mt-1.5 text-[14px] text-graphite">{x.s}</p>
         <span className="mt-3 inline-flex items-center gap-1 rounded-xl bg-ink px-3.5 py-2 text-[13.5px] font-semibold text-white group-hover:bg-temper">{x.from}<Ico d={I.chev} className="h-4 w-4" /></span>
@@ -55,8 +56,8 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
         <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Зимовий сезон: що зараз шукають</h2>
-              <p className="mt-1 text-[14.5px] text-graphite">Тепло, світло і свято — з наявності на складах</p>
+              <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]"><T>Зимовий сезон: що зараз шукають</T></h2>
+              <p className="mt-1 text-[14.5px] text-graphite"><T>Тепло, світло і свято — з наявності на складах</T></p>
             </div>
           </div>
           <div className="-mx-4 flex snap-x gap-2.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:grid-rows-2 md:gap-3 md:overflow-visible md:px-0" key={String(ready)}>
@@ -69,13 +70,13 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
 
         <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14" key={`pop${ready}`}>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Популярне за розділами</h2>
-            <Link href={techHref(tabs[tab].id)} className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline">Увесь розділ <Ico d={I.chev} className="h-4 w-4" /></Link>
+            <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]"><T>Популярне за розділами</T></h2>
+            <Link href={techHref(tabs[tab].id)} className="flex items-center gap-1 text-[15px] font-semibold text-temper hover:underline"><T>Увесь розділ</T> <Ico d={I.chev} className="h-4 w-4" /></Link>
           </div>
           <div className="-mx-5 mb-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:-mx-8 md:px-8" role="tablist" aria-label="Розділи">
             {tabs.map((x, i) => (
               <button key={x.id} role="tab" aria-selected={i === tab} onClick={() => setTab(i)} className={`flex h-11 flex-none items-center gap-2 rounded-xl px-4 text-[15px] font-semibold ${i === tab ? "bg-ink text-white" : "bg-card text-graphite shadow-[inset_0_0_0_1px_var(--color-rule)] hover:text-ink"}`}>
-                <DirIcon id={x.id} className="h-[18px] w-[18px]" />{x.short}
+                <DirIcon id={x.id} className="h-[18px] w-[18px]" /><T>{x.short}</T>
               </button>
             ))}
           </div>
@@ -93,7 +94,7 @@ export function HomeShop({ part }: { part: "top" | "bottom" }) {
       <section className="mx-auto max-w-[1280px] px-4 pt-10 md:px-8 md:pt-14">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]">Каталог товарів</h2>
+            <h2 className="font-display text-[clamp(24px,2.6vw,32px)] font-semibold tracking-[-0.025em]"><T>Каталог товарів</T></h2>
             <p className="tnum mt-1 text-[14.5px] text-graphite">{fmt(totalCount)} товарів у {techCats.length} розділах</p>
           </div>
         </div>

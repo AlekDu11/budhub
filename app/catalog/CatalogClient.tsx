@@ -1,6 +1,6 @@
 "use client";
 import { Suspense, useMemo, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/L";
 import Image from "next/image";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Header } from "@/components/Header";
@@ -15,6 +15,7 @@ import { RealCatalog, CatCard } from "@/components/RealCatalog";
 import { techCats, techCat, isTechId, techHref, techCount, totalCount } from "@/lib/tech";
 import { fmt as fmtN } from "@/lib/data";
 import { P } from "@/lib/photos";
+import { T } from "@/components/T";
 
 type Sort = "pop" | "cheap" | "dear" | "sale";
 
@@ -30,11 +31,11 @@ function Table({ list }: { list: Product[] }) {
         <thead>
           <tr className="border-b border-rule text-left text-[12.5px] text-graphite">
             
-            <th className="px-2 py-3 font-medium">Найменування</th>
-            <th className="px-2 py-3 font-medium">Розмір / варіант</th>
+            <th className="px-2 py-3 font-medium"><T>Найменування</T></th>
+            <th className="px-2 py-3 font-medium"><T>Розмір / варіант</T></th>
             <th className="px-2 py-3 text-right font-medium">{user ? "Ваша ціна" : "Ціна"}</th>
-            <th className="px-2 py-3 text-right font-medium">Наявність</th>
-            <th className="px-4 py-3 text-right font-medium">Замовити</th>
+            <th className="px-2 py-3 text-right font-medium"><T>Наявність</T></th>
+            <th className="px-4 py-3 text-right font-medium"><T>Замовити</T></th>
           </tr>
         </thead>
         <tbody>
@@ -42,10 +43,10 @@ function Table({ list }: { list: Product[] }) {
             <tr key={key} className="border-b border-rule-soft last:border-0 hover:bg-paper">
               
               <td className="px-2 py-2.5">
-                <Link href={`/product/${p.slug}`} className="font-medium hover:text-temper">{p.name}</Link>
+                <Link href={`/product/${p.slug}`} className="font-medium hover:text-temper"><T>{p.name}</T></Link>
                 {badgesOf(p).filter((b) => b.kind === "sale").map((b) => <span key={b.text} className="ml-2 rounded bg-temper px-1.5 text-[11.5px] font-semibold text-white">{b.text}</span>)}
               </td>
-              <td className="px-2 py-2.5 text-graphite">{s.label}</td>
+              <td className="px-2 py-2.5 text-graphite"><T>{s.label}</T></td>
               <td className="tnum px-2 py-2.5 text-right font-semibold">{fmt(user ? withDiscount(s.price) : s.price)} <span className="font-normal text-graphite">грн/{p.unit}</span></td>
               <td className={`tnum px-2 py-2.5 text-right ${s.stock ? "text-ok" : "text-warn"}`}>{s.stock ? `${s.stock} ${p.unit}` : "під замовл."}</td>
               <td className="px-4 py-2">
@@ -109,8 +110,8 @@ function Catalog({ pd, psub }: { pd?: string; psub?: string }) {
 
   if (!tech) return (
     <main className="mx-auto max-w-[1280px] px-4 pt-4 md:px-8 md:pt-6">
-      <nav className="text-[13px] md:text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / Каталог</nav>
-      <h1 className="mt-4 font-display text-[clamp(30px,3.4vw,46px)] font-semibold tracking-[-0.03em]">Каталог товарів</h1>
+      <nav className="text-[13px] md:text-[14px] text-graphite"><Link href="/" className="hover:text-ink"><T>Головна</T></Link> <T>/ Каталог</T></nav>
+      <h1 className="mt-4 font-display text-[clamp(30px,3.4vw,46px)] font-semibold tracking-[-0.03em]"><T>Каталог товарів</T></h1>
       <p className="tnum mt-2 text-[16px] text-graphite">{fmtN(totalCount)} товарів у {techCats.length} розділах</p>
       <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:gap-3 lg:grid-cols-4 xl:grid-cols-5">
         {techCats.map((c) => <CatCard key={c.id} id={c.id} name={c.name} count={techCount(c.id)} href={techHref(c.id)} />)}
@@ -119,15 +120,15 @@ function Catalog({ pd, psub }: { pd?: string; psub?: string }) {
   );
   return (
     <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
-      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {tech ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {subQ || sp.get("all") ? <><Link href={techHref(tech.id)} className="hover:text-ink">{tech.name}</Link> / {subQ || "Усі товари"}</> : tech.name}</> : dir ? <><Link href="/catalog" className="hover:text-ink">Каталог</Link> / {dir.short}</> : "Каталог"}</nav>
+      <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink"><T>Головна</T></Link> / {tech ? <><Link href="/catalog" className="hover:text-ink"><T>Каталог</T></Link> / {subQ || sp.get("all") ? <><Link href={techHref(tech.id)} className="hover:text-ink"><T>{tech.name}</T></Link> / <T>{subQ || "Усі товари"}</T></> : tech.name}</> : dir ? <><Link href="/catalog" className="hover:text-ink"><T>Каталог</T></Link> / {dir.short}</> : "Каталог"}</nav>
 
-      <h1 className="mt-2 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] md:hidden">{title}</h1>
+      <h1 className="mt-2 font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] md:hidden"><T>{title}</T></h1>
       <div className="relative isolate mt-4 hidden overflow-hidden rounded-[24px] bg-ink px-6 py-8 text-white md:block md:px-10 md:py-10">
         <Image src={ph(heroImg ?? "1697698532634-ea59b636ccea", 1600)} alt="" fill priority sizes="1280px" className="-z-10 object-cover opacity-45" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(14,17,22,.9),rgba(14,17,22,.2))]" />
-        <h1 className="font-display text-[clamp(30px,3.6vw,46px)] font-semibold leading-none tracking-[-0.03em]">{title}</h1>
+        <h1 className="font-display text-[clamp(30px,3.6vw,46px)] font-semibold leading-none tracking-[-0.03em]"><T>{title}</T></h1>
         <p className="mt-3 max-w-[56ch] text-[16px] text-white/80">{tech ? `${tech.subs.map((x) => x.n.toLowerCase()).slice(0, 6).join(", ")} — з наявності, ціни щодня.` : dir ? dir.text : "Шість напрямків в одному кошику: метал, фасади, будматеріали, агро, мото і вело."}</p>
-        {tech?.id === "gen" && <Link href="/pidbir-generatora" className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-[15px] font-semibold text-ink hover:bg-white/90">Не знаєте, яка потужність потрібна? Підбір за 30 секунд →</Link>}
+        {tech?.id === "gen" && <Link href="/pidbir-generatora" className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-white px-4 text-[15px] font-semibold text-ink hover:bg-white/90"><T>Не знаєте, яка потужність потрібна? Підбір за 30 секунд →</T></Link>}
       </div>
 
       {!tech && (
@@ -148,24 +149,24 @@ function Catalog({ pd, psub }: { pd?: string; psub?: string }) {
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="self-start rounded-2xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] lg:sticky lg:top-36">
           <div className="flex items-center justify-between">
-            <span className="font-display text-[18px] font-semibold">Фільтр</span>
-            <button onClick={reset} className="text-[13.5px] text-temper hover:underline">Скинути</button>
+            <span className="font-display text-[18px] font-semibold"><T>Фільтр</T></span>
+            <button onClick={reset} className="text-[13.5px] text-temper hover:underline"><T>Скинути</T></button>
           </div>
-          <label htmlFor="cq" className="mt-4 block text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Пошук</label>
+          <label htmlFor="cq" className="mt-4 block text-[13px] font-semibold uppercase tracking-[.04em] text-graphite"><T>Пошук</T></label>
           <input id="cq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Назва, марка, розмір" className="mt-2 h-11 w-full rounded-xl border border-rule px-3.5 text-[15px] outline-none focus:border-temper" />
           <fieldset className="mt-5">
-            <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Категорія</legend>
+            <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite"><T>Категорія</T></legend>
             <div className="mt-2 space-y-1">
               {catCounts.map(([c, n]) => (
                 <label key={c} className="flex cursor-pointer items-center gap-2.5 py-1 text-[15px]">
                   <input type="checkbox" checked={cats.includes(c)} onChange={() => toggle(c)} className="h-4 w-4 accent-[var(--color-temper)]" />
-                  <span className="flex-1">{c}</span><span className="tnum text-[13px] text-mist">{n}</span>
+                  <span className="flex-1">{c}</span><span className="tnum text-[13px] text-mist"><T>{n}</T></span>
                 </label>
               ))}
             </div>
           </fieldset>
           <fieldset className="mt-5 space-y-1">
-            <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite">Показати</legend>
+            <legend className="text-[13px] font-semibold uppercase tracking-[.04em] text-graphite"><T>Показати</T></legend>
             {[["Тільки в наявності", onlyStock, setOnlyStock], ["Тільки зі знижками", onlySale, setOnlySale], ["Новинки", onlyNew, setOnlyNew]].map(([t, v, set]) => (
               <label key={t as string} className="flex cursor-pointer items-center gap-2.5 py-1 text-[15px]">
                 <input type="checkbox" checked={v as boolean} onChange={(e) => (set as (b: boolean) => void)(e.target.checked)} className="h-4 w-4 accent-[var(--color-temper)]" /> {t as string}
@@ -173,29 +174,29 @@ function Catalog({ pd, psub }: { pd?: string; psub?: string }) {
             ))}
           </fieldset>
           <div className="mt-5 rounded-xl bg-paper p-4">
-            <div className="font-semibold">Є кошторис?</div>
-            <p className="mt-1 text-[13.5px] leading-relaxed text-graphite">Надішліть файл — порахуємо все замовлення одним рахунком.</p>
-            <Link href="/#contact" className="mt-2 inline-block text-[14px] font-semibold text-temper hover:underline">Надіслати кошторис</Link>
+            <div className="font-semibold"><T>Є кошторис?</T></div>
+            <p className="mt-1 text-[13.5px] leading-relaxed text-graphite"><T>Надішліть файл — порахуємо все замовлення одним рахунком.</T></p>
+            <Link href="/#contact" className="mt-2 inline-block text-[14px] font-semibold text-temper hover:underline"><T>Надіслати кошторис</T></Link>
           </div>
         </aside>
 
         <section>
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <span className="tnum text-[14px] text-graphite">{list.length} товарів</span>
-            <label htmlFor="sort" className="ml-auto text-[14px] text-graphite">Сортування</label>
+            <label htmlFor="sort" className="ml-auto text-[14px] text-graphite"><T>Сортування</T></label>
             <select id="sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 rounded-xl border border-rule bg-card px-3 text-[14px]">
-              <option value="pop">Популярні</option><option value="cheap">Спочатку дешевші</option><option value="dear">Спочатку дорожчі</option><option value="sale">Найбільша знижка</option>
+              <option value="pop"><T>Популярні</T></option><option value="cheap"><T>Спочатку дешевші</T></option><option value="dear"><T>Спочатку дорожчі</T></option><option value="sale"><T>Найбільша знижка</T></option>
             </select>
             <div className="flex rounded-xl bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)]" role="group" aria-label="Вигляд каталогу">
-              <button onClick={() => setView("grid")} aria-pressed={view === "grid"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "grid" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.grid} className="h-4 w-4" />Картки</button>
-              <button onClick={() => setView("table")} aria-pressed={view === "table"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "table" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.rows} className="h-4 w-4" />Таблиця (опт)</button>
+              <button onClick={() => setView("grid")} aria-pressed={view === "grid"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "grid" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.grid} className="h-4 w-4" /><T>Картки</T></button>
+              <button onClick={() => setView("table")} aria-pressed={view === "table"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "table" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.rows} className="h-4 w-4" /><T>Таблиця (опт)</T></button>
             </div>
           </div>
           {!list.length ? (
             <div className="rounded-2xl bg-card p-10 text-center shadow-[inset_0_0_0_1px_var(--color-rule)]">
-              <p className="font-display text-[20px] font-medium">Нічого не знайшли</p>
-              <p className="mt-2 text-[15px] text-graphite">Змініть фільтри або напишіть менеджеру: знайдемо під замовлення.</p>
-              <button onClick={reset} className="mt-5 rounded-xl bg-ink px-5 py-2.5 text-[15px] font-medium text-white">Скинути фільтри</button>
+              <p className="font-display text-[20px] font-medium"><T>Нічого не знайшли</T></p>
+              <p className="mt-2 text-[15px] text-graphite"><T>Змініть фільтри або напишіть менеджеру: знайдемо під замовлення.</T></p>
+              <button onClick={reset} className="mt-5 rounded-xl bg-ink px-5 py-2.5 text-[15px] font-medium text-white"><T>Скинути фільтри</T></button>
             </div>
           ) : view === "table" ? (
             <Table list={list} />

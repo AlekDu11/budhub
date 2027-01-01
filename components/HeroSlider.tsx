@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/L";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
@@ -7,6 +7,7 @@ import { fmt } from "@/lib/data";
 import { DirIcon, Ico, I } from "./Icons";
 import { techCat, techHref, techCount, type TechId } from "@/lib/tech";
 import { useMedia, useItemsFor } from "./RealCatalog";
+import { T } from "@/components/T";
 
 type Slide = { chip: string; title: string; sub: string; code: number; d: TechId; price: number; reg: number; bg: string; dark?: boolean; cta?: string };
 /** Exclusive offers: real products from the price list, each banner opens the product. */
@@ -43,10 +44,10 @@ function Slider() {
       <Link href={href} key={i} className={`grid h-full min-h-[inherit] animate-[fadein_.6s_ease] grid-cols-[1fr_38%] items-center gap-2 p-5 pb-14 md:grid-cols-[1.05fr_1fr] md:gap-4 md:p-12 md:pb-20 ${s.dark ? "text-white" : "text-ink"}`} aria-live="polite">
         <div className="relative z-10">
           <span className={`inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold md:px-3 md:py-1 md:text-[13px] ${s.dark ? "bg-white/15" : "bg-white/80"}`}>{s.chip}</span>
-          <h2 className="mt-2.5 font-display text-[clamp(21px,3.8vw,50px)] md:mt-4 font-semibold leading-[1.02] tracking-[-0.035em]">{s.title}</h2>
+          <h2 className="mt-2.5 font-display text-[clamp(21px,3.8vw,50px)] md:mt-4 font-semibold leading-[1.02] tracking-[-0.035em]"><T>{s.title}</T></h2>
           <p className={`mt-3 hidden max-w-[42ch] text-[16px] md:block leading-relaxed ${s.dark ? "text-white/80" : "text-graphite"}`}>{s.sub}</p>
           <div className="mt-3 flex flex-wrap items-end gap-x-5 gap-y-1.5 md:mt-6">
-            <span className="tnum font-display text-[26px] font-semibold md:text-[38px] leading-none tracking-[-0.03em]">{fmt(price)} <span className="text-[18px]">грн</span></span>
+            <span className="tnum font-display text-[26px] font-semibold md:text-[38px] leading-none tracking-[-0.03em]">{fmt(price)} <span className="text-[18px]"><T>грн</T></span></span>
           </div>
           <span className={`mt-3.5 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[14px] md:mt-6 md:px-6 md:py-3.5 md:text-[15.5px] font-semibold ${s.dark ? "bg-white text-ink" : "bg-temper text-white"}`}><Ico d={I.cart} className="h-5 w-5" />{s.cta ?? "Купити зараз"}</span>
         </div>
@@ -81,7 +82,7 @@ function SideBanner({ href, code, bg, chip, title, sub, dark }: { href: string; 
     <Link href={href} className={`group relative isolate flex min-h-[150px] flex-col overflow-hidden rounded-[20px] p-3.5 md:min-h-[200px] md:rounded-[28px] md:p-6 ${dark ? "text-white" : "text-ink"}`} style={{ background: bg }}>
       <span className="relative z-10 flex max-w-full flex-col md:max-w-[58%]">
         <span className={`w-fit rounded-full px-2 py-0.5 text-[11px] md:px-3 md:py-1 md:text-[12.5px] font-semibold ${dark ? "bg-white/15" : "bg-white/80"}`}>{chip}</span>
-        <span className="mt-2 font-display text-[14.5px] font-semibold leading-[1.15] md:mt-3 md:text-[22px] md:leading-tight">{title}</span>
+        <span className="mt-2 font-display text-[14.5px] font-semibold leading-[1.15] md:mt-3 md:text-[22px] md:leading-tight"><T>{title}</T></span>
         <span className={`mt-1.5 hidden text-[13.5px] md:block ${dark ? "text-white/75" : "text-graphite"}`}>{sub}</span>
       </span>
       {/* phone: the picture sits under the text, never on top of it; desktop: to the right */}
@@ -103,7 +104,7 @@ function CatTiles() {
         const md = get(code);
         return (
           <Link key={id} href={techHref(id)} className="group flex aspect-[4/5] flex-col overflow-hidden rounded-[16px] p-2.5 md:aspect-[5/4] md:rounded-[22px] lg:aspect-square md:p-4" style={{ background: bg }}>
-            <span className="font-display text-[13px] font-semibold leading-tight text-ink md:text-[17px]">{c.short}</span>
+            <span className="font-display text-[13px] font-semibold leading-tight text-ink md:text-[17px]"><T>{c.short}</T></span>
             <span className="tnum mt-0.5 text-[11.5px] text-graphite md:text-[12.5px]">{techCount(id)} товарів</span>
             <span className="mt-1.5 grid min-h-0 flex-1 place-items-center md:place-items-end">
               {md ? <img src={url(md.i[0])} alt="" className="max-h-full max-w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-110" /> : <DirIcon id={id} className="h-12 w-12 text-temper/50" />}

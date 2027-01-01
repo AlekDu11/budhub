@@ -1,4 +1,6 @@
-import Link from "next/link";
+import Link from "@/components/L";
+import type { Lang } from "@/lib/lang";
+import { RU } from "@/lib/ru";
 import { catItems, liveMeta } from "@/lib/serverData";
 import { techCat, techHref, type TechId } from "@/lib/tech";
 import { itemHref } from "@/lib/seo";
@@ -16,14 +18,18 @@ const models = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? "модель" :
  * products and links to neighbouring subcategories. The grid above loads in the browser, so without this block
  * Google sees a section page with no products in it. Every number here comes from today's catalog.
  */
-export async function CatalogSeo({ d, sub }: { d: TechId; sub?: string }) {
+export async function CatalogSeo({ d, sub, lang = "uk" }: { d: TechId; sub?: string; lang?: Lang }) {
   const c = techCat(d);
+  const r = lang === "ru";
+  const tr = (uk: string) => (r ? RU[uk] ?? uk : uk);
+  const mdl = (n: number) => (r ? (n % 10 === 1 && n % 100 !== 11 ? "модель" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "модели" : "моделей") : models(n));
   const all = (await catItems(d).catch(() => null)) ?? [];
   if (!all.length) return null;
   const meta = await liveMeta().catch(() => null);
   const pool = sub ? all.filter((x) => x.s === sub) : all;
   if (!pool.length) return null;
-  const name = sub || c.name;
+  const name = tr(sub || c.name);
+  const cName = tr(c.name);
   const inStock = pool.filter((x) => x.q > 0);
   const priced = inStock.map((x) => x.sp || x.p).filter((v) => v > 0);
   const lo = priced.length ? Math.min(...priced) : 0, hi = priced.length ? Math.max(...priced) : 0;
@@ -43,9 +49,15 @@ export async function CatalogSeo({ d, sub }: { d: TechId; sub?: string }) {
   for (const x of all) counts.set(x.s, (counts.get(x.s) ?? 0) + 1);
   const subs = c.subs.filter((s) => counts.get(s.n) && s.n !== sub);
   const facets = sub ? (await subFacets(d, sub).catch(() => null))?.facets ?? [] : [];
-  const date = meta?.updated ? ` (станом на ${meta.updated})` : "";
+  const date = meta?.updated ? (r ? ` (на ${meta.updated})` : ` (станом на ${meta.updated})`) : "";
   // questions buyers ask before ordering; every answer is today's data or how we actually deliver and take payment
-  const faq: [string, string][] = [
+  const faq: [string, string][] = r ? [
+    ...(sub && lo ? [[`Сколько стоят ${name.toLowerCase()}?`, `Модели в наличии стоят от ${fmt(lo)} до ${fmt(hi)} грн${date}. Цены обновляются ежедневно по каталогу поставщика.`] as [string, string]] : []),
+    ...(brands.length ? [[`Какие бренды есть в разделе «${name}»?`, `${brands.join(", ")}. Всего ${pool.length} ${mdl(pool.length)}, из них ${inStock.length} в наличии.`] as [string, string]] : []),
+    ["Как вы доставляете?", "Новой Почтой по всей Украине: в отделение, почтомат или курьером; также САТ. В Киеве можно забрать со склада по предварительной договоренности."],
+    ["Как можно оплатить?", "Наложенным платежом при получении или безналично по счету с НДС для ФЛП и компаний."],
+    ["Есть ли оптовые цены?", "Да. Зарегистрируйтесь как предприниматель или оставьте заявку: менеджер предложит цену под ваш объем и выставит счет."],
+  ] : [
     ...(sub && lo ? [[`Скільки коштують ${name.toLowerCase()}?`, `Моделі в наявності коштують від ${fmt(lo)} до ${fmt(hi)} грн${date}. Ціни оновлюються щодня з каталогу постачальника.`] as [string, string]] : []),
     ...(brands.length ? [[`Які бренди є в розділі «${name}»?`, `${brands.join(", ")}. Усього ${pool.length} ${models(pool.length)}, з них ${inStock.length} в наявності.`] as [string, string]] : []),
     ["Як ви доставляєте?", "Новою Поштою по всій Україні: на відділення, у поштомат або кур'єром; також САТ. У Києві можна забрати зі складу за попередньою домовленістю."],
@@ -54,46 +66,52 @@ export async function CatalogSeo({ d, sub }: { d: TechId; sub?: string }) {
   ];
   const ld = [
     { "@context": "https://schema.org", "@type": "ItemList", name, itemListElement: top.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + itemHref(d, x), name: searchTitle(x.n, x.b) })) },
-    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Головна", "/"], ["Каталог", "/catalog"], [c.name, techHref(d)], ...(sub ? [[sub, techHref(d, sub)]] : [])].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + u })) },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [[tr("Головна"), r ? "/ru" : "/"], [tr("Каталог"), "/catalog"], [cName, techHref(d)], ...(sub ? [[name, techHref(d, sub)]] : [])].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + (r && u !== "/ru" ? "/ru" + u : u) })) },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
   ];
   return (
     <section aria-labelledby="cat-facts" className="mx-auto max-w-[1440px] px-5 pb-12 md:px-8">
       <div className="rounded-3xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] md:p-8">
-        <h2 id="cat-facts" className="font-display text-[22px] font-semibold md:text-[26px]">{name}: ціни та наявність</h2>
+        <h2 id="cat-facts" className="font-display text-[22px] font-semibold md:text-[26px]">{name}: {r ? "цены и наличие" : "ціни та наявність"}</h2>
         <p className="mt-3 max-w-[820px] text-[15px] leading-relaxed text-graphite">
-          У каталозі DIYA TORG {pool.length} {models(pool.length)} у розділі «{name}»{brands.length ? `: ${brands.join(", ")}` : ""}.
-          {" "}{inStock.length ? `${inStock.length} ${models(inStock.length)} є в наявності${lo && sub ? `, ціни від ${fmt(lo)} до ${fmt(hi)} грн` : ""}.` : "Зараз товари доступні під замовлення."}
-          {" "}Ціни й залишки оновлюються щодня{meta?.updated ? ` (станом на ${meta.updated})` : ""}. Доставка Новою Поштою по всій Україні, оплата при отриманні або за рахунком з ПДВ; для підприємців оптові ціни.
+          {r ? <>
+            В каталоге DIYA TORG {pool.length} {mdl(pool.length)} в разделе «{name}»{brands.length ? `: ${brands.join(", ")}` : ""}.
+            {" "}{inStock.length ? `${inStock.length} ${mdl(inStock.length)} в наличии${lo && sub ? `, цены от ${fmt(lo)} до ${fmt(hi)} грн` : ""}.` : "Сейчас товары доступны под заказ."}
+            {" "}Цены и остатки обновляются ежедневно{date}. Доставка Новой Почтой по всей Украине, оплата при получении или по счету с НДС; для предпринимателей оптовые цены.
+          </> : <>
+            У каталозі DIYA TORG {pool.length} {models(pool.length)} у розділі «{name}»{brands.length ? `: ${brands.join(", ")}` : ""}.
+            {" "}{inStock.length ? `${inStock.length} ${models(inStock.length)} є в наявності${lo && sub ? `, ціни від ${fmt(lo)} до ${fmt(hi)} грн` : ""}.` : "Зараз товари доступні під замовлення."}
+            {" "}Ціни й залишки оновлюються щодня{date}. Доставка Новою Поштою по всій Україні, оплата при отриманні або за рахунком з ПДВ; для підприємців оптові ціни.
+          </>}
         </p>
-        {sub && CAT_TEXTS[`${d}|${sub}`] && (
+        {sub && !r && CAT_TEXTS[`${d}|${sub}`] && (
           <div className="mt-5 max-w-[820px] space-y-3 text-[15px] leading-relaxed">
             {CAT_TEXTS[`${d}|${sub}`].map((t) => <p key={t}>{t}</p>)}
           </div>
         )}
         <div className="mt-6">
           <table className="w-full text-[14px]">
-            <caption className="pb-2 text-left text-[13px] text-graphite">Ціни на {name.toLowerCase()}{meta?.updated ? ` станом на ${meta.updated}` : ""}</caption>
-            <thead><tr className="border-b border-rule text-left text-[12.5px] text-graphite"><th className="py-2 pr-3 font-medium">Товар</th><th className="py-2 pr-3 text-right font-medium">Ціна, грн</th><th className="hidden py-2 text-right font-medium sm:table-cell">Наявність</th></tr></thead>
+            <caption className="pb-2 text-left text-[13px] text-graphite">{r ? "Цены на" : "Ціни на"} {name.toLowerCase()}{meta?.updated ? (r ? ` на ${meta.updated}` : ` станом на ${meta.updated}`) : ""}</caption>
+            <thead><tr className="border-b border-rule text-left text-[12.5px] text-graphite"><th className="py-2 pr-3 font-medium">Товар</th><th className="py-2 pr-3 text-right font-medium">{tr("Ціна, грн")}</th><th className="hidden py-2 text-right font-medium sm:table-cell">{tr("Наявність")}</th></tr></thead>
             <tbody>
               {top.map((x) => (
                 <tr key={x.c} className="border-b border-rule-soft last:border-0">
-                  <td className="py-2 pr-3"><Link href={itemHref(d, x)} className="hover:text-temper">{searchTitle(x.n, x.b)}</Link><span className={`block text-[12.5px] sm:hidden ${x.q > 0 ? "text-ok" : "text-warn"}`}>{x.q > 0 ? "є в наявності" : "під замовлення"}</span></td>
+                  <td className="py-2 pr-3"><Link href={itemHref(d, x)} className="hover:text-temper">{searchTitle(x.n, x.b)}</Link><span className={`block text-[12.5px] sm:hidden ${x.q > 0 ? "text-ok" : "text-warn"}`}>{tr(x.q > 0 ? "є в наявності" : "під замовлення")}</span></td>
                   <td className="tnum whitespace-nowrap py-2 pr-3 text-right align-top font-semibold sm:pr-3">{fmt(x.sp || x.p)}</td>
-                  <td className={`hidden py-2 text-right sm:table-cell ${x.q > 0 ? "text-ok" : "text-warn"}`}>{x.q > 0 ? "є в наявності" : "під замовлення"}</td>
+                  <td className={`hidden py-2 text-right sm:table-cell ${x.q > 0 ? "text-ok" : "text-warn"}`}>{tr(x.q > 0 ? "є в наявності" : "під замовлення")}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         {facets.length > 0 && (
-          <nav aria-label={`Підбірки: ${name}`} className="mt-6">
-            <h3 className="text-[15px] font-semibold">Підбірки</h3>
-            <ul className="mt-2 flex flex-wrap gap-2">{facets.map((f) => <li key={f.slug}><Link href={facetHref(d, sub!, f)} className="inline-flex rounded-full bg-paper px-3 py-1.5 text-[13.5px] hover:text-temper">{facetName(name, f)}</Link></li>)}</ul>
+          <nav aria-label={`${tr("Підбірки")}: ${name}`} className="mt-6">
+            <h3 className="text-[15px] font-semibold">{tr("Підбірки")}</h3>
+            <ul className="mt-2 flex flex-wrap gap-2">{facets.map((f) => <li key={f.slug}><Link href={facetHref(d, sub!, f)} className="inline-flex rounded-full bg-paper px-3 py-1.5 text-[13.5px] hover:text-temper">{facetName(name, f, lang)}</Link></li>)}</ul>
           </nav>
         )}
         <div className="mt-6">
-          <h3 className="text-[15px] font-semibold">Часті питання</h3>
+          <h3 className="text-[15px] font-semibold">{tr("Часті питання")}</h3>
           <div className="mt-2 divide-y divide-rule-soft">
             {faq.map(([q, a]) => (
               <details key={q} className="group py-2.5">
@@ -104,10 +122,10 @@ export async function CatalogSeo({ d, sub }: { d: TechId; sub?: string }) {
           </div>
         </div>
         {subs.length > 0 && (
-          <nav aria-label={sub ? `Інші підкатегорії: ${c.name}` : `Підкатегорії: ${c.name}`} className="mt-6">
-            <h3 className="text-[15px] font-semibold">{sub ? `Інше в розділі «${c.name}»` : "Підкатегорії"}</h3>
+          <nav aria-label={`${tr("Підкатегорії")}: ${cName}`} className="mt-6">
+            <h3 className="text-[15px] font-semibold">{sub ? `${tr("Інше в розділі")} «${cName}»` : tr("Підкатегорії")}</h3>
             <ul className="mt-2 flex flex-wrap gap-2">
-              {subs.map((s) => <li key={s.n}><Link href={techHref(d, s.n)} className="inline-flex rounded-full bg-paper px-3 py-1.5 text-[13.5px] hover:text-temper">{s.n} <span className="ml-1 text-mist">{counts.get(s.n)}</span></Link></li>)}
+              {subs.map((s) => <li key={s.n}><Link href={techHref(d, s.n)} className="inline-flex rounded-full bg-paper px-3 py-1.5 text-[13.5px] hover:text-temper">{tr(s.n)} <span className="ml-1 text-mist">{counts.get(s.n)}</span></Link></li>)}
             </ul>
           </nav>
         )}
