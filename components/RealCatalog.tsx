@@ -78,7 +78,7 @@ export function CatCard({ id, name, count, href }: { id: TechId; name: string; c
 }
 
 /** Cart line for a supplier item. */
-export const lineOf = (it: Item, d: TechId, img?: string, qty = 1) => ({ c: `${d}:${it.c}`, d, name: it.n.replace(/\s*\([^()]*\)\s*$/, "").trim(), price: it.sp || it.p, reg: it.r, img, qty });
+export const lineOf = (it: Item, d: TechId, img?: string, qty = 1) => ({ c: `${d}:${it.c}`, d, name: searchTitle(it.n, it.b), price: it.sp || it.p, reg: it.r, img, qty });
 
 export const shortName = (n: string) => n.replace(/\s*\([^()]*\)\s*$/, "").trim();
 export const isReal = isTechId;
