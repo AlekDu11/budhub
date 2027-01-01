@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { saveLead, openCallback } from "@/lib/leadStore";
 import { COMPANY } from "@/lib/company";
 import { PhoneField, validPhone } from "./LeadForm";
@@ -82,16 +83,19 @@ export function FloatingChat() {
 /** One soft offer for guests, shown once after a while. */
 export function PromoToast() {
   const { user } = useAuth();
+  const path = usePathname() || "/";
   const [show, setShow] = useState(false);
+  // never over the buy bar or the order form: not on product, cart or checkout pages, and not on phones at all
+  const busy = /^\/(p|cart|checkout|register|admin)(\/|$)/.test(path);
   useEffect(() => {
     let seen = false;
     try { seen = sessionStorage.getItem("budhub_promo") === "1"; } catch {}
-    if (user || seen) return;
+    if (user || seen || busy || window.matchMedia("(max-width: 767px)").matches) { setShow(false); return; }
     const t = setTimeout(() => setShow(true), 20000);
     return () => clearTimeout(t);
-  }, [user]);
+  }, [user, busy]);
   const close = () => { setShow(false); try { sessionStorage.setItem("budhub_promo", "1"); } catch {} };
-  if (!show || user) return null;
+  if (!show || user || busy) return null;
   return (
     <div role="status" className="fixed bottom-5 left-5 z-50 w-[min(380px,calc(100vw-40px))] overflow-hidden rounded-2xl bg-ink text-white shadow-2xl">
       <div className="p-5">
