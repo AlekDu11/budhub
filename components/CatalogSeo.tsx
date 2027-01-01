@@ -3,6 +3,7 @@ import { catItems, liveMeta } from "@/lib/serverData";
 import { techCat, techHref, type TechId } from "@/lib/tech";
 import { itemHref } from "@/lib/seo";
 import { searchTitle } from "@/lib/title";
+import { CAT_TEXTS } from "@/lib/catTexts";
 
 const SITE = "https://www.diyatorg.com";
 const fmt = (n: number) => n.toLocaleString("uk-UA").replace(/\s/g, "\u00a0");
@@ -62,6 +63,11 @@ export async function CatalogSeo({ d, sub }: { d: TechId; sub?: string }) {
           {" "}{inStock.length ? `${inStock.length} ${models(inStock.length)} є в наявності${lo && sub ? `, ціни від ${fmt(lo)} до ${fmt(hi)} грн` : ""}.` : "Зараз товари доступні під замовлення."}
           {" "}Ціни й залишки оновлюються щодня{meta?.updated ? ` (станом на ${meta.updated})` : ""}. Доставка Новою Поштою по всій Україні, оплата при отриманні або за рахунком з ПДВ; для підприємців оптові ціни.
         </p>
+        {sub && CAT_TEXTS[`${d}|${sub}`] && (
+          <div className="mt-5 max-w-[820px] space-y-3 text-[15px] leading-relaxed">
+            {CAT_TEXTS[`${d}|${sub}`].map((t) => <p key={t}>{t}</p>)}
+          </div>
+        )}
         <div className="mt-6">
           <table className="w-full text-[14px]">
             <caption className="pb-2 text-left text-[13px] text-graphite">Ціни на {name.toLowerCase()}{meta?.updated ? ` станом на ${meta.updated}` : ""}</caption>
