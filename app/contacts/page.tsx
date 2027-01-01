@@ -1,8 +1,9 @@
 import { InfoPage } from "@/components/InfoPage";
+import { langAlternates } from "@/lib/catalogMeta";
 import { I } from "@/components/Icons";
 import { COMPANY, hasPhone, phoneHref, phoneText } from "@/lib/company";
 
-export const metadata = { title: "Контакти | DIYA TORG", description: "Контакти інтернет-магазину DIYA TORG: телефон, месенджери, адреса складу, реквізити." };
+export const metadata = { title: "Контакти | DIYA TORG", description: "Контакти інтернет-магазину DIYA TORG: телефон, месенджери, адреса складу, реквізити.", alternates: langAlternates("/contacts", "uk") };
 export default function Page() {
   const blocks = [
     { icon: I.phone, title: "Зв'язок", text: <>{hasPhone() ? <p className="tnum font-display text-[22px] font-semibold text-ink"><a href={phoneHref()}>{phoneText()}</a></p> : <p>Замовте дзвінок — менеджер передзвонить у робочий час.</p>}{COMPANY.email && <p><a href={`mailto:${COMPANY.email}`} className="text-temper">{COMPANY.email}</a></p>}{COMPANY.hours && <p>{COMPANY.hours}</p>}</> },

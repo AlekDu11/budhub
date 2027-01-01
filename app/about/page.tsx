@@ -1,4 +1,5 @@
 import { InfoPage } from "@/components/InfoPage";
+import { langAlternates } from "@/lib/catalogMeta";
 import { I } from "@/components/Icons";
 import Link from "next/link";
 import { COMPANY, hasPhone, phoneHref, phoneText } from "@/lib/company";
@@ -6,7 +7,7 @@ import { COMPANY, hasPhone, phoneHref, phoneText } from "@/lib/company";
 export const metadata = {
   title: "Про компанію | DIYA TORG",
   description: "DIYA TORG — інтернет-магазин ТОВ «3Д БудТорг» (Київ): техніка, інструмент і товари для дому для покупців і підприємців. Як ми працюємо, реквізити і контакти.",
-  alternates: { canonical: "/about" },
+  alternates: langAlternates("/about", "uk"),
 };
 
 export default function Page() {

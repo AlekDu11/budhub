@@ -1,4 +1,5 @@
-import Link from "next/link";
+import Link from "@/components/L";
+import { T } from "@/components/T";
 import { COMPANY } from "@/lib/company";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
@@ -13,7 +14,7 @@ export function InfoPage({ title, lead, blocks, children }: { title: string; lea
     <>
       <Header />
       <main className="mx-auto max-w-[1280px] px-5 pt-6 md:px-8">
-        <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink">Головна</Link> / {title}</nav>
+        <nav className="text-[14px] text-graphite"><Link href="/" className="hover:text-ink"><T>Головна</T></Link> / {title}</nav>
         <h1 className="mt-4 font-display text-[clamp(30px,3.4vw,46px)] font-semibold tracking-[-0.03em]">{title}</h1>
         <p className="mt-3 max-w-[64ch] text-[17px] leading-relaxed text-graphite">{lead}</p>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
@@ -26,9 +27,9 @@ export function InfoPage({ title, lead, blocks, children }: { title: string; lea
         </div>
         {children}
         <div className="mt-8 flex flex-wrap items-center gap-4 rounded-[22px] bg-ink p-6 text-white md:p-8">
-          <p className="min-w-[240px] flex-1 font-display text-[22px] font-semibold">Залишилися питання? Менеджер відповість за кілька хвилин.</p>
-          <CallButton topic={title} className="rounded-xl bg-temper px-6 py-3.5 text-[15px] font-semibold hover:bg-temper-deep">Замовити дзвінок</CallButton>
-          {COMPANY.telegram && <a href={COMPANY.telegram} className="rounded-xl bg-[#229ED9] px-6 py-3.5 text-[15px] font-semibold">Написати в Telegram</a>}
+          <p className="min-w-[240px] flex-1 font-display text-[22px] font-semibold"><T>Залишилися питання? Менеджер відповість за кілька хвилин.</T></p>
+          <CallButton topic={title} className="rounded-xl bg-temper px-6 py-3.5 text-[15px] font-semibold hover:bg-temper-deep"><T>Замовити дзвінок</T></CallButton>
+          {COMPANY.telegram && <a href={COMPANY.telegram} className="rounded-xl bg-[#229ED9] px-6 py-3.5 text-[15px] font-semibold"><T>Написати в Telegram</T></a>}
         </div>
       </main>
       <Footer />

@@ -1,9 +1,10 @@
 import { InfoPage } from "@/components/InfoPage";
+import { langAlternates } from "@/lib/catalogMeta";
 import { I } from "@/components/Icons";
 import { COMPANY } from "@/lib/company";
 import { fmt } from "@/lib/data";
 
-export const metadata = { title: "Доставка і оплата | DIYA TORG", description: "Доставка DIYA TORG Новою Поштою по всій Україні. Способи оплати для покупців і бізнесу." };
+export const metadata = { title: "Доставка і оплата | DIYA TORG", description: "Доставка DIYA TORG Новою Поштою по всій Україні. Способи оплати для покупців і бізнесу.", alternates: langAlternates("/delivery", "uk") };
 export default function Page() {
   return <InfoPage title="Доставка і оплата" lead="Відправляємо Новою Поштою по всій Україні. Доставку оплачує покупець. Після оформлення менеджер підтверджує наявність, суму і зручний спосіб доставки та оплати."
     blocks={[

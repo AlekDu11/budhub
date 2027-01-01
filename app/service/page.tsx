@@ -1,6 +1,7 @@
 import { InfoPage } from "@/components/InfoPage";
+import { langAlternates } from "@/lib/catalogMeta";
 import { I } from "@/components/Icons";
-export const metadata = { title: "Сервіс і гарантія | DIYA TORG" };
+export const metadata = { title: "Сервіс і гарантія | DIYA TORG", alternates: langAlternates("/service", "uk") };
 export default function Page() {
   return <InfoPage title="Сервіс і гарантія" lead="На техніку діє гарантія виробника. Допомагаємо з гарантійними питаннями, запчастинами і приладдям."
     blocks={[

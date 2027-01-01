@@ -1,8 +1,9 @@
 import { InfoPage } from "@/components/InfoPage";
+import { langAlternates } from "@/lib/catalogMeta";
 import { I } from "@/components/Icons";
 import { COMPANY } from "@/lib/company";
 
-export const metadata = { title: "Повернення і обмін | DIYA TORG", description: "Як повернути або обміняти товар у DIYA TORG: 14 днів на повернення товару належної якості, гарантійні випадки." };
+export const metadata = { title: "Повернення і обмін | DIYA TORG", description: "Як повернути або обміняти товар у DIYA TORG: 14 днів на повернення товару належної якості, гарантійні випадки.", alternates: langAlternates("/returns", "uk") };
 export default function Page() {
   return <InfoPage title="Повернення і обмін" lead="Повернути або обміняти товар належної якості можна протягом 14 днів з дня покупки, якщо він не був у використанні — відповідно до Закону України «Про захист прав споживачів»."
     blocks={[

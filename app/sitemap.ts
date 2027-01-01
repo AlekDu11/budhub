@@ -29,6 +29,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const info = ["/delivery", "/returns", "/service", "/contacts", "/about", ...(legalReady() ? ["/offer", "/privacy"] : [])].map((p) => u(p, 0.3, INFO_DATE));
   // the Russian version: catalog, sections, subcategories and landing pages (products stay Ukrainian for now)
   const ruItems = (await Promise.all(techCats.map(async (c) => { const tr = (await ruSection(c.id).catch(() => null)) ?? {}; return ((await catItems(c.id)) ?? []).filter((it) => tr[String(it.c)]).map((it) => u("/ru" + itemHref(c.id, it), 0.5)); }))).flat();
-  const ru = [u("/ru/catalog", 0.6), ...[...cats, ...facets].map((x) => ({ ...x, url: x.url.replace(SITE, SITE + "/ru"), priority: Math.max(0.4, (x.priority ?? 0.5) - 0.2) })), ...ruItems];
+  const ru = [u("/ru/catalog", 0.6), ...["/delivery", "/returns", "/service", "/contacts", "/about"].map((p) => u("/ru" + p, 0.3, INFO_DATE)), ...[...cats, ...facets].map((x) => ({ ...x, url: x.url.replace(SITE, SITE + "/ru"), priority: Math.max(0.4, (x.priority ?? 0.5) - 0.2) })), ...ruItems];
   return [...main, ...cats, ...facets, ...items, ...blog, ...info, ...ru];
 }
