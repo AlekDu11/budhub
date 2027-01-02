@@ -7,7 +7,7 @@ import { ItemView } from "@/components/ItemView";
 import { catItems, media, descs } from "@/lib/serverData";
 import { techCats } from "@/lib/tech";
 import { ownDesc } from "@/lib/server/ownDesc";
-import { describe, describeRu, itemSlug, itemHref as itemHrefUk, withPrices } from "@/lib/seo";
+import { productDesc, describe, describeRu, itemSlug, itemHref as itemHrefUk, withPrices } from "@/lib/seo";
 import { ruOf } from "@/lib/server/ruTr";
 import { inLang, type Lang } from "@/lib/lang";
 import { RU } from "@/lib/ru";
@@ -34,6 +34,7 @@ async function find(d: string, slug: string, lang: Lang) {
     return { d, it, md, cat, seo, translated: !!tr };
   }
   const seo = describe(it, cat.name, d);
+  seo.meta = productDesc(it, seo.name, raw?.ch);
   const own = await ownDesc(it.c, cat.id);
   const text = own ? null : (await descs())?.[String(it.c)];
   if (own) seo.extra = own;

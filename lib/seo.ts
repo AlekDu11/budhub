@@ -79,6 +79,35 @@ export function describeRu(it: SeoItem, catName: string, catId: string, ruName: 
 
 export type SeoItem = { c: number; n: string; d: string; s: string; b: string; p: number; r: number; q: number; w: number; co: string };
 
+/** Supplier characteristics that tell a shopper something (not codes, brand, category or country). */
+const SKIP_SPEC = /^(код|штрих|бренд|категорі|країна|гарантія|колір|виробник)/i;
+export function keySpecs(ch: [string, string][] | undefined, name = "", n = 3) {
+  const nm = name.toLowerCase().replace(/\s+/g, "");
+  return (ch ?? [])
+    .filter(([k, v]) => v && !SKIP_SPEC.test(k) && v.length <= 24 && !(v.length >= 3 && nm.includes(v.toLowerCase().replace(/\s+/g, ""))))
+    .slice(0, n)
+    .map(([k, v]) => `${k.toLowerCase()} ${v.replace(/\.$/, "").replace(/^([А-ЯІЇЄҐ])(?=[а-яіїєґ'])/, (c) => c.toLowerCase())}`);
+}
+
+/**
+ * Meta description for a product: what it is with its key characteristics, stock, price and delivery, in that order,
+ * within ~160 characters (fewer characteristics for long names, then the last parts dropped).
+ * Google shows it instead of the raw characteristics list.
+ */
+export function productDesc(it: SeoItem, name: string, ch: [string, string][] | undefined) {
+  const stock = it.q > 0 ? "Є в наявності." : "Під замовлення.";
+  let head = `${name}.`;
+  for (let n = 3; n > 0; n--) {
+    const specs = keySpecs(ch, name, n);
+    const h = `${name}${specs.length ? `: ${specs.join(", ")}` : ""}.`;
+    if (h.length + stock.length + 1 <= 160) { head = h; break; }
+  }
+  const parts = [head, stock, it.p ? `Ціна ${fmt(it.p)} грн.` : "", "Доставка Новою Поштою по Україні.", "Рахунок з ПДВ для бізнесу."].filter(Boolean);
+  let out = "";
+  for (const x of parts) { if ((out + " " + x).trim().length > 160) break; out = (out + " " + x).trim(); }
+  return out || head.slice(0, 157) + "…";
+}
+
 export function describe(it: SeoItem, catName: string, catId: string) {
   const name = searchTitle(it.n, it.b);
   const sub = it.s && it.s !== "Інше" ? it.s : catName;
