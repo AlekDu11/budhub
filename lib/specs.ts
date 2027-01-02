@@ -3,11 +3,24 @@
  * (supplier specs exist for few products, the name almost always says fuel, power, voltage).
  */
 type It = { n: string; s: string };
+/** Characteristics of one product from public/data/filters.json (scripts/filters.py): supplier data, grouped into ranges. */
+export type Fx = Record<string, string | number>;
+type Spec = { k: string; get: (it: It, fx?: Fx | null) => string | null; order?: (a: string, b: string) => number; file?: boolean };
 
 const num = (v: string) => Number(v.replace(",", "."));
 const fmtN = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(".", ","));
 
-export const SPECS: { k: string; get: (it: It) => string | null; order?: (a: string, b: string) => number }[] = [
+/** «до 50 см³» first, then by the first number: «51–125», «126–200», ..., «понад 300». */
+const byNumber = (a: string, b: string) => {
+  const v = (x: string) => (x.startsWith("до ") ? -1 : 0) + Number((x.match(/\d+(?:,\d+)?/)?.[0] ?? "0").replace(",", "."));
+  return v(a) - v(b);
+};
+/** a characteristic that only comes from the filters file */
+const fromFile = (k: string, order?: (a: string, b: string) => number): Spec => ({ k, file: true, order, get: (_it, fx) => (fx?.[k] as string) ?? null });
+
+export const SPECS: Spec[] = [
+  fromFile("Тип мотоцикла"),
+  fromFile("Об'єм двигуна", byNumber),
   {
     k: "Тип живлення",
     get: ({ n, s }) => {
@@ -22,7 +35,9 @@ export const SPECS: { k: string; get: (it: It) => string | null; order?: (a: str
   },
   {
     k: "Потужність",
-    get: ({ n }) => {
+    // in a section with a filters file (transport) the file has the power in ranges; the name is not read there
+    get: ({ n }, fx) => {
+      if (fx !== undefined) return (fx?.["Потужність"] as string) ?? null;
       const hp = n.match(/(\d+(?:[.,]\d+)?)\s*(?:к\.?\s?с\.?|кс|hp)(?![а-яіїє])/i);
       if (hp) return `${fmtN(num(hp[1]))} к.с.`;
       const kw = n.match(/(\d+(?:[.,]\d+)?)\s*квт/i);
@@ -42,4 +57,17 @@ export const SPECS: { k: string; get: (it: It) => string | null; order?: (a: str
     get: ({ n }) => { const m = n.match(/\b(12|14|16|18|20|21|24|36|40|48|54|60)\s?в(?![а-яіїє])/i); return m ? `${m[1]} В` : null; },
     order: (a, b) => parseInt(a) - parseInt(b),
   },
+  fromFile("Охолодження"),
+  fromFile("Запуск"),
+  fromFile("Коробка передач"),
+  fromFile("Привід"),
+  fromFile("Тип акумулятора"),
+  fromFile("Напруга", byNumber),
+  fromFile("Розмір коліс", byNumber),
+  fromFile("Розмір рами", byNumber),
+  fromFile("Рама"),
+  fromFile("Для кого"),
 ];
+
+/** Sections that have a filters file. */
+export const FX_SECTIONS = new Set(["transport"]);

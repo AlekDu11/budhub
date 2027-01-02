@@ -5,11 +5,11 @@ import { featuredRank } from "@/lib/featured";
 import { itemHref } from "@/lib/seo";
 import { openCallback } from "@/lib/leadStore";
 import Link from "@/components/L";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { loadState, saveState, useScrollRestore } from "@/lib/backRestore";
 import { fmt } from "@/lib/data";
 import { techCat, techImg, isTechId, type TechId, techHref } from "@/lib/tech";
-import { SPECS } from "@/lib/specs";
+import { SPECS, FX_SECTIONS, type Fx } from "@/lib/specs";
 import { useAuth } from "./auth";
 import { DirIcon, Ico, I } from "./Icons";
 import { T, useT, useRu } from "@/components/T";
@@ -48,6 +48,20 @@ export function useMedia() {
   const get = (c: number) => (m[String(c)] as { i: string[]; ch: [string, string][] } | undefined);
   const url = (p: string) => (p.startsWith("http") || p.startsWith("/") ? p : (m._base ?? "") + p);
   return { get, url, ready: "_base" in m };
+}
+
+let fxCache: Promise<Record<string, Fx>> | null = null;
+/** Supplier characteristics for filters (engine size, power, type...), only in sections that have the file. */
+function useFx(d: TechId) {
+  const on = FX_SECTIONS.has(d);
+  const [m, setM] = useState<Record<string, Fx> | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    fxCache ??= fetch("/data/filters.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    fxCache.then(setM);
+  }, [on]);
+  // undefined: the section has no file (filters read the name); null: no data for this product
+  return useCallback((it: Item): Fx | null | undefined => (on ? m?.[String(it.c)] ?? null : undefined), [on, m]);
 }
 
 let coversCache: Promise<Record<string, Record<string, string>>> | null = null;
@@ -194,7 +208,7 @@ function Table({ list, d }: { list: Item[]; d: TechId }) {
 }
 
 const PAGE = 48;
-type Sort = "pop" | "cheap" | "dear" | "sale" | "new";
+type Sort = "pop" | "cheap" | "dear" | "sale" | "new" | "power";
 
 export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: string; sub?: string }) {
   const t = useT();
@@ -221,6 +235,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const [hi, setHi] = useState(sv?.hi ?? "");
   const [showF, setShowF] = useState(false);
   const cover = useCovers();
+  const fxOf = useFx(d);
   // reset to page 1 only when the section or a filter really changes (not on the first render, so «Back» keeps the depth)
   const dKey = `${d}|${sub0}`;
   const prevD = useRef(dKey);
@@ -236,7 +251,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
   const extra = (it: Item, skip?: string) => {
     const p = it.sp || it.p;
     if ((pLo && (!p || p < pLo)) || (pHi && (!p || p > pHi))) return false;
-    for (const f of SPECS) { const want = spec[f.k]; if (f.k !== skip && want?.length && !want.includes(f.get(it) ?? "")) return false; }
+    for (const f of SPECS) { const want = spec[f.k]; if (f.k !== skip && want?.length && !want.includes(f.get(it, fxOf(it)) ?? "")) return false; }
     return true;
   };
   const list = useMemo(() => {
@@ -248,10 +263,12 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     if (sort === "cheap") r.sort((a, b) => pr(a) - pr(b));
     if (sort === "dear") r.sort((a, b) => (b.sp || b.p) - (a.sp || a.p));
     if (sort === "new") r.sort((a, b) => b.c - a.c);
+    // more powerful first; products without a known power go after the rest
+    if (sort === "power") { const hp = (it: Item) => Number(fxOf(it)?._hp ?? -1); r.sort((a, b) => hp(b) - hp(a)); }
     if (sort === "sale") r.sort((a, b) => (b.z ?? 0) - (a.z ?? 0));
     return r;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, ready, spec, lo, hi]);
+  }, [items, q, subs, brands, onlyStock, onlySale, onlyPhoto, sort, ready, spec, lo, hi, fxOf]);
   // facet counts: brands are counted inside the chosen categories (and categories inside the chosen brands),
   // with the other filters applied, so the list shows only what can actually be found
   const count = (key: "s" | "b") => {
@@ -273,12 +290,14 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
     const sq = q.trim();
     const pool = (items ?? []).filter((it) => (!subs.length || subs.includes(it.s)) && (!brands.length || brands.includes(it.b)) && (!onlyStock || it.q > 0) && (!onlySale || it.sp > 0) && (!onlyPhoto || !!get(it.c)) && extra(it, f.k) && (!sq || matchQuery(it.n + " " + searchTitle(it.n, it.b) + " " + it.d + " " + it.c, sq)));
     const m = new Map<string, number>();
-    for (const it of pool) { const v = f.get(it); if (v) m.set(v, (m.get(v) ?? 0) + 1); }
+    for (const it of pool) { const v = f.get(it, fxOf(it)); if (v) m.set(v, (m.get(v) ?? 0) + 1); }
     for (const v of spec[f.k] ?? []) if (!m.has(v)) m.set(v, 0);
     const covered = [...m.values()].reduce((a, b) => a + b, 0);
     const vals = [...m.entries()].sort((a, b) => (f.order ? f.order(a[0], b[0]) : b[1] - a[1]));
-    return { k: f.k, vals, show: (m.size >= 2 && covered >= pool.length * 0.4) || !!spec[f.k]?.length };
+    return { k: f.k, vals, show: (m.size >= 2 && covered >= pool.length * (f.file ? 0.25 : 0.4)) || !!spec[f.k]?.length };
   }).filter((x) => x.show);
+  // «more powerful first» only where at least a quarter of the products in view has a known power
+  const hasPower = list.length > 0 && list.filter((it) => fxOf(it)?._hp != null).length >= list.length * 0.25;
   const prices = (items ?? []).filter((it) => !subs.length || subs.includes(it.s)).map((it) => it.sp || it.p).filter(Boolean);
   const pMin = prices.length ? Math.min(...prices) : 0, pMax = prices.length ? Math.max(...prices) : 0;
   const [allF, setAllF] = useState<Record<string, boolean>>({});
@@ -387,7 +406,7 @@ export function RealCatalog({ d, q: q0 = "", sub: sub0 = "" }: { d: TechId; q?: 
           <span className="tnum hidden text-[14px] text-graphite lg:inline">{items ? <>{list.length} <T>товарів</T></> : <T>Завантажуємо каталог…</T>}</span>
           <label htmlFor="rsort" className="ml-auto hidden text-[14px] text-graphite lg:inline"><T>Сортування</T></label>
           <select id="rsort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 flex-1 rounded-xl border border-rule bg-card px-3 text-[14px] lg:flex-none">
-            <option value="pop"><T>Популярні</T></option><option value="cheap"><T>Спочатку дешевші</T></option><option value="dear"><T>Спочатку дорожчі</T></option><option value="new"><T>Новинки</T></option><option value="sale"><T>Спочатку розпродаж</T></option>
+            <option value="pop"><T>Популярні</T></option><option value="cheap"><T>Спочатку дешевші</T></option><option value="dear"><T>Спочатку дорожчі</T></option>{(hasPower || sort === "power") && <option value="power">{t("Спочатку потужніші")}</option>}<option value="new"><T>Новинки</T></option><option value="sale"><T>Спочатку розпродаж</T></option>
           </select>
           <div className="hidden rounded-xl bg-card p-1 shadow-[inset_0_0_0_1px_var(--color-rule)] md:flex" role="group" aria-label="Вигляд каталогу">
             <button onClick={() => setView("grid")} aria-pressed={view === "grid"} className={`flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13.5px] font-medium ${view === "grid" ? "bg-ink text-white" : "text-graphite"}`}><Ico d={I.grid} className="h-4 w-4" /><T>Картки</T></button>
