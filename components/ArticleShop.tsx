@@ -6,6 +6,7 @@ import { searchTitle } from "@/lib/title";
 
 /** Which subcategories each advice article is about: its shelf shows the best-stocked models of them. */
 export const ARTICLE_SHOP: Record<string, [TechId, string[]]> = {
+  "invertornyi-generator-porivnyannya-modelei": ["gen", ["Інверторні генератори"]],
   "yak-obraty-generator-dlya-domu": ["gen", ["Інверторні генератори", "Бензинові генератори", "Дизельні генератори"]],
   "kalkulyator-potuzhnosti-generatora": ["gen", ["Бензинові генератори", "Інверторні генератори", "Зарядні станції"]],
   "zaryadna-stantsiya-chy-generator": ["gen", ["Зарядні станції", "Інверторні генератори"]],
