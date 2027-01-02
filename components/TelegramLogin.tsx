@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { T } from "@/components/T";
 
 const TgIcon = () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m21 4-18 7 6 2 2 6 3-4 5 4z" /></svg>;
 
@@ -53,17 +54,17 @@ export function TelegramLogin({ onNoBot, next = "/cabinet" }: { onNoBot?: () => 
   if (!bot) return null;
   return (
     <div className="space-y-3">
-      <button onClick={start} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#229ED9] text-[16px] font-semibold text-white hover:bg-[#1C8BC0]"><TgIcon />Увійти через Telegram</button>
+      <button onClick={start} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#229ED9] text-[16px] font-semibold text-white hover:bg-[#1C8BC0]"><TgIcon /><T>Увійти через Telegram</T></button>
       {wait ? (
         <p className="text-[14px] leading-relaxed text-graphite">
-          У Telegram натисніть <b>«Старт»</b>, потім <b>«Поділитися номером»</b> — і ця сторінка сама перейде в кабінет.{" "}
-          <a href={wait.url} target="_blank" rel="noreferrer" className="font-semibold text-temper underline">Telegram не відкрився?</a>
+          <T>У Telegram натисніть</T> <b>«Старт»</b><T>, потім</T> <b>«Поділитися номером»</b> <T>— і ця сторінка сама перейде в кабінет.</T>{" "}
+          <a href={wait.url} target="_blank" rel="noreferrer" className="font-semibold text-temper underline"><T>Telegram не відкрився?</T></a>
         </p>
       ) : (
-        <p className="text-[13.5px] text-graphite">Без паролів і SMS: бот попросить поділитися номером — одна кнопка.</p>
+        <p className="text-[13.5px] text-graphite"><T>Без паролів і SMS: бот попросить поділитися номером — одна кнопка.</T></p>
       )}
       {!alt ? (
-        <button onClick={() => setAlt(true)} className="text-[13.5px] font-semibold text-graphite underline-offset-2 hover:text-ink hover:underline">Немає Telegram на цьому пристрої? Увійти через вікно Telegram</button>
+        <button onClick={() => setAlt(true)} className="text-[13.5px] font-semibold text-graphite underline-offset-2 hover:text-ink hover:underline"><T>Немає Telegram на цьому пристрої? Увійти через вікно Telegram</T></button>
       ) : (
         <div ref={box} className="flex min-h-12 justify-center" />
       )}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { TelegramLogin } from "./TelegramLogin";
+import { T } from "@/components/T";
 
 const ERR: Record<string, string> = {
   login: "Введіть номер телефону (+380…) або email",
@@ -40,7 +41,7 @@ export function LoginOptions({ next = "/cabinet", start = "login" }: { next?: st
     setBusy(false);
     if (!r) { setErr("Немає зв'язку. Перевірте інтернет і спробуйте ще раз."); return; }
     if (!r.ok) { setErr(ERR[r.j.error] ?? "Не вдалося. Спробуйте ще раз."); return; }
-    window.location.href = mode === "register" && next === "/cabinet" ? "/cabinet?welcome=1" : next;
+    window.location.href = mode === "register" && /^(\/ru)?\/cabinet$/.test(next) ? `${next}?welcome=1` : next;
   };
 
   if (!cfg) return <div className="h-40 animate-pulse rounded-xl bg-rule-soft" />;
@@ -50,33 +51,33 @@ export function LoginOptions({ next = "/cabinet", start = "login" }: { next?: st
       {!!cfg.bot && <TelegramLogin next={next} />}
       {cfg.google && (
         <a href={`/api/auth/google?next=${encodeURIComponent(next)}`} className="mt-3 flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-rule bg-white text-[16px] font-semibold text-ink hover:bg-paper">
-          <GoogleIcon />Увійти через Google
+          <GoogleIcon /><T>Увійти через Google</T>
         </a>
       )}
       {cfg.password && (
         <>
-          {(!!cfg.bot || cfg.google) && <div className="my-5 flex items-center gap-3 text-[13px] text-mist"><span className="h-px flex-1 bg-rule" />або за телефоном чи email<span className="h-px flex-1 bg-rule" /></div>}
+          {(!!cfg.bot || cfg.google) && <div className="my-5 flex items-center gap-3 text-[13px] text-mist"><span className="h-px flex-1 bg-rule" /><T>або за телефоном чи email</T><span className="h-px flex-1 bg-rule" /></div>}
           <div className="grid grid-cols-2 gap-1 rounded-xl bg-paper p-1" role="tablist">
             {([["login", "Вхід"], ["register", "Реєстрація"]] as const).map(([k, t]) => (
               <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setErr(""); }}
-                className={`h-10 rounded-lg text-[15px] font-semibold ${mode === k ? "bg-card text-ink shadow-[0_1px_2px_rgba(0,0,0,.08)]" : "text-graphite"}`}>{t}</button>
+                className={`h-10 rounded-lg text-[15px] font-semibold ${mode === k ? "bg-card text-ink shadow-[0_1px_2px_rgba(0,0,0,.08)]" : "text-graphite"}`}><T>{t}</T></button>
             ))}
           </div>
           <form onSubmit={submit} className="mt-3 space-y-3" noValidate>
             {mode === "register" && (
-              <div><label htmlFor="lo-name" className="mb-1 block text-[14px] text-graphite">Ім'я</label>
+              <div><label htmlFor="lo-name" className="mb-1 block text-[14px] text-graphite"><T>Ім'я</T></label>
                 <input id="lo-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={field} /></div>
             )}
-            <div><label htmlFor="lo-login" className="mb-1 block text-[14px] text-graphite">Телефон або email</label>
+            <div><label htmlFor="lo-login" className="mb-1 block text-[14px] text-graphite"><T>Телефон або email</T></label>
               <input id="lo-login" value={login} onChange={(e) => setLogin(e.target.value)} autoComplete="username" inputMode="email" placeholder="+380 67 123 45 67" className={field} /></div>
-            <div><label htmlFor="lo-pass" className="mb-1 block text-[14px] text-graphite">Пароль{mode === "register" && <span className="text-mist"> — від 6 символів</span>}</label>
+            <div><label htmlFor="lo-pass" className="mb-1 block text-[14px] text-graphite"><T>Пароль</T>{mode === "register" && <span className="text-mist"> <T>— від 6 символів</T></span>}</label>
               <div className="relative">
                 <input id="lo-pass" type={show ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} className={`${field} pr-24`} />
-                <button type="button" onClick={() => setShow((v) => !v)} className="absolute right-2 top-1/2 h-9 -translate-y-1/2 rounded-lg px-3 text-[13.5px] font-semibold text-graphite hover:bg-paper">{show ? "Сховати" : "Показати"}</button>
+                <button type="button" onClick={() => setShow((v) => !v)} className="absolute right-2 top-1/2 h-9 -translate-y-1/2 rounded-lg px-3 text-[13.5px] font-semibold text-graphite hover:bg-paper"><T>{show ? "Сховати" : "Показати"}</T></button>
               </div></div>
-            {err && <p role="alert" className="text-[14px] text-[#B3261E]">{err}</p>}
-            <button disabled={busy} className="h-12 w-full rounded-xl bg-ink text-[16px] font-semibold text-white hover:bg-temper disabled:opacity-60">{mode === "login" ? "Увійти" : "Зареєструватися"}</button>
-            {mode === "login" && <p className="text-[13px] leading-relaxed text-graphite">Забули пароль? Увійдіть через Telegram або Google, або зателефонуйте нам — менеджер допоможе.</p>}
+            {err && <p role="alert" className="text-[14px] text-[#B3261E]"><T>{err}</T></p>}
+            <button disabled={busy} className="h-12 w-full rounded-xl bg-ink text-[16px] font-semibold text-white hover:bg-temper disabled:opacity-60"><T>{mode === "login" ? "Увійти" : "Зареєструватися"}</T></button>
+            {mode === "login" && <p className="text-[13px] leading-relaxed text-graphite"><T>Забули пароль? Увійдіть через Telegram або Google, або зателефонуйте нам — менеджер допоможе.</T></p>}
           </form>
         </>
       )}

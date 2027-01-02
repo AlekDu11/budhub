@@ -7,6 +7,7 @@ import { techCat, techHref, type TechId } from "@/lib/tech";
 import { itemHref } from "@/lib/seo";
 import { searchTitle } from "@/lib/title";
 import { CAT_TEXTS } from "@/lib/catTexts";
+import { CAT_TEXTS_RU } from "@/lib/catTextsRu";
 import { subFacets, facetHref } from "@/lib/server/facetData";
 import { facetName } from "@/lib/facets";
 
@@ -87,9 +88,9 @@ export async function CatalogSeo({ d, sub, lang = "uk" }: { d: TechId; sub?: str
             {" "}Ціни й залишки оновлюються щодня{date}. Доставка Новою Поштою по всій Україні, оплата при отриманні або за рахунком з ПДВ; для підприємців оптові ціни.
           </>}
         </p>
-        {sub && !r && CAT_TEXTS[`${d}|${sub}`] && (
+        {sub && (r ? CAT_TEXTS_RU : CAT_TEXTS)[`${d}|${sub}`] && (
           <div className="mt-5 max-w-[820px] space-y-3 text-[15px] leading-relaxed">
-            {CAT_TEXTS[`${d}|${sub}`].map((t) => <p key={t}>{t}</p>)}
+            {(r ? CAT_TEXTS_RU : CAT_TEXTS)[`${d}|${sub}`].map((t) => <p key={t}>{t}</p>)}
           </div>
         )}
         <div className="mt-6">

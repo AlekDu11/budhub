@@ -6,7 +6,7 @@ import { fmt } from "@/lib/data";
 import { openCallback } from "@/lib/leadStore";
 import { useSearchIndex, searchHits, type Hit } from "./Search";
 import { Ico, I } from "./Icons";
-import { T } from "@/components/T";
+import { T, useRu } from "@/components/T";
 
 type Msg = { me?: boolean; text: string; hits?: Hit[]; more?: string };
 
@@ -46,6 +46,7 @@ function answer(q: string, idx: Hit[] | null): Msg {
 
 /** AI consultant: instant answers to popular questions and product picks from the catalog. */
 export function Assistant() {
+  const isRu = useRu();
   const [open, setOpen] = useState(false);
   useEffect(() => { const o = () => setOpen(true); window.addEventListener("budhub:assistant", o); return () => window.removeEventListener("budhub:assistant", o); }, []);
   const [msgs, setMsgs] = useState<Msg[]>([{ text: "Вітаю! Я ваш особистий помічник. Допоможу підібрати техніку, розповім про доставку, оплату і знижки. Що вас цікавить?" }]);
@@ -72,7 +73,7 @@ export function Assistant() {
       setMsgs((m) => [...m, a, ...extra]); setTyping(false);
     };
     // AI answer from our catalog; falls back to the built-in answers if the AI is unavailable
-    fetch("/api/assistant", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history.slice(1).map((m) => ({ me: !!m.me, text: m.text })) }) })
+    fetch("/api/assistant", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: isRu ? "ru" : "uk", messages: history.slice(1).map((m) => ({ me: !!m.me, text: m.text })) }) })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j: { text: string; codes: number[] }) => {
         const found = (j.codes ?? []).map((c) => idx?.find((h) => h[0] === c)).filter(Boolean) as Hit[];

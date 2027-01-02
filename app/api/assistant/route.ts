@@ -13,14 +13,26 @@ type Hit = [number, string, string, string, number, number, number]; // code, se
 let idx: Promise<Hit[]> | null = null;
 const index = () => (idx ??= readFile(path.join(process.cwd(), "public", "data", "search.json"), "utf8").then(JSON.parse));
 
-const norm = (s: string) => s.toLowerCase().replace(/[’'`ʼ]/g, "").replace(/ё/g, "е");
-const STOP = new Set(["для", "який", "яка", "яке", "які", "мені", "потрібен", "потрібна", "потрібно", "треба", "хочу", "можна", "порадь", "порадьте", "підберіть", "підібрати", "щоб", "або", "дуже", "буде", "есть", "есть", "що", "як", "до", "від", "грн", "гривень", "тис"]);
+/** Russian words shoppers use on /ru, turned into the stems our (Ukrainian) product names have. */
+const RU_WORDS: [RegExp, string][] = [
+  [/обогрев/g, "обігрів"], [/пушк/g, "гармат"], [/косилк/g, "косарк"], [/триммер/g, "тример"], [/опрыск/g, "обприск"],
+  [/пылесос/g, "пилосос"], [/стиральн/g, "пральн"], [/лестниц/g, "драбин"], [/стремянк/g, "стрем'янк"], [/дрел/g, "дрил"],
+  [/сварочн/g, "зварюв"], [/мойк/g, "мийк"], [/компрессор/g, "компресор"], [/снегоубор/g, "снігоприбир"], [/гирлянд/g, "гірлянд"],
+  [/елк/g, "ялинк"], [/пила/g, "пила"], [/цепн/g, "ланцюгов"], [/плит/g, "плит"], [/чайник/g, "чайник"], [/утюг/g, "праск"],
+  [/кастрюл/g, "каструл"], [/сковород/g, "сковорід"], [/фонар/g, "ліхтар"], [/палатк/g, "намет"], [/шин/g, "шин"],
+];
+// і/и, ї/и, є/е and ы/и are compared as one letter, so «стабилизатор» finds «стабілізатор»
+const fold = (s: string) => s.replace(/[іїы]/g, "и").replace(/[єэ]/g, "е").replace(/ґ/g, "г");
+const norm = (s: string) => fold(RU_WORDS.reduce((t, [re, to]) => t.replace(re, to), s.toLowerCase().replace(/[’'`ʼ]/g, "").replace(/ё/g, "е")));
+const STOP = new Set(["мне", "нужен", "нужна", "нужно", "какой", "какая", "посоветуй", "посоветуйте", "подберите", "подобрать", "можно", "есть", "для", "який", "яка", "яке", "які", "мені", "потрібен", "потрібна", "потрібно", "треба", "хочу", "можна", "порадь", "порадьте", "підберіть", "підібрати", "щоб", "або", "дуже", "буде", "есть", "есть", "що", "як", "до", "від", "грн", "гривень", "тис"]);
+
+const STOP_F = new Set([...STOP].map(fold));
 
 /** Products whose names share the most word stems with the question (in-stock first), with an optional «до N грн» price cap. */
 async function candidates(q: string) {
   const all = await index();
   const t = norm(q);
-  const stems = [...new Set((t.match(/[a-zа-яіїєґ0-9]{3,}/g) ?? []).filter((w) => !STOP.has(w)).map((w) => (/\d/.test(w) ? w : w.slice(0, Math.max(4, Math.min(6, w.length - 2))))))];
+  const stems = [...new Set((t.match(/[a-zа-яіїєґ0-9]{3,}/g) ?? []).filter((w) => !STOP.has(w) && !STOP_F.has(w)).map((w) => (/\d/.test(w) ? w : w.slice(0, Math.max(4, Math.min(6, w.length - 2))))))];
   const cap = t.match(/до\s*(\d[\d\s]*)\s*(тис|k|к)?/);
   const max = cap ? Number(cap[1].replace(/\s/g, "")) * (cap[2] ? 1000 : 1) : 0;
   if (!stems.length) return [];
@@ -71,7 +83,7 @@ export async function POST(req: Request) {
   const key = process.env.GEMINI_API_KEY, groq = process.env.GROQ_API_KEY;
   if (!key && !groq) return Response.json({ error: "no-key" }, { status: 503 });
   if (limited(req.headers.get("x-forwarded-for")?.split(",")[0] ?? "?")) return Response.json({ text: "Забагато запитань за хвилину — зачекайте трохи, будь ласка.", codes: [] });
-  let body: { messages?: { me?: boolean; text?: string }[] };
+  let body: { messages?: { me?: boolean; text?: string }[]; lang?: string };
   try { body = await req.json(); } catch { return Response.json({ error: "bad" }, { status: 400 }); }
   const msgs = (body.messages ?? []).filter((m) => typeof m.text === "string" && m.text.trim()).slice(-8).map((m) => ({ me: !!m.me, text: m.text!.slice(0, 600) }));
   const users = msgs.filter((m) => m.me);
@@ -82,7 +94,9 @@ export async function POST(req: Request) {
     ? found.map((h) => `${h[0]} | ${h[2]} | ${isTechId(h[1]) ? techCat(h[1]).name : h[1]} / ${h[3]} | ${h[4] ? `${h[4]} грн${h[5] ? " (акція)" : ""}` : "ціна за запитом"} | ${h[6] ? "в наявності" : "під замовлення"}`).join("\n")
     : "(за цим запитом нічого не знайдено)";
 
-  const sys = `${SYSTEM}\n\nТовари з каталогу (код | назва | розділ / підкатегорія | ціна | наявність):\n${list}`;
+  // on the Russian pages the shopper gets the answer in Russian (the rules stay the same)
+  const ruNote = body.lang === "ru" ? "\n\nПокупець на російській версії сайту: відповідай російською мовою (поле text), назви товарів можна лишати як у каталозі." : "";
+  const sys = `${SYSTEM}${ruNote}\n\nТовари з каталогу (код | назва | розділ / підкатегорія | ціна | наявність):\n${list}`;
   let raw = "", why = "";
   if (key) {
     const model = process.env.GEMINI_MODEL || "gemini-flash-latest";
@@ -123,5 +137,5 @@ export async function POST(req: Request) {
   let out: { text?: string; codes?: number[] } = {};
   try { out = JSON.parse(raw); } catch { out = { text: raw }; }
   const ok = new Set(found.map((h) => h[0]));
-  return Response.json({ text: (out.text || "Вибачте, не зрозумів питання. Спробуйте сформулювати інакше.").slice(0, 1500), codes: (out.codes ?? []).filter((c) => ok.has(c)).slice(0, 5) });
+  return Response.json({ text: (out.text || (body.lang === "ru" ? "Извините, не понял вопрос. Попробуйте сформулировать иначе." : "Вибачте, не зрозумів питання. Спробуйте сформулювати інакше.")).slice(0, 1500), codes: (out.codes ?? []).filter((c) => ok.has(c)).slice(0, 5) });
 }
