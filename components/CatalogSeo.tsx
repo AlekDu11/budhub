@@ -75,9 +75,9 @@ export async function CatalogSeo({ d, sub, lang = "uk" }: { d: TechId; sub?: str
   ];
   return (
     <section aria-labelledby="cat-facts" className="mx-auto max-w-[1440px] px-5 pb-12 md:px-8">
-      <div className="rounded-3xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--color-rule)] md:p-8">
-        <h2 id="cat-facts" className="font-display text-[22px] font-semibold md:text-[26px]">{name}: {r ? "цены и наличие" : "ціни та наявність"}</h2>
-        <p className="mt-3 max-w-[820px] text-[15px] leading-relaxed text-graphite">
+      <div className="border-t border-rule pt-8">
+        <h2 id="cat-facts" className="font-display text-[18px] font-semibold md:text-[20px]">{r ? `О разделе «${name}»` : `Про розділ «${name}»`}</h2>
+        <p className="mt-2 max-w-[820px] text-[14.5px] leading-relaxed text-graphite">
           {r ? <>
             В каталоге DIYA TORG {pool.length} {mdl(pool.length)} в разделе «{name}»{brands.length ? `: ${brands.join(", ")}` : ""}.
             {" "}{inStock.length ? `${inStock.length} ${mdl(inStock.length)} в наличии${lo && sub ? `, цены от ${fmt(lo)} до ${fmt(hi)} грн` : ""}.` : "Сейчас товары доступны под заказ."}
@@ -93,8 +93,13 @@ export async function CatalogSeo({ d, sub, lang = "uk" }: { d: TechId; sub?: str
             {(r ? CAT_TEXTS_RU : CAT_TEXTS)[`${d}|${sub}`].map((t) => <p key={t}>{t}</p>)}
           </div>
         )}
-        <div className="mt-6">
-          <table className="w-full text-[14px]">
+        {/* the price list stays in the page for search engines and for people who want it, folded by default */}
+        <details className="group mt-5 max-w-[980px] rounded-2xl bg-card px-4 py-3 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[14.5px] font-medium marker:hidden">
+            <span>{r ? `Цены и наличие: ${top.length} ${mdl(top.length)}` : `Ціни й наявність: ${top.length} ${models(top.length)}`}</span>
+            <span aria-hidden className="text-graphite transition-transform group-open:rotate-180">⌄</span>
+          </summary>
+          <table className="mt-2 w-full text-[14px]">
             <caption className="pb-2 text-left text-[13px] text-graphite">{r ? "Цены на" : "Ціни на"} {name.toLowerCase()}{meta?.updated ? (r ? ` на ${meta.updated}` : ` станом на ${meta.updated}`) : ""}</caption>
             <thead><tr className="border-b border-rule text-left text-[12.5px] text-graphite"><th className="py-2 pr-3 font-medium">Товар</th><th className="py-2 pr-3 text-right font-medium">{tr("Ціна, грн")}</th><th className="hidden py-2 text-right font-medium sm:table-cell">{tr("Наявність")}</th></tr></thead>
             <tbody>
@@ -107,7 +112,7 @@ export async function CatalogSeo({ d, sub, lang = "uk" }: { d: TechId; sub?: str
               ))}
             </tbody>
           </table>
-        </div>
+        </details>
         {facets.length > 0 && (
           <nav aria-label={`${tr("Підбірки")}: ${name}`} className="mt-6">
             <h3 className="text-[15px] font-semibold">{tr("Підбірки")}</h3>
